@@ -174,11 +174,11 @@ const keys = [
 ];
 const lobby = ref();
 const fine = matchMedia("(pointer:fine)");
-const tabHeld = ref(false),
+const cursorUnlocked = ref(false),
   desktop = ref(fine.matches),
   locked = ref(false);
 const concealed = computed(
-  () => expanded.value && desktop.value && !tabHeld.value && !lobby.value?.panelOpen(),
+  () => expanded.value && desktop.value && !cursorUnlocked.value && !lobby.value?.panelOpen(),
 );
 let ignoreUntil = 0;
 function unlock() {
@@ -309,7 +309,7 @@ function exit() {
   release();
   unlock();
   expanded.value = false;
-  tabHeld.value = false;
+  cursorUnlocked.value = false;
   syncAudio();
   leaveFullscreen();
 }
@@ -374,7 +374,7 @@ function key(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Tab" && desktop.value && !lobby.value?.panelOpen()) {
     e.preventDefault();
-    if (!e.repeat) tabHeld.value = true;
+    if (!e.repeat) cursorUnlocked.value = !cursorUnlocked.value;
     return;
   }
   if (e.target.tagName === "SELECT" && e.code !== "KeyM") return;
@@ -438,7 +438,7 @@ function move(e) {
   drag.y = e.clientY;
 }
 function start(e) {
-  if (!expanded.value || drag || lobby.value?.panelOpen() || tabHeld.value) return;
+  if (!expanded.value || drag || lobby.value?.panelOpen() || cursorUnlocked.value) return;
   if (e.pointerType === "mouse" && concealed.value) {
     if (document.pointerLockElement === canvas.value) {
       world.controls.manual();
@@ -484,17 +484,15 @@ onMounted(async () => {
   });
   listen(window, "keydown", key);
   listen(window, "keyup", (e) => {
-    if (e.key === "Tab") tabHeld.value = false;
     world?.controls.key(e.code, false);
   });
   listen(fine, "change", () => {
     desktop.value = fine.matches;
-    tabHeld.value = false;
+    cursorUnlocked.value = false;
   });
   listen(document, "pointerlockchange", lockChanged);
   listen(document, "mousemove", aim);
   listen(window, "blur", () => {
-    tabHeld.value = false;
     unlock();
     release();
   });
@@ -736,7 +734,10 @@ onBeforeUnmount(() => {
             </nav>
           </div>
           <div class="valley-help" :class="{ aloft: mode === 'sword' }">
-            {{ desktop ? "按住 Tab 显示鼠标 · " : "" }}{{ locked ? "移动鼠标" : "拖动" }}环视 ·
+            <template v-if="desktop && cursorUnlocked">Tab 恢复环视 · </template>
+            <template v-else
+              >{{ desktop ? "Tab 解锁鼠标 · " : "" }}{{ locked ? "移动鼠标" : "拖动" }}环视 ·
+            </template>
             滚轮缩放 · C 切换角色 · {{ mode === "walk" ? "WASD / 方向键移动" : "WASD 移动" }} ·
             {{ mode === "walk" ? "Shift 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} · M
             地图 · Esc 返回
