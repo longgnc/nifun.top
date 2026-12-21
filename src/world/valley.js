@@ -44,7 +44,7 @@ export function height(x, z) {
   );
 }
 export const spires = [];
-const places = [];
+export const places = [];
 const stones = Array.from({ length: 11 }, (_, i) => [
   2.42 + i * 0.228 + sin(i * 1.8) * 0.174,
   5.37 + i * 0.57,
@@ -66,12 +66,12 @@ for (let i = -5; i <= 5; i++) {
 }
 for (let i = -3; i <= 3; i++)
   for (let s of [-1, 1]) places.push([i * 14, 54 + s * 10, s > 0 ? PI : 0, 0.9]);
-const towers = [
+export const towers = [
   [42, -32],
   [-84, 17],
   [38, 61],
 ];
-const blocked = (x, z) =>
+export const blocked = (x, z) =>
   road(x, z) < 3.3 ||
   footprint(x, z, 2.5) ||
   (z < -151 && abs(x + 50) < 25) ||

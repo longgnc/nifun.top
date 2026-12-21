@@ -1,7 +1,7 @@
 <script setup>
 import { ref, shallowRef, computed, nextTick, watch, onBeforeUnmount, onMounted } from "vue";
 import { joinWorld, nickname, activity } from "../world/lobby.js";
-import { names } from "../world/companions.js";
+import GardenMap from "./GardenMap.vue";
 const emit = defineEmits(["release", "focus", "spawn"]);
 const hud = shallowRef({ tags: [], others: [], status: "连接中" });
 const mini = ref();
@@ -10,14 +10,12 @@ const panel = ref(""),
   draft = ref(""),
   error = ref(""),
   log = ref(),
-  canvas = ref(),
-  focus = ref("");
+  paint = shallowRef(null);
 const folded = ref(matchMedia("(pointer: coarse), (max-width:700px)").matches),
   unread = ref(0);
 const messages = ref([]);
 let lobby,
-  serial = 0,
-  paint;
+  serial = 0;
 function receive(m) {
   messages.value.push({ ...m, key: ++serial });
   if (messages.value.length > 60) messages.value.shift();
@@ -46,7 +44,7 @@ function disconnect() {
 onMounted(() => {
   connect();
   import("../world/chart.js").then((module) => {
-    paint = module.chart;
+    paint.value = module.chart;
     renderMap();
   });
   window.addEventListener("pagehide", disconnect);
@@ -72,7 +70,6 @@ function close() {
   panel.value = "";
   draft.value = "";
   error.value = "";
-  focus.value = "";
   emit("focus");
 }
 function fold() {
@@ -100,11 +97,10 @@ async function show(type) {
   renderMap();
 }
 function renderMap() {
-  if (!paint) return;
-  if (canvas.value) paint(canvas.value, players.value, focus.value);
-  else if (mini.value) paint(mini.value, players.value, hud.value.me?.id || "local", true);
+  if (panel.value !== "map" && mini.value && paint.value)
+    paint.value(mini.value, players.value, hud.value.me?.id || "local", true);
 }
-watch([players, focus], renderMap, { flush: "post" });
+watch([players, panel], renderMap, { flush: "post" });
 function submit() {
   const value = draft.value.trim();
   if (panel.value === "name") {
@@ -144,7 +140,12 @@ function key(e) {
   }
   return false;
 }
-defineExpose({ key, peers: () => lobby?.peers, tick: (...args) => lobby?.tick(...args) });
+defineExpose({
+  key,
+  mapOpen: () => panel.value === "map",
+  peers: () => lobby?.peers,
+  tick: (...args) => lobby?.tick(...args),
+});
 </script>
 <template>
   <div
@@ -221,37 +222,7 @@ defineExpose({ key, peers: () => lobby?.peers, tick: (...args) => lobby?.tick(..
       <p>{{ error || "最多 12 字，所有在线玩家可见" }}</p>
       <button class="save">保存</button>
     </form>
-    <section v-else class="chart" aria-label="蓬莱舆图">
-      <header>
-        蓬莱舆图 <small>{{ hud.me ? players.length + " 人在线" : hud.status }}</small
-        ><button @click="close" aria-label="关闭地图">×</button>
-      </header>
-      <div class="paper">
-        <canvas ref="canvas" width="560" height="1100" aria-label="地图上的玩家位置和轨迹"></canvas>
-        <b>↑ 北</b>
-      </div>
-      <aside>
-        <button @click="focus = ''" class="overview">
-          {{ focus ? "← 返回全图" : "全图 · 选择玩家跟随" }}
-        </button>
-        <button
-          class="row"
-          v-for="(p, i) in players"
-          :key="p.id"
-          :class="{ chosen: focus === p.id }"
-          @click="focus = focus === p.id ? '' : p.id"
-        >
-          <span
-            ><i :style="{ background: p.color }"></i>{{ nickname(p) }}{{ i ? "" : " · 我" }}</span
-          >
-          <small>ID {{ p.id }}</small>
-          <small v-if="p.pose"
-            >{{ names[p.pose.rider] }} · {{ activity(p.pose) }} ·
-            {{ Math.round(p.pose.y - p.pose.ground) }} m</small
-          >
-        </button>
-      </aside>
-    </section>
+    <GardenMap v-else :players="players" :paint="paint" :status="hud.status" @close="close" />
   </div>
 </template>
 <style scoped>
@@ -290,8 +261,7 @@ header small {
 }
 .strip,
 .feed,
-.identity,
-.chart {
+.identity {
   border: 1px solid #ffe8c632;
   border-radius: 12px;
   background: #261d18dc;
@@ -301,8 +271,7 @@ header small {
 .strip,
 header,
 form:not(.identity),
-.write,
-.row span {
+.write {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -406,8 +375,7 @@ p {
   place-items: center;
   z-index: 6;
 }
-.identity,
-.chart {
+.identity {
   background: #2a221cf5;
   padding: 16px;
   text-align: left;
@@ -440,51 +408,9 @@ header button {
   font: 22px/1 system-ui;
   padding: 5px 10px;
 }
-.chart {
-  width: min(600px, 96vw, 85dvh);
-  height: min(760px, 92dvh);
-  display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 12px;
-}
-.paper {
-  position: relative;
-  background: #252e28;
-  overflow: hidden;
-  border-radius: 8px;
-}
-.paper b {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  color: #ffe4b3;
-}
 canvas {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-}
-aside {
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.row {
-  display: grid;
-  text-align: left;
-  width: 100%;
-  border-bottom: 1px solid #fff2;
-  gap: 3px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.row small {
-  color: #e3d0b6;
-  font-size: 11px;
-}
-.overview {
-  color: #f7d6a2;
-  font-size: 12px;
 }
 @media (max-width: 1400px) {
   .world-dock {
@@ -505,19 +431,6 @@ aside {
   }
   kbd {
     display: none;
-  }
-  .chart {
-    width: min(96vw, 550px);
-    padding: 10px;
-    gap: 6px;
-    grid-template-columns: 1.4fr 1fr;
-  }
-  .row {
-    font-size: 12px;
-    padding: 6px 4px;
-  }
-  .overview {
-    padding: 5px 2px;
   }
 }
 @media (max-height: 500px) {

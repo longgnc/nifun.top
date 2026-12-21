@@ -306,6 +306,7 @@ function tick(now) {
     light: props.light,
     quality: quality.value,
     switching: switching.value,
+    mapOpen: lobby.value?.mapOpen(),
     peers: lobby.value?.peers(),
   });
   if (expanded.value) lobby.value?.tick(status, rider.value, beast.value, now);

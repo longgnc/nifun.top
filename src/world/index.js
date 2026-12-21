@@ -192,7 +192,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
     },
     controls,
     target,
-    draw({ dt, elapsed, amount, motion, expanded, light, quality, switching, peers }) {
+    draw({ dt, elapsed, amount, motion, expanded, light, quality, switching, peers, mapOpen }) {
       if (day !== light) {
         sky.theme(light);
         day = light;
@@ -200,6 +200,13 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
       if (motion || expanded) time.value += dt;
       hover.lerp(target, 1 - Math.exp(-4 * dt));
       // Keep one backing store throughout the CSS transition.
+      // Keep motion and network events alive while the opaque map covers WebGL.
+      if (mapOpen && expanded && amount === 1) {
+        const frame = controls.update(time.value, dt, amount, hover, true);
+        frame.tags = [];
+        frame.resolution = gl.drawingBufferWidth + " × " + gl.drawingBufferHeight;
+        return frame;
+      }
       const full = amount === 1;
       const transition = amount > 0 && !full;
       const w = transition ? window.innerWidth : canvas.clientWidth || 1,
