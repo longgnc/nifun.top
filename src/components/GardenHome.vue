@@ -4,9 +4,8 @@ import Icon from "./GardenIcon.vue";
 import Weather from "./Weather.vue";
 import GardenWorld from "./GardenWorld.vue";
 import Player from "@/views/Box/sub/Music.vue";
-import { shortcuts } from "@/assets/qingningServices";
 import Glyph from "./Glyph.vue";
-import { library } from "@/library";
+import { library, shortcuts } from "@/library";
 defineProps({
   now: Date,
   clock: String,
@@ -65,6 +64,7 @@ const saying = ref(null);
               v-for="(t, key) in tabs"
               :key="key"
               :aria-pressed="tab === key"
+              :data-metric="'collection/' + key"
               @click="tab = key"
             >
               {{ t }}
@@ -76,6 +76,7 @@ const saying = ref(null);
           <a
             v-for="([name, detail], i) in featured"
             :key="tab + i"
+            :data-metric="tab + ':' + i"
             :href="'#/collection/' + tab + '/' + i"
             :title="name + ' · ' + detail"
           >
@@ -148,7 +149,7 @@ const saying = ref(null);
       </section>
       <Player compact />
     </div>
-    <section class="garden-card garden-services">
+    <section v-if="shortcuts.length" class="garden-card garden-services">
       <a href="#/services" class="garden-heading"
         ><Icon name="Layers" :size="20" />青柠服务<Icon name="ChevronRight" :size="15"
       /></a>
@@ -157,12 +158,14 @@ const saying = ref(null);
           v-for="d in shortcuts"
           :key="d.id"
           :href="d.url"
+          :data-metric="'service:' + d.id"
           target="_blank"
           rel="noopener noreferrer"
           :title="d.action ? d.name + ' · ' + d.action : d.description"
           :aria-label="d.action ? d.name + ' · ' + d.action : d.name"
-          ><i><Glyph :name="d.icon" /></i>{{ d.shortName || d.name
-          }}<Icon v-if="!d.version" name="ArrowUpRight" /><Glyph v-else name="download"
+          ><i><Glyph :name="d.icon" /></i
+          ><span class="shortcut-title">{{ d.shortName || d.name }}</span
+          ><Icon v-if="!d.version" name="ArrowUpRight" /><Glyph v-else name="download"
         /></a>
       </nav>
     </section>

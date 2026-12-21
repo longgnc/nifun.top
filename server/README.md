@@ -4,9 +4,17 @@
 
 ## 联机漫游
 
-点击进入庭院后，浏览器通过同源 `/api/garden/world` 建立 WebSocket 连接。实例内存中最多同时容纳 48 位玩家，首页预览不占名额。请将两处 Nginx 入口的 Upgrade 请求转发到同一个 Node 进程。多人状态、轨迹和发言不写数据库，客户端本次会话最多显示 60 条消息。新玩家不接收历史发言。每条限 120 字，发言间隔至少 0.9 秒。
+点击进入庭院后，浏览器通过同源 `/api/garden/world` 建立 WebSocket 连接。实例内存中最多同时容纳 48 位玩家，首页预览不占名额。请将两处 Nginx 入口的 Upgrade 请求转发到同一个 Node 进程。角色姿态、轨迹和发言不写数据库，客户端本次会话最多显示 60 条消息。新玩家不接收历史发言。每条限 120 字，发言间隔至少 0.9 秒。
 
 浏览器保留随机密钥和各窗口名号。服务器根据密钥和空闲序号分配公开 ID。新的独立浏览器配置、隐私窗口或清空站点数据会得到新 ID。公开名号可以重复，数字和字母组成的 ID 用于区分同名玩家。匿名漫游不提供账号认证。
+
+NPC 初始 20 位，最多 50 位。客户端按路线和时钟计算动作，仅在附近创建模型。共享人数取在线用户共享设置中的最大值。个人配置按公开 ID 保留 90 天。首次升级会把旧版开启、私有、10 位的预设统一迁移到 20 位。
+
+## 内容与访问统计
+
+后台从需要登录的 `GET /api/garden/manage` 读取完整内容。公开接口 `GET /api/garden/library` 过滤隐藏条目。服务可以单独控制首页入口，隐藏所属应用也会隐藏关联的管理入口。收藏旧格式的两个字段默认公开，第三个字段为 false 表示隐藏。
+
+前端 `POST /api/garden/event` 只上报页面和目标标识。后台按北京时间汇总浏览和点击，标签由服务端根据公开数据解析。首次通过校验的角色同步计为一次进入，短时间内同窗口断线恢复合并。后台按 ID 查看昵称、进入次数和最近活动，不能验证真实身份。统计保存 90 天，只有登录的管理员可以访问 `GET /api/garden/stats?days=7`。
 
 ## 本地运行
 
@@ -23,7 +31,7 @@ node server/index.mjs
 
 ## 生产运行
 
-本目录的 systemd 和 Nginx 示例适用于当前本机隧道架构。前端 dist、server 目录及其生产依赖、package.json、src/world/moves.js 和 src/assets/publicCollections.js 放在同一版目录下，current 软链接指向该版本。服务通过 LoadCredential 读取摘要，使用受保护的 StateDirectory 存放 garden.sqlite。沿用 admin.sha256 文件名以兼容现有服务配置，内容已变为包含账号、随机盐和 scrypt 摘要的 JSON。升级或换密时用上面的 credentials 函数生成新文件并原子替换 /etc/nifun-garden/admin.sha256，权限 0600，重启服务。服务重启会清空会话。备份收藏可使用 SQLite 在线备份或在停止写入后备份数据库。
+本目录的 systemd 和 Nginx 示例适用于当前本机隧道架构。前端 dist、server 目录及其生产依赖、package.json、src/world/{moves,population}.js、src/{catalog,metrics}.js 和 src/assets/{publicCollections,qingningServices}.js 放在同一版目录下，current 软链接指向该版本。服务通过 LoadCredential 读取摘要，使用受保护的 StateDirectory 存放 garden.sqlite。沿用 admin.sha256 文件名以兼容现有服务配置，内容已变为包含账号、随机盐和 scrypt 摘要的 JSON。升级或换密时用上面的 credentials 函数生成新文件并原子替换 /etc/nifun-garden/admin.sha256，权限 0600，重启服务。服务重启会清空会话。备份收藏可使用 SQLite 在线备份或在停止写入后备份数据库。
 
 Nginx 为主域名增加独立路由，音乐和旧资源沿用原服务。原隧道配置中的 `.nifun.top` 同时包含主域名和子域名。独立主域名启用时，原规则只匹配 `*.nifun.top`。变更前后执行 nginx -t 并核对主站、子域名、/api/garden/library 与音乐分段请求。
 

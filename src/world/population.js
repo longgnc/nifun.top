@@ -1,5 +1,5 @@
-export const defaultCrowd = Object.freeze({ enabled: true, shared: false, count: 10 });
-export const maxCrowd = 16;
+export const defaultCrowd = Object.freeze({ enabled: true, shared: false, count: 20 });
+export const maxCrowd = 50;
 export const lifetime = 90 * 86400000;
 export function validCrowd(p) {
   return (

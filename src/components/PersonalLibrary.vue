@@ -56,6 +56,7 @@ function safeURL(value) {
           v-for="(item, index) in results"
           :key="item.id"
           class="shelf-card"
+          :data-metric="kind + ':' + item.id"
           :class="{ selected: selected === item.id }"
           @click="selected = item.id"
         >
@@ -81,6 +82,7 @@ function safeURL(value) {
         <a
           v-if="kind === 'web' && safeURL(current.detail)"
           :href="safeURL(current.detail)"
+          :data-metric="'open:' + current.id"
           target="_blank"
           rel="noopener noreferrer"
           class="solid-button"

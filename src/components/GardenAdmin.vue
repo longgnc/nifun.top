@@ -1,14 +1,21 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { computed, nextTick, ref, onMounted, onBeforeUnmount } from "vue";
 import { applyLibrary } from "@/library";
 import Icon from "./GardenIcon.vue";
 
+import Glyph from "./Glyph.vue";
+import { icons } from "../catalog.js";
+import GardenStats from "./GardenStats.vue";
 const kinds = {
+  services: ["青柠服务"],
   web: ["常用网址", "网站名称", "网址", "https://"],
   books: ["书籍", "书名", "作者", "作者姓名"],
   movies: ["影视", "片名", "年份与导演", "年份 · 导演"],
 };
-const category = ref("web"),
+const category = ref("services"),
+  expanded = ref(""),
+  stats = ref(null),
+  days = ref(7),
   username = ref(""),
   password = ref(""),
   authenticated = ref(false),
@@ -54,7 +61,35 @@ async function login(initial = false) {
       ? await request("session")
       : await request("login", "POST", { username: username.value, password: password.value });
     authenticated.value = state.authenticated;
-    if (authenticated.value && !dirty.value) draft.value = await request("library");
+    if (authenticated.value && !dirty.value) draft.value = await request("manage");
+  });
+}
+const isService = computed(() => category.value === "services");
+const rows = computed(() => draft.value?.[category.value] || []);
+const groups = computed(() => [
+  ...new Set([
+    "推荐应用",
+    "管理入口",
+    "其他服务",
+    ...(draft.value?.services || []).map((s) => s.group).filter(Boolean),
+  ]),
+]);
+const linkedOff = (item) =>
+  item.parent &&
+  draft.value.services.some((parent) => parent.id === item.parent && !parent.visible);
+const visible = (item, k = category.value) =>
+  k === "services" ? item.visible && !linkedOff(item) : item[2] !== false;
+function toggle(item) {
+  if (isService.value) item.visible = !item.visible;
+  else item[2] = !visible(item);
+  changed();
+}
+function showStats(range = days.value) {
+  action(async () => {
+    const data = await request("stats?days=" + range);
+    days.value = range;
+    stats.value = data;
+    category.value = "stats";
   });
 }
 function changed() {
@@ -64,9 +99,35 @@ function changed() {
 }
 function edit(i, offset) {
   const rows = draft.value[category.value];
-  if (offset === null) rows.splice(i, 1);
-  else if (offset === 0) rows.push(["", ""]);
-  else [rows[i], rows[i + offset]] = [rows[i + offset], rows[i]];
+  if (offset === null) {
+    const [removed] = rows.splice(i, 1);
+    if (isService.value)
+      for (const entry of rows)
+        if (entry.parent === removed.id) {
+          delete entry.parent;
+          entry.visible = false;
+        }
+  } else if (offset === 0) {
+    if (isService.value) {
+      const id = crypto.randomUUID();
+      expanded.value = id;
+      rows.push({
+        id,
+        name: "",
+        url: "",
+        group: "其他服务",
+        description: "",
+        icon: "link",
+        visible: true,
+        home: true,
+      });
+    } else rows.push(["", ""]);
+    nextTick(() => {
+      const input = document.querySelector(".manager .entry:last-child input:not([type=checkbox])");
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ block: "center" });
+    });
+  } else [rows[i], rows[i + offset]] = [rows[i + offset], rows[i]];
   changed();
 }
 function save() {
@@ -75,7 +136,7 @@ function save() {
     applyLibrary(data);
     draft.value = structuredClone(data);
     dirty.value = false;
-    notice.value = "已保存，首页和收藏已同步更新。";
+    notice.value = "已保存，首页、搜索和目录已同步更新。";
   });
 }
 function discard(next) {
@@ -91,7 +152,9 @@ function proceed(next) {
       await request("logout", "POST");
       authenticated.value = false;
       draft.value = null;
-    } else draft.value = await request("library");
+      stats.value = null;
+      category.value = "services";
+    } else draft.value = await request("manage");
     dirty.value = false;
   });
 }
@@ -117,8 +180,8 @@ defineExpose({ dirty });
     </header>
     <form v-if="!authenticated" class="sign-in" @submit.prevent="login()">
       <Icon name="Leaf" :size="32" />
-      <h2>管理收藏</h2>
-      <p>登录后可修改首页展示的网址、书籍和影视。</p>
+      <h2>青柠平台</h2>
+      <p>管理青柠服务和收藏，查看漫游玩家与平台访问统计。</p>
       <label
         >账号<input
           type="text"
@@ -145,58 +208,208 @@ defineExpose({ dirty });
           v-for="(labels, k) in kinds"
           :key="k"
           :aria-pressed="category === k"
-          @click="category = k"
+          :disabled="busy"
+          @click="
+            category = k;
+            error = '';
+            notice = '';
+          "
         >
-          {{ labels[0] }}&emsp;{{ draft[k].length }}
+          {{ labels[0] }}&emsp;{{ draft[k].filter((item) => visible(item, k)).length }}/{{
+            draft[k].length
+          }}
+        </button>
+        <button
+          class="report-link"
+          :disabled="busy"
+          :aria-pressed="category === 'stats'"
+          @click="showStats()"
+        >
+          访问统计
         </button>
       </nav>
-      <p>每类前 3 条会展示在首页。调整顺序或删除后，点击「保存更改」统一发布。</p>
-      <form @submit.prevent="save">
-        <fieldset :disabled="busy">
-          <div v-for="(item, i) in draft[category]" :key="category + i" class="entry">
-            <span>{{ i + 1 }}</span>
-            <input
-              v-model="item[0]"
-              :aria-label="kinds[category][1]"
-              :placeholder="kinds[category][1]"
-              maxlength="64"
-              required
-              @input="changed"
-            />
-            <input
-              v-model="item[1]"
-              :aria-label="kinds[category][2]"
-              :placeholder="kinds[category][3]"
-              :type="category === 'web' ? 'url' : 'text'"
-              :maxlength="category === 'web' ? 1024 : 160"
-              required
-              @input="changed"
-            />
-            <div>
-              <button type="button" :disabled="!i" @click="edit(i, -1)">上移</button>
-              <button
-                type="button"
-                :disabled="i === draft[category].length - 1"
-                @click="edit(i, 1)"
+      <GardenStats
+        v-if="category === 'stats' && stats"
+        :report="stats"
+        :busy="busy"
+        @refresh="showStats"
+      />
+      <template v-else>
+        <p>
+          {{
+            isService
+              ? "展示的服务会出现在目录和搜索中。勾选「首页」可加入快捷入口。"
+              : "每类前 3 条公开内容会展示在首页。"
+          }}
+          更改后点击「保存更改」发布。
+        </p>
+        <form @submit.prevent="save">
+          <fieldset :disabled="busy">
+            <datalist id="sections"><option v-for="g in groups" :value="g" :key="g" /></datalist>
+            <div
+              v-for="(item, i) in rows"
+              :key="item.id || category + i"
+              class="entry"
+              :class="{ service: isService, hiddenrow: !visible(item) }"
+            >
+              <span>{{ i + 1 }}</span>
+              <template v-if="isService">
+                <button
+                  type="button"
+                  class="summary"
+                  :aria-expanded="expanded === item.id"
+                  @click="expanded = expanded === item.id ? '' : item.id"
+                >
+                  <Glyph :name="item.icon" /><span
+                    >{{ item.name || "新服务"
+                    }}<small>{{ item.group }} · {{ item.url || "填写地址" }}</small></span
+                  >
+                </button>
+                <label class="homecheck"
+                  ><input type="checkbox" v-model="item.home" @change="changed" />首页</label
+                >
+              </template>
+              <template v-else>
+                <input
+                  v-model="item[0]"
+                  :aria-label="kinds[category][1]"
+                  :placeholder="kinds[category][1]"
+                  maxlength="64"
+                  required
+                  @input="changed"
+                />
+                <input
+                  v-model="item[1]"
+                  :aria-label="kinds[category][2]"
+                  :placeholder="kinds[category][3]"
+                  :type="category === 'web' ? 'url' : 'text'"
+                  :maxlength="category === 'web' ? 1024 : 160"
+                  required
+                  @input="changed"
+                />
+              </template>
+              <div class="operations">
+                <button
+                  type="button"
+                  class="visibility"
+                  :disabled="isService && !!linkedOff(item)"
+                  :title="
+                    isService && linkedOff(item)
+                      ? '请先展示关联应用'
+                      : visible(item)
+                        ? '点击隐藏'
+                        : '点击展示'
+                  "
+                  :aria-pressed="visible(item)"
+                  @click="toggle(item)"
+                >
+                  {{ visible(item) ? "展示" : "隐藏" }}
+                </button>
+                <button
+                  v-if="isService"
+                  type="button"
+                  @click="expanded = expanded === item.id ? '' : item.id"
+                >
+                  {{ expanded === item.id ? "收起" : "编辑" }}
+                </button>
+                <button type="button" :disabled="!i" @click="edit(i, -1)">上移</button>
+                <button
+                  type="button"
+                  :disabled="i === draft[category].length - 1"
+                  @click="edit(i, 1)"
+                >
+                  下移
+                </button>
+                <button type="button" @click="edit(i, null)">删除</button>
+              </div>
+              <section
+                v-if="isService && expanded === item.id"
+                class="fields"
+                @input="changed"
+                @change="changed"
               >
-                下移
-              </button>
-              <button type="button" @click="edit(i, null)">删除</button>
+                <label
+                  >服务名称<input
+                    required
+                    maxlength="40"
+                    v-model.trim="item.name"
+                    placeholder="例如 青柠云盘"
+                /></label>
+                <label class="wide"
+                  >访问地址<input
+                    required
+                    type="url"
+                    maxlength="1024"
+                    v-model.trim="item.url"
+                    placeholder="官网、下载或管理地址"
+                /></label>
+                <label
+                  >分组<input
+                    list="sections"
+                    maxlength="24"
+                    required
+                    v-model.trim="item.group"
+                    placeholder="选择或填写分组"
+                /></label>
+                <label
+                  >图标<select v-model="item.icon">
+                    <option v-for="(name, key) in icons" :key="key" :value="key">{{ name }}</option>
+                  </select></label
+                >
+                <label
+                  >首页简称<input
+                    maxlength="14"
+                    v-model.trim="item.shortName"
+                    placeholder="默认使用服务名称"
+                /></label>
+                <label class="full"
+                  >服务简介<input
+                    maxlength="160"
+                    v-model.trim="item.description"
+                    placeholder="简短说明服务用途"
+                /></label>
+                <template v-if="item.group === '推荐应用'">
+                  <label>分类<input maxlength="32" v-model.trim="item.category" /></label>
+                  <label
+                    >按钮文字<input
+                      maxlength="24"
+                      placeholder="访问服务"
+                      v-model.trim="item.action"
+                  /></label>
+                  <label
+                    >下载版本<input
+                      maxlength="48"
+                      v-model.trim="item.version"
+                      placeholder="非下载链接留空"
+                  /></label>
+                </template>
+                <small v-if="item.parent" class="full"
+                  >此入口随所属应用一起隐藏，应用展示时可独立控制。</small
+                >
+              </section>
             </div>
-          </div>
-        </fieldset>
-        <footer>
-          <button
-            type="button"
-            :disabled="busy || draft[category].length >= 200"
-            @click="edit(0, 0)"
-          >
-            ＋ 添加{{ category === "web" ? "网址" : category === "movies" ? "影视" : "书籍" }}
-          </button>
-          <button type="button" :disabled="busy" @click="discard('reset')">重新加载</button>
-          <button class="primary" :disabled="busy || !dirty">保存更改</button>
-        </footer>
-      </form>
+          </fieldset>
+          <footer>
+            <button
+              type="button"
+              :disabled="busy || draft[category].length >= 200"
+              @click="edit(0, 0)"
+            >
+              ＋ 添加{{
+                isService
+                  ? "服务"
+                  : category === "web"
+                    ? "网址"
+                    : category === "movies"
+                      ? "影视"
+                      : "书籍"
+              }}
+            </button>
+            <button type="button" :disabled="busy" @click="discard('reset')">重新加载</button>
+            <button class="primary" :disabled="busy || !dirty">保存更改</button>
+          </footer>
+        </form>
+      </template>
     </template>
     <button v-else-if="!busy" @click="login(true)">重试</button>
     <p role="status">{{ notice }}</p>
@@ -214,6 +427,103 @@ defineExpose({ dirty });
 </template>
 <style scoped lang="scss">
 .manager {
+  .report-link {
+    margin-left: auto;
+  }
+  .entry.service {
+    grid-template-columns: 24px minmax(0, 1fr) 76px auto;
+    border-bottom: 1px solid var(--line);
+  }
+  .entry {
+    scroll-margin-bottom: 86px;
+  }
+  .entry:last-child {
+    border-bottom: 0;
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    border: 0;
+    text-align: left;
+    padding: 4px 0;
+  }
+  .summary svg {
+    width: 21px;
+    height: 21px;
+    flex: none;
+    color: var(--accent);
+  }
+  .summary span,
+  .summary small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+  .summary small {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .entry .operations {
+    gap: 5px;
+  }
+  .entry button:not(.summary) {
+    padding: 7px 10px;
+  }
+  .visibility[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--raised);
+    border-color: currentColor;
+  }
+  .hiddenrow .summary,
+  .hiddenrow > input {
+    opacity: 0.58;
+  }
+  .homecheck {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .homecheck input {
+    appearance: auto;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+  }
+  .fields {
+    grid-column: 2/-1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 12px 0;
+  }
+  .fields label,
+  .fields small {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .fields input,
+  .fields select {
+    margin-top: 6px;
+  }
+  .fields select {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    width: 100%;
+    color: var(--text);
+    padding: 9px;
+    border-radius: 9px;
+  }
+  .fields .wide {
+    grid-column: span 2;
+  }
+  .fields .full {
+    grid-column: 1/-1;
+  }
   > p {
     margin: 12px 0;
   }
@@ -313,14 +623,43 @@ defineExpose({ dirty });
     padding: 8px 0;
   }
   footer {
-    padding: 18px 0 10px;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding: 12px 0 max(12px, env(safe-area-inset-bottom));
   }
   footer button:first-child {
     margin-right: auto;
   }
   @media (max-width: 850px) {
-    .entry {
-      grid-template-columns: 20px 1fr;
+    footer {
+      gap: 5px;
+    }
+    footer button {
+      padding: 10px 8px;
+    }
+    .entry,
+    .entry.service {
+      grid-template-columns: 20px minmax(0, 1fr);
+      .fields {
+        grid-template-columns: 1fr;
+        grid-column: 1/-1;
+      }
+      .fields .wide {
+        grid-column: auto;
+      }
+      .operations {
+        grid-column: 1/-1;
+      }
+      .homecheck {
+        grid-column: 2;
+      }
+      button:not(.summary) {
+        padding: 7px;
+      }
+
       input + input,
       div {
         grid-column: 2;

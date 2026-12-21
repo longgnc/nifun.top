@@ -70,3 +70,73 @@ test("收藏管理的权限、排序、并发保护和重启持久化", async (t
   assert.equal(current.web[0][0], old.web[0][0]);
   assert.equal(current.version, old.version + 1);
 });
+test("服务和收藏显隐、访问权限、点击统计与恢复展示", async (t) => {
+  const origin = "http://127.0.0.1",
+    password = randomBytes(30).toString("hex");
+  const server = gardenServer({
+    file: ":memory:",
+    origin,
+    account: await credentials("qa", password),
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  t.after(() => server.close());
+  let cookie = "";
+  const req = (path, method = "GET", data, site = origin) =>
+    fetch(origin + ":" + server.address().port + "/api/garden/" + path, {
+      method,
+      headers: { Origin: site, "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify(data),
+    });
+  assert.equal((await req("manage")).status, 401);
+  assert.equal((await req("stats?days=90")).status, 401);
+  const login = await req("login", "POST", { username: "qa", password });
+  cookie = login.headers.get("set-cookie").split(";")[0];
+  const model = await (await req("manage")).json();
+  assert.equal(model.services.filter((s) => s.home).length, 12);
+  assert.equal(model.services.filter((s) => s.group === "推荐应用").length, 3);
+  assert.equal(model.services.find((s) => s.id === "album").group, "影音与相册");
+  const extra = {
+    id: "test",
+    name: "工作站",
+    group: "工作",
+    url: "javascript:void(0)",
+    home: true,
+    visible: true,
+    icon: "link",
+  };
+  model.services.push(extra);
+  assert.equal((await req("library", "PUT", model)).status, 400);
+  extra.url = "https://example.org/test";
+  model.services.find((s) => s.id === "shiji").visible = false;
+  for (const k of ["web", "movies", "books"]) model[k][0][2] = false;
+  const save = await req("library", "PUT", model);
+  assert.equal(save.status, 200);
+  const pub = await (await req("library")).json();
+  assert(!JSON.stringify(pub).includes("shiji"));
+  assert.equal(pub.services.at(-1).name, "工作站");
+  for (const k of ["web", "movies", "books"]) assert.equal(pub[k].length, model[k].length - 1);
+  const event = (target) => req("event", "POST", { target, page: "home" });
+  assert.equal((await event("service:shiji")).status, 400);
+  assert.equal((await event("任意搜索内容")).status, 400);
+  assert.equal(
+    (await req("event", "POST", { page: "home", target: "view" }, "https://example.net")).status,
+    403,
+  );
+  for (const k of ["service:test", "service:test", "view", "web:0", "roam"])
+    assert.equal((await event(k)).status, 200);
+  const stats = await (await req("stats?days=30")).json();
+  assert.equal(stats.days, 30);
+  assert.equal(stats.players.length, 0);
+  assert.equal(stats.events.find((e) => e.label === "服务 · 工作站").hits, 2);
+  assert(!JSON.stringify(stats).includes("example.org"));
+  const draft = await (await req("manage")).json();
+  assert.equal(draft.books[0][2], false);
+  draft.services.find((s) => s.id === "shiji").visible = true;
+  draft.books[0][2] = true;
+  assert.equal((await req("library", "PUT", draft)).status, 200);
+  const after = await (await req("library")).json();
+  assert(after.services.some((s) => s.id === "shiji-admin"));
+  assert.equal(after.books[0][0], "三体");
+  await req("logout", "POST", {});
+  assert.equal((await req("stats")).status, 401);
+});

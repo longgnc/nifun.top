@@ -1,11 +1,11 @@
 <script setup>
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { loadLibrary } from "@/library";
+import { loadLibrary, services, management } from "@/library";
 import GardenHome from "@/components/GardenHome.vue";
 import FocusDuration from "@/components/FocusDuration.vue";
 import GardenHeader from "@/components/GardenHeader.vue";
 import "@/style/garden.scss";
-import { services, management } from "@/assets/qingningServices";
+import { track, trackControl } from "./metrics.js";
 import ServiceDirectory from "@/components/ServiceDirectory.vue";
 import Glyph from "@/components/Glyph.vue";
 import PersonalLibrary from "@/components/PersonalLibrary.vue";
@@ -202,19 +202,19 @@ const focusTime = computed(
     `${String(Math.floor(focusRemaining.value / 60)).padStart(2, "0")}:${String(focusRemaining.value % 60).padStart(2, "0")}`,
 );
 const links = siteLinks.filter((item) => /^https?:\/\//.test(item.link));
-const destinations = [
+const destinations = computed(() => [
   ...pages.map((p) => ({ name: p.name, path: p.id, icon: p.icon })),
   ...games.map((g) => ({ name: g.name, path: `games/${g.id}`, icon: "game" })),
   ...utilities.map((t) => ({ name: t.name, path: `tools/${t.id}`, icon: t.icon })),
-  ...services,
-  ...management,
+  ...services.value,
+  ...management.value,
   { name: "交互光场", path: "field", icon: "compass" },
   { name: "专注计时", path: "focus", icon: "clock" },
   { name: "壁纸漫游", path: "gallery", icon: "image" },
   { name: "时光胶囊", path: "time", icon: "clock" },
-];
+]);
 const results = computed(() =>
-  destinations.filter((d) =>
+  destinations.value.filter((d) =>
     [d.name, d.action, d.category]
       .filter(Boolean)
       .join("")
@@ -238,6 +238,7 @@ function readRoute() {
     return;
   }
   route.value = { page: next, detail: requestedDetail, selection };
+  track(next);
   settings.value?.close();
   document.title = `${next === "admin" ? "站点管理" : pages.find((p) => p.id === next)?.name || "个人空间"} · ${siteName}`;
   store.setInnerWidth(window.innerWidth);
@@ -301,6 +302,9 @@ function resize() {
   store.setInnerWidth(window.innerWidth);
 }
 onMounted(() => {
+  document.addEventListener("click", collect, true);
+  document.addEventListener("change", collect, true);
+  window.addEventListener("focus", loadLibrary);
   loadLibrary();
   readRoute();
   refreshQuote();
@@ -316,7 +320,13 @@ onMounted(() => {
     }
   }, 1000);
 });
+function collect(e) {
+  trackControl(e, page.value);
+}
 onBeforeUnmount(() => {
+  window.removeEventListener("focus", loadLibrary);
+  document.removeEventListener("click", collect, true);
+  document.removeEventListener("change", collect, true);
   clearInterval(timer);
   cancelAnimationFrame(scrollFrame);
   window.removeEventListener("scroll", scrollHero);
@@ -644,6 +654,10 @@ onBeforeUnmount(() => {
                 <h2>在互联网里，<br />留一个自己的位置。</h2>
                 <p>这个网站装着我日常会用的小工具、偶尔想玩的游戏，以及陪伴生活的音乐。</p>
                 <p>它会随我的兴趣慢慢生长。你可以在这里停一会儿，也可以顺着一个链接，去往别处。</p>
+                <p class="metrics-note">
+                  本站按页面汇总访问和功能点击。进入庭院后会记录玩家
+                  ID、昵称、进入次数及最近活动时间，保留 90 天。统计不含聊天内容、搜索词和密码。
+                </p>
                 <div class="about-links">
                   <a href="https://github.com/longgnc" target="_blank" rel="noopener noreferrer"
                     >GitHub <Glyph name="external" /></a
@@ -817,10 +831,11 @@ onBeforeUnmount(() => {
         </button>
       </header>
       <div class="search-list">
-        <template v-for="item in results" :key="item.url || item.path">
+        <template v-for="item in results" :key="item.id || item.path">
           <a
             v-if="item.url"
             :href="item.url"
+            :data-metric="'service:' + item.id"
             target="_blank"
             rel="noopener noreferrer"
             @click="searchDialog.close()"
@@ -829,7 +844,7 @@ onBeforeUnmount(() => {
               >{{ item.name }}{{ item.action ? " · " + item.action : "" }}</span
             ><Glyph :name="item.version ? 'download' : 'external'" />
           </a>
-          <button v-else @click="go(item.path)">
+          <button v-else :data-metric="item.path" @click="go(item.path)">
             <Glyph :name="item.icon" /><span>{{ item.name }}</span
             ><Glyph name="arrow" />
           </button>

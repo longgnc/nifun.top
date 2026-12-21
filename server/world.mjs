@@ -63,11 +63,17 @@ const idFor = (key, slot) =>
     .update(key + ":" + slot)
     .digest("hex")
     .slice(0, 10);
-export function attachWorld(server, origin, database) {
+export function attachWorld(server, origin, database, stats) {
   const db = database ?? new DatabaseSync(":memory:");
   db.exec(
     "CREATE TABLE IF NOT EXISTS world_profiles(id TEXT PRIMARY KEY,enabled INTEGER,shared INTEGER,count INTEGER,seen INTEGER);CREATE INDEX IF NOT EXISTS world_seen ON world_profiles(seen)",
   );
+  // The old client didn't distinguish explicitly selecting 10 from the initial preset.
+  if (db.prepare("PRAGMA user_version").get().user_version === 0) {
+    db.exec(
+      "BEGIN; UPDATE world_profiles SET count=20 WHERE count=10 AND enabled=1 AND shared=0; PRAGMA user_version=1; COMMIT",
+    );
+  }
   const read = db.prepare("SELECT enabled,shared,count FROM world_profiles WHERE id=? AND seen>?");
   const save = db.prepare(
     "INSERT OR REPLACE INTO world_profiles(id,enabled,shared,count,seen) VALUES (?,?,?,?,?)",
@@ -110,6 +116,7 @@ export function attachWorld(server, origin, database) {
   function sweep() {
     for (const [id, p] of players) persist(id, p.prefs);
     purge.run(Date.now() - lifetime);
+    stats?.cleanup();
   }
   sweep();
   const cleanup = setInterval(sweep, 3600000);
@@ -148,6 +155,8 @@ export function attachWorld(server, origin, database) {
   });
   wss.on("connection", (ws) => {
     let lastChat = 0,
+      lastSeen = 0,
+      nonce,
       player,
       count = 0,
       windowStart = Date.now();
@@ -161,6 +170,7 @@ export function attachWorld(server, origin, database) {
       clearTimeout(hello);
       if (!player || players.get(player.id)?.ws !== ws) return;
       if (db.isOpen) persist(player.id, players.get(player.id).prefs);
+      if (player.pose) stats?.leave(player, nonce);
       players.delete(player.id);
       sync();
       dirty.delete(player.id);
@@ -197,6 +207,7 @@ export function attachWorld(server, origin, database) {
         let spot = 0;
         while (spots.has(spot)) spot++;
         player = { id: idFor(m.key, slot), name: "", pose: null };
+        nonce = m.page;
         const prefs = restore(player.id);
         send(
           ws,
@@ -246,9 +257,14 @@ export function attachWorld(server, origin, database) {
         /^[\p{L}\p{N} ·_-]{0,12}$/u.test(m.name)
       ) {
         player.name = m.name.trim();
+        if (player.pose) stats?.player(player, nonce, false);
       } else if (m?.op === "pose") {
         const pose = decode(m);
         if (!pose) return ws.close(1008);
+        if (!player.pose || Date.now() - lastSeen > 60000) {
+          stats?.player(player, nonce, !player.pose);
+          lastSeen = Date.now();
+        }
         player.pose = pose;
       } else return ws.close(1008);
       dirty.set(player.id, player);

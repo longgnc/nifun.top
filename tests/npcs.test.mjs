@@ -43,9 +43,10 @@ test("建筑旋转屋檐逐对分离，房基避开水道及河岸", () => {
 });
 test("共享路线使用公共时间，私有路线独立，关闭后不绘制任何 NPC", () => {
   const people = (shared, seed) => residentsAt({ prefs: defaultCrowd, shared, seed }, 25);
-  assert.equal(people(0, 1).length, 10);
+  assert.equal(people(0, 1).length, 20);
+  assert.equal(people(50, 1).length, 50);
   assert.notDeepEqual(people(0, 1), people(0, 22));
-  assert.deepEqual(people(16, 1), people(16, 22));
+  assert.deepEqual(people(50, 1), people(50, 22));
   assert.deepEqual(people(6, 1).slice(0, 6), people(6, 22).slice(0, 6));
   assert.deepEqual(
     residentsAt({ prefs: { ...defaultCrowd, enabled: false }, shared: 16, seed: 1 }, 2),

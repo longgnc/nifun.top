@@ -1,8 +1,9 @@
 <script setup>
 import Glyph from "@/components/Glyph.vue";
 import ServiceArtwork from "@/components/ServiceArtwork.vue";
-import { apps, groups, management } from "@/assets/qingningServices";
-const featured = apps.map((s) => ({ ...s, host: new URL(s.url).host }));
+import { computed } from "vue";
+import { apps, groups, management } from "@/library";
+const featured = computed(() => apps.value.map((s) => ({ ...s, host: new URL(s.url).host })));
 </script>
 <template>
   <nav class="service-directory" aria-label="青柠系列服务">
@@ -12,12 +13,14 @@ const featured = apps.map((s) => ({ ...s, host: new URL(s.url).host }));
       class="service-card"
       :class="'service-card--' + app.id"
       :href="app.url"
+      :data-metric="'service:' + app.id"
       target="_blank"
       rel="noopener noreferrer"
     >
-      <ServiceArtwork :service="app.id" />
+      <ServiceArtwork v-if="['shiji', 'shida', 'chess'].includes(app.id)" :service="app.id" />
       <div class="service-card-top">
-        <span class="service-symbol"><Glyph :name="app.icon" /></span>{{ app.category }}
+        <span class="service-symbol"><Glyph :name="app.icon" /></span
+        >{{ app.category || app.group }}
       </div>
       <div class="service-card-copy">
         <h2>{{ app.name }}</h2>
@@ -25,7 +28,9 @@ const featured = apps.map((s) => ({ ...s, host: new URL(s.url).host }));
       </div>
       <div class="service-card-bottom">
         <span>{{ app.version || app.host }}</span
-        ><span>{{ app.action }}<Glyph :name="app.version ? 'download' : 'external'" /></span>
+        ><span
+          >{{ app.action || "访问服务" }}<Glyph :name="app.version ? 'download' : 'external'"
+        /></span>
       </div>
     </a>
     <section v-for="group in groups" :key="group.name" class="service-group">
@@ -34,6 +39,7 @@ const featured = apps.map((s) => ({ ...s, host: new URL(s.url).host }));
         v-for="s in group.items"
         :key="s.id"
         :href="s.url"
+        :data-metric="'service:' + s.id"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -43,12 +49,19 @@ const featured = apps.map((s) => ({ ...s, host: new URL(s.url).host }));
         ><Glyph name="external" />
       </a>
     </section>
-    <section class="service-management">
+    <section v-if="management.length" class="service-management">
       <h2><Glyph name="settings" />管理入口</h2>
-      <a v-for="s in management" :key="s.id" :href="s.url" target="_blank" rel="noopener noreferrer"
+      <a
+        v-for="s in management"
+        :key="s.id"
+        :href="s.url"
+        :data-metric="'service:' + s.id"
+        target="_blank"
+        rel="noopener noreferrer"
         >{{ s.name }} <Glyph name="external"
       /></a>
     </section>
+    <p v-if="!featured.length && !groups.length && !management.length">暂无公开服务</p>
   </nav>
 </template>
 <style scoped lang="scss">

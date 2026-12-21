@@ -1,3 +1,4 @@
+import { districts } from "./atlas.js";
 import { floor, solid } from "./valley.js";
 import { names, isRider } from "./companions.js";
 import { population } from "./population.js";
@@ -102,6 +103,31 @@ const routes = [
   stroll("cord", -129, 148.75, -188, 148.75, "DanceB"),
   stroll("tang", -235.4, 40, -235.4, 22, "Shy"),
   flight("tang", -50, -765, 38, 42, 208, 20, "mystic"),
+  flight("riko", -40, 52, 33, 21, 24, 17),
+  stroll("cord", -66, 147.22, -45, 147.22, "IdleB"),
+  stroll("tang", -196, -134.42, -181, -134.42, "Pray"),
+  stroll("yu", 139, -134.48, 166, -134.48, "Laugh"),
+  // Each market has three parallel lanes and two back streets. Keep the
+  // ends clear of the main promenade, so independent phases never collide.
+  ...districts.slice(0, 4).flatMap(([x, z], i) => {
+    const cast = ["riko", "cord", "tang", "yu", "keqing"];
+    return [-1, 1].flatMap((side) => [
+      ...[-32, 0, 32]
+        .filter((dx) => i !== 2 || dx !== 0)
+        .map((dx, j) =>
+          stroll(
+            cast[(i + j + (side + 1)) % 5],
+            x + dx + 0.46 * side,
+            z + side * 6.6,
+            x + dx + 0.46 * side,
+            z + side * 25.4,
+            "Bye",
+            j === 1,
+          ),
+        ),
+      stroll(cast[(i + 3) % 5], x - 26, z + 31 * side, x + 26, z + 31 * side, "IdleB", side === 1),
+    ]);
+  }),
 ];
 // Short lateral detour around a visitor. Keep the timetable and return to the route.
 function passVisitor(frame, visitors) {
@@ -129,6 +155,12 @@ export function residentsAt({ prefs, shared, seed }, seconds, visitors = []) {
     const paired = pair >= 0 && count > pair + 1 && (shared <= pair || shared > pair + 1);
     const t = seconds + (i < shared ? 0 : seed) + (paired ? pair : i) * 7;
     const frame = routes[i](t, paired);
+    // Remote routes are analytic. Skip ground sampling and avoidance until a visitor approaches.
+    if (
+      visitors[0] &&
+      Math.hypot(frame.x - visitors[0].x, frame.z - visitors[0].z) > (frame.phase ? 140 : 82)
+    )
+      continue;
     if (frame.lane) passVisitor(frame, visitors);
     const ground = floor(frame.x, frame.z);
     const pose = {

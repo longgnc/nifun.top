@@ -1,6 +1,7 @@
+import { analytics } from "./analytics.mjs";
 import { Buffer } from "node:buffer";
 import process from "node:process";
-import {attachWorld} from "./world.mjs";
+import { attachWorld } from "./world.mjs";
 import { createServer } from "node:http";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -10,6 +11,8 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import defaults from "../src/assets/publicCollections.js";
 
+import { seeds, validateServices, address } from "./services.mjs";
+import { published } from "../src/catalog.js";
 const categories = ["books", "movies", "web"];
 const derive = promisify(scrypt);
 const digest = (s, salt) =>
@@ -25,34 +28,28 @@ const fail = (status, message) => {
 };
 
 function validate(input) {
-  const library = {};
+  const library = { services: validateServices(input?.services) };
   for (const key of categories) {
     if (!Array.isArray(input?.[key]) || input[key].length > 200) fail(400, "每个分类最多 200 条");
     library[key] = input[key].map((pair) => {
       if (
         !Array.isArray(pair) ||
-        pair.length !== 2 ||
-        pair.some(
-          (x) =>
-            typeof x !== "string" || !x.trim() || Array.from(x).some((ch) => ch.charCodeAt(0) < 32),
-        )
+        (pair.length !== 2 && (pair.length !== 3 || typeof pair[2] !== "boolean")) ||
+        pair
+          .slice(0, 2)
+          .some(
+            (x) =>
+              typeof x !== "string" ||
+              !x.trim() ||
+              Array.from(x).some((ch) => ch.charCodeAt(0) < 32),
+          )
       )
         fail(400, "请完整填写名称和详情");
-      let [name, detail] = pair.map((x) => x.trim());
+      let [name, detail] = pair.slice(0, 2).map((x) => x.trim());
       if (name.length > 64 || detail.length > (key === "web" ? 1024 : 160))
         fail(400, "名称或详情过长");
-      if (key === "web") {
-        let url;
-        try {
-          url = new URL(detail);
-        } catch {
-          fail(400, "请输入完整网址");
-        }
-        if (!["https:", "http:"].includes(url.protocol) || url.username || url.password)
-          fail(400, "只支持不含登录信息的 HTTP 或 HTTPS 网址");
-        detail = url.href;
-      }
-      return [name, detail];
+      if (key === "web") detail = address(detail);
+      return pair[2] === false ? [name, detail, false] : [name, detail];
     });
   }
   return library;
@@ -93,6 +90,11 @@ export function gardenServer({ file, account, origin }) {
   const update = db.prepare(
     "UPDATE library SET data = ?, version = version+1 WHERE id=1 AND version=?",
   );
+  function contents() {
+    const row = read.get();
+    return { services: seeds, ...JSON.parse(row.data), version: row.version };
+  }
+  const stats = analytics(db, () => published(contents()));
   const sessions = new Map();
   let attempts = [];
   const cookie = (token, seconds) =>
@@ -116,9 +118,17 @@ export function gardenServer({ file, account, origin }) {
       const now = Date.now();
       for (const [id, expiry] of sessions) if (expiry <= now) sessions.delete(id);
       const sid = req.headers.cookie?.match(/(?:^|;\s*)garden_admin=([\w-]+)/)?.[1];
+      if (req.method === "GET" && req.url.split("?")[0] === prefix + "stats") {
+        if (!sessions.has(sid)) fail(401, "请重新登录");
+        const days = Number(new URL(req.url, origin).searchParams.get("days"));
+        return send(200, stats.report([1, 7, 30, 90].includes(days) ? days : 7));
+      }
       if (route === "GET " + prefix + "library") {
-        const { data, version } = read.get();
-        return send(200, { ...JSON.parse(data), version });
+        return send(200, published(contents()));
+      }
+      if (route === "GET " + prefix + "manage") {
+        if (!sessions.has(sid)) fail(401, "请重新登录");
+        return send(200, contents());
       }
       if (route === "GET " + prefix + "session")
         return send(200, { authenticated: sessions.has(sid) });
@@ -127,6 +137,11 @@ export function gardenServer({ file, account, origin }) {
         req.headers["content-type"]?.split(";")[0] !== "application/json"
       )
         fail(403, "请求来源不匹配");
+      if (route === "POST " + prefix + "event") {
+        if (Number(req.headers["content-length"]) > 512) fail(413, "请求过大");
+        const status = stats.event(await body(req));
+        return send(status, { ok: status === 200 });
+      }
       if (route === "POST " + prefix + "login") {
         const input = await body(req);
         attempts = attempts.filter((t) => now - t < 60000);
@@ -170,7 +185,7 @@ export function gardenServer({ file, account, origin }) {
           !Number.isSafeInteger(input.version) ||
           !update.run(JSON.stringify(data), input.version).changes
         )
-          fail(409, "收藏已在其他窗口更新，请刷新后重试");
+          fail(409, "内容已在其他窗口更新，请重新加载后重试");
         return send(200, { ...data, version: input.version + 1 });
       }
       fail(404, "接口不存在");
@@ -179,7 +194,7 @@ export function gardenServer({ file, account, origin }) {
     }
   });
   server.on("close", () => db.close());
-  attachWorld(server,origin,db);
+  attachWorld(server, origin, db, stats);
   return server;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

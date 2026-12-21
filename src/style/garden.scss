@@ -676,7 +676,21 @@ html:has(.garden-page) {
   }
 }
 .garden-services {
-  height: var(--lower);
+  min-height: var(--lower);
+  .shortcut-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  nav a {
+    min-width: 0;
+  }
+  nav i,
+  nav a > svg {
+    flex: none;
+  }
+  nav {
+    min-width: 0;
+  }
   .garden-heading {
     gap: 6px;
   }
