@@ -6,12 +6,13 @@ const up = vec(0, 1, 0);
 const radial = (a) => vec(cos(a), 0, sin(a));
 
 // Each ribbon follows a bowed midrib. A crease catches the sun as the tip bends.
-function plant(kind) {
+function plant(kind, distant = false) {
   const pos = [],
     colors = [],
     indices = [],
     rand = random(271 + kind);
   function ribbon(start, dir, lift, arch, width, color, n = 5, stem = false) {
+    if (distant) n = stem ? 2 : Math.min(2, n);
     const side = dir.clone().normalize().cross(up);
     const k = pos.length / 3;
     for (let j = 0; j <= n; j++) {
@@ -21,7 +22,7 @@ function plant(kind) {
         .addScaledVector(dir, t)
         .addScaledVector(up, lift * t + arch * sin(PI * t));
       const r = width * (stem ? 1 : 0.02 + sin(PI * (0.065 + 0.935 * t)) ** 0.67);
-      for (let i = -1; i <= 1; i++) {
+      for (let i = -1; i <= 1; i += distant ? 2 : 1) {
         const q = p.clone().addScaledVector(side, i * r);
         if (!i) q.y += r * 0.41;
         pos.push(q.x, q.y, q.z);
@@ -30,6 +31,11 @@ function plant(kind) {
         );
       }
       if (j === n) break;
+      if (distant) {
+        const a = k + 2 * j;
+        indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+        continue;
+      }
       for (let i = 0; i < 2; i++) {
         const a = k + 3 * j + i;
         indices.push(a, a + 1, a + 3, a + 3, a + 1, a + 4);
@@ -200,6 +206,12 @@ export function understory(scene, time, height, pool, blocked) {
   sets.forEach((list, k) => {
     const inst = new T.InstancedMesh(plant(k), mat, list.length);
     list.forEach((m, i) => inst.setMatrixAt(i, m));
+    inst.userData = {
+      proxy: plant(k, true),
+      detail: k === 0 ? 8 : 12,
+      range: k === 0 ? 33 : 46,
+      reflect: false,
+    };
     inst.receiveShadow = true;
     inst.castShadow = k !== 0 && k !== 3;
     scene.add(inst);
@@ -226,6 +238,7 @@ export function understory(scene, time, height, pool, blocked) {
     litter.setMatrixAt(n, obj.matrix);
     litter.setColorAt(n++, new T.Color(i % 2 ? 0xd7560c : 0xb52e0f));
   }
+  litter.userData = { range: 30, reflect: false };
   litter.count = n;
   litter.receiveShadow = true;
   scene.add(litter);

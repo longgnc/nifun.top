@@ -85,11 +85,11 @@ export function solid(x, z) {
   );
 }
 
-function ground(scene, rock) {
+function ground(scene, rock, soft) {
   const grid = [];
-  for (let i = -223; i <= 223; i++) {
+  for (let i = -162; i <= 162; i += soft ? 3 : 1) {
     const t = Math.abs(i);
-    grid.push(Math.sign(i) * (t < 80 ? t * 0.21 : 16.8 + (t - 80) * 0.58 + (t - 80) ** 2 * 0.013));
+    grid.push(Math.sign(i) * (t < 80 ? t * 0.21 : 16.8 + (t - 80) * 0.62 + (t - 80) ** 2 * 0.045));
   }
   const n = grid.length,
     geo = new T.PlaneGeometry(1, 1, n - 1, n - 1);
@@ -133,11 +133,14 @@ function ground(scene, rock) {
   scene.add(mesh);
 }
 
-export function valley(scene, time, rock, wood, trees, relief) {
+export async function valley(scene, time, rock, wood, trees, relief, branches, yieldUI, soft) {
   const rand = random(55);
-  ground(scene, rock);
+  ground(scene, rock, soft);
+  await yieldUI();
   understory(scene, time, height, pool, blocked);
-  grove(scene, time, height, blocked, trees, relief);
+  await yieldUI();
+  await grove(scene, time, height, blocked, trees, relief, branches, yieldUI);
+  await yieldUI();
   const box = new T.BoxGeometry(),
     round = new T.CylinderGeometry(1, 1, 1, 12);
   const cone = new T.CylinderGeometry(0.35, 1, 1, 4, 1, false, PI / 4);
@@ -441,6 +444,14 @@ export function valley(scene, time, rock, wood, trees, relief) {
       mesh.setMatrixAt(i, mat);
       mesh.setColorAt(i, col);
     });
+    if (m === "grass") mesh.userData = { range: 62, reflect: false };
+    if (g === stone)
+      mesh.userData = {
+        detail: 22,
+        range: 105,
+        proxy: new T.IcosahedronGeometry(1, 1),
+        reflect: false,
+      };
     mesh.receiveShadow = true;
     mesh.castShadow = m !== "grass" && m !== "glow";
     scene.add(mesh);

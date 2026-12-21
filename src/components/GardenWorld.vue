@@ -1,5 +1,12 @@
 <script setup>
 import { watch, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { gardenContext } from "../world/context";
+import dayPreview from "../assets/garden/preview-day.mp4";
+import nightPreview from "../assets/garden/preview-night.mp4";
+const preview = ref(false),
+  loading = ref(false),
+  visible = ref(true);
+let context;
 const props = defineProps({ light: Boolean, motion: Boolean });
 const anchor = ref(),
   canvas = ref(),
@@ -11,6 +18,7 @@ const expanded = ref(false),
   mode = ref("walk"),
   note = ref(""),
   altitude = ref(0),
+  pixels = ref(""),
   ultra = ref(false);
 const modes = { walk: "御剑", launch: "踏剑中", sword: "落地收剑", land: "收剑中" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,7 +39,6 @@ let world,
   observer,
   frame,
   disposed = false,
-  visible = true,
   last = 0,
   progress = 0,
   drag,
@@ -64,6 +71,7 @@ function enter() {
   lifted.value = expanded.value = true;
   world.target.set(0, 0);
   mode.value = "walk";
+  last = performance.now();
   document.documentElement
     .requestFullscreen?.()
     .then(() => {
@@ -99,14 +107,14 @@ function position(p) {
 }
 function tick(now) {
   frame = requestAnimationFrame(tick);
-  if (document.hidden || !world || (!visible && !lifted.value)) return;
+  if (document.hidden || !world || ((!visible.value || preview.value) && !lifted.value)) return;
   const motion = props.motion && !reduced.matches;
-  if (!lifted.value && !dirty && (!motion || now - last < 40)) return;
+  if (!lifted.value && !dirty && (!motion || now - last < 31)) return;
   const elapsed = (now - last) / 1000;
   const dt = Math.min(0.1, elapsed);
   last = now;
   dirty = false;
-  if (lifted.value) {
+  if (lifted.value && (!expanded.value || progress < 1)) {
     progress = Math.min(
       1,
       Math.max(0, progress + (expanded.value ? 1 : -1) * (motion ? Math.min(elapsed, 0.5) * 2 : 1)),
@@ -119,15 +127,18 @@ function tick(now) {
       nextTick(() => anchor.value?.querySelector("button")?.focus({ preventScroll: true }));
     }
   }
+  if (preview.value && !lifted.value) return;
   const amount = progress * progress * (3 - 2 * progress);
   const status = world.draw({
     dt,
+    elapsed,
     amount,
     motion,
     expanded: expanded.value,
     light: props.light,
     ultra: ultra.value,
   });
+  pixels.value = status.resolution;
   mode.value = status.state;
   note.value = status.note;
   altitude.value = status.altitude.toFixed(1);
@@ -185,7 +196,7 @@ onMounted(async () => {
   const host = anchor.value;
   const area = host.parentElement;
   observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+    visible.value = entry.isIntersecting;
     dirty = true;
   });
   observer.observe(area);
@@ -205,12 +216,23 @@ onMounted(async () => {
   listen(window, "blur", release);
   listen(window, "resize", () => {
     dirty = true;
+    if (lifted.value && progress === 1) position(1);
   });
   listen(canvas.value, "webglcontextlost", fail);
+  context = gardenContext(canvas.value);
+  if (context.soft) {
+    preview.value = ready.value = true;
+    failed.value = !context.gl;
+    return;
+  }
+  await prepare();
+});
+async function prepare() {
+  loading.value = true;
   try {
     const { createWorld } = await import("../world/index");
     if (disposed) return;
-    world = await createWorld(canvas.value);
+    world = await createWorld(canvas.value, context);
     if (disposed) {
       world.dispose();
       return;
@@ -218,8 +240,15 @@ onMounted(async () => {
     tick(performance.now());
   } catch (e) {
     fail(e);
+  } finally {
+    loading.value = false;
   }
-});
+}
+async function openGarden() {
+  if (loading.value) return;
+  if (!world) await prepare();
+  if (!disposed && world && !failed.value) enter();
+}
 watch(
   () => [props.light, props.motion],
   () => {
@@ -247,21 +276,34 @@ onBeforeUnmount(() => {
         :aria-modal="lifted || undefined"
         aria-label="庭院漫游"
       >
+        <video
+          v-if="preview && !lifted && visible && motion && !reduced.matches"
+          :src="light ? dayPreview : nightPreview"
+          autoplay
+          muted
+          playsinline
+          loop
+          aria-hidden="true"
+        ></video>
         <canvas
+          v-show="!preview || lifted"
           ref="canvas"
           @pointerdown="start"
           @pointermove="move"
           @lostpointercapture="drag = null"
         />
         <button
-          v-if="!lifted"
+          v-if="!lifted && !failed"
           type="button"
           class="into-valley"
-          :disabled="!ready"
+          :disabled="!ready || loading"
           aria-label="进入庭院漫游"
           title="进入庭院漫游"
-          @click="enter"
+          @click="openGarden"
         >
+          <span v-if="preview" class="fallback-tip">{{
+            loading ? "正在加载庭院…" : "软件渲染 · 建议开启浏览器图形加速"
+          }}</span>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -289,7 +331,7 @@ onBeforeUnmount(() => {
                   ultra = !ultra;
                   panel.focus();
                 "
-                title="切换 4K 渲染"
+                :title="'自适应渲染，最高 4K · 当前 ' + pixels"
               >
                 4K
               </button>
@@ -377,6 +419,13 @@ onBeforeUnmount(() => {
   &.ready {
     opacity: 1;
   }
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   canvas {
     display: block;
     width: 100%;
@@ -431,6 +480,7 @@ onBeforeUnmount(() => {
     background: #201911cc;
   }
 }
+.fallback-tip,
 .roam-error {
   position: absolute;
   bottom: 10px;
@@ -440,6 +490,10 @@ onBeforeUnmount(() => {
   font-size: 12px;
   padding: 4px 9px;
   border-radius: 5px;
+}
+.fallback-tip {
+  right: 58px;
+  bottom: 20px;
 }
 .valley-bar,
 .valley-help,
@@ -458,9 +512,8 @@ onBeforeUnmount(() => {
 .valley-help,
 .valley-touch {
   pointer-events: auto;
-  background: #251d1abc;
   color: #fff4e3;
-  backdrop-filter: blur(10px);
+  background-color: #251d1ad9;
   border: 1px solid #fff3;
   border-radius: 12px;
   padding: 4px;

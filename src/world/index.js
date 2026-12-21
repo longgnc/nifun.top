@@ -1,3 +1,7 @@
+import { gardenContext } from "./context";
+import branchUrl from "../assets/garden/branches.glb?url";
+import { visibility } from "./visibility";
+import { resolution } from "./resolution";
 import actorUrl from "../assets/garden/tingwan.glb?url";
 import treesUrl from "../assets/garden/trees.glb?url";
 import reliefUrl from "../assets/garden/bark.webp";
@@ -10,40 +14,43 @@ import { atmosphere } from "./atmosphere";
 import { valley } from "./valley";
 import { pilot } from "./roam";
 
-export async function createWorld(canvas) {
-  const gl = canvas.getContext("webgl2", {
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance",
-  });
+export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) {
   if (!gl) throw new Error("WebGL 2 unavailable");
-  const loader = new T.TextureLoader();
-  const [house, rock, wood, trees, relief, actor] = await Promise.all([
+  async function loadMap(url) {
+    if (!window.createImageBitmap) return new T.TextureLoader().loadAsync(url);
+    const image = await new T.ImageBitmapLoader()
+      .setOptions({ imageOrientation: "flipY", colorSpaceConversion: "none" })
+      .loadAsync(url);
+    const map = new T.Texture(image);
+    map.needsUpdate = true;
+    return map;
+  }
+  const [house, rock, wood, trees, relief, actor, branches] = await Promise.all([
     new GLTFLoader().loadAsync(studyUrl),
-    loader.loadAsync(mineralUrl),
-    loader.loadAsync(cedarUrl),
+    loadMap(mineralUrl),
+    loadMap(cedarUrl),
     new GLTFLoader().loadAsync(treesUrl),
-    loader.loadAsync(reliefUrl),
+    loadMap(reliefUrl),
     new GLTFLoader().loadAsync(actorUrl),
+    new GLTFLoader().loadAsync(branchUrl),
   ]);
-  const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: true });
-  const soft = /swiftshader|llvmpipe/i.test(
-    gl.getParameter(
-      gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL || gl.RENDERER,
-    ),
-  );
+  const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: false });
+  const yieldUI = () =>
+    window.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(27, 1, 0.055, 680);
   camera.layers.enable(1);
   scene.add(camera);
   const time = { value: 0 };
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !soft;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   for (const map of [rock, wood, relief]) {
     map.wrapS = map.wrapT = T.RepeatWrapping;
-    map.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    map.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+    renderer.initTexture(map);
+    await yieldUI();
   }
   house.scene.traverse((o) => {
     if (!o.isMesh) return;
@@ -58,48 +65,75 @@ export async function createWorld(canvas) {
     }
   });
   scene.add(house.scene);
-  const sky = atmosphere(scene, time);
-  valley(scene, time, rock, wood, trees.scene, relief);
+  const sky = atmosphere(scene, time, soft);
+  await valley(scene, time, rock, wood, trees.scene, relief, branches.scene, yieldUI, soft);
+  const select = visibility(scene, soft);
+  await yieldUI();
   const controls = pilot(camera, canvas, actor.scene, scene);
   const hover = new T.Vector2(),
     target = new T.Vector2();
-  let day,
-    quality = 1,
-    slow = 0;
+  const adjust = resolution(soft);
+  let day;
+  // Prewarm the rider, including her hidden sword, in the actual output color
+  // space. The canvas stays covered by the poster until the first garden draw.
+  // Reflector uses a linear render target. Precompile those shader variants
+  // too, or the first reflection of the rider stalls the camera animation.
+  if (!soft) {
+    renderer.setRenderTarget(sky.water.getRenderTarget());
+    await renderer.compileAsync(scene, sky.water.camera);
+    renderer.setRenderTarget(null);
+    await renderer.compileAsync(scene, camera);
+    await yieldUI();
+    renderer.setSize(48, 32, false);
+    camera.position.set(0, 1, 5);
+    camera.aspect = 1.5;
+    camera.updateProjectionMatrix();
+    sky.water.visible = sky.channel.visible = false;
+    renderer.render(scene, camera);
+    await yieldUI();
+    camera.layers.disable(1);
+    camera.layers.enable(2);
+    renderer.setRenderTarget(sky.water.getRenderTarget());
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    camera.layers.disable(2);
+    camera.layers.enable(1);
+    sky.water.visible = true;
+    await yieldUI();
+  }
   return {
     controls,
     target,
-    draw({ dt, amount, motion, expanded, light, ultra }) {
+    draw({ dt, elapsed, amount, motion, expanded, light, ultra }) {
       if (day !== light) {
         sky.theme(light);
         day = light;
       }
       if (motion || expanded) time.value += dt;
       hover.lerp(target, 1 - Math.exp(-4 * dt));
-      if (amount === 1 && !ultra && ++slow % 32 === 0) {
-        quality = T.MathUtils.clamp(
-          quality + (dt > 0.044 ? -0.14 : dt < 0.023 ? 0.06 : 0),
-          0.56,
-          1,
-        );
-      }
-      const w = canvas.clientWidth || 1,
-        h = canvas.clientHeight || 1;
+      // Keep one backing store throughout the CSS transition.
+      const full = amount === 1;
+      const transition = amount > 0 && !full;
+      const w = transition ? window.innerWidth : canvas.clientWidth || 1,
+        h = transition ? window.innerHeight : canvas.clientHeight || 1;
+      const scale = full ? adjust(elapsed, ultra) : soft ? 0.55 : 1;
       const ratio =
-        ultra && amount === 1
-          ? Math.min(3840 / w, 3840 / h)
+        full && ultra
+          ? Math.min(3840 / Math.max(w, h), Math.sqrt(8294400 / (w * h))) * scale
           : Math.min(
               soft ? 0.85 : 2,
-              devicePixelRatio * (expanded ? 1 : 1.42),
-              Math.sqrt((expanded ? 2600000 : 720000) / (w * h)),
-            ) * (expanded ? quality : 1);
+              devicePixelRatio * (amount > 0 ? 1 : 1.42),
+              Math.sqrt((amount > 0 ? 2600000 : 720000) / (w * h)),
+            ) * scale;
       const width = Math.round(w * ratio),
         height = Math.round(h * ratio);
       if (canvas.width !== width || canvas.height !== height)
         renderer.setSize(width, height, false);
       const frame = controls.update(time.value, dt, amount, hover, expanded);
-      sky.update(camera, frame.wake);
+      sky.update(camera, frame.wake, amount > 0);
+      select(camera, soft ? 0.12 : full ? Math.max(0.62, scale) : 1.05);
       renderer.render(scene, camera);
+      frame.resolution = width + " × " + height;
       return frame;
     },
     dispose() {
@@ -112,9 +146,7 @@ export async function createWorld(canvas) {
         o.material?.dispose();
         if (o.isInstancedMesh) o.dispose();
       });
-      relief.dispose();
-      rock.dispose();
-      wood.dispose();
+      for (const map of [rock, wood, relief]) map.image.close?.();
       renderer.dispose();
       renderer.forceContextLoss();
     },

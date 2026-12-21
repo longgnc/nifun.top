@@ -1,7 +1,7 @@
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { random, leafMap } from "./grove";
-export function atmosphere(scene, time) {
+export function atmosphere(scene, time, soft = false) {
   const light = { value: 1 };
   const sky = new T.Mesh(
     new T.SphereGeometry(485, 48, 24),
@@ -64,7 +64,8 @@ export function atmosphere(scene, time) {
     }),
   );
   sky.frustumCulled = false;
-  sky.renderOrder = -2;
+  // Shade clouds only where the depth buffer still shows sky.
+  sky.renderOrder = 1000;
   scene.add(sky);
   const sun = new T.DirectionalLight(0xffe1b9, 2.45);
   sun.position.set(-21, 31, 20);
@@ -97,6 +98,10 @@ export function atmosphere(scene, time) {
   scene.add(sun, ambient);
   scene.fog = new T.Fog(0xf8d5b6, 44, 261);
   const shader = Reflector.ReflectorShader;
+  let stampFrame = -1,
+    revision = 0,
+    expanded = false,
+    serial = 0;
   function makeWater(width, depth, x, y, z) {
     const water = new Reflector(new T.PlaneGeometry(width, depth), {
       textureWidth: 768,
@@ -129,10 +134,34 @@ export function atmosphere(scene, time) {
     }`,
       },
     });
+    if (soft) {
+      water.material.fragmentShader =
+        "uniform float daylight;\n" +
+        water.material.fragmentShader.replace(
+          /vec3 c=texture2D[^;]*;/,
+          "vec3 c=mix(vec3(.04,.055,.08),vec3(.35,.42,.42),daylight)+wave*.03;",
+        );
+      water.material.uniforms.daylight = light;
+    }
     water.material.uniforms.clock = time;
     water.rotation.x = -Math.PI / 2;
     water.position.set(x, y, z);
     water.layers.set(1);
+    water.camera.layers.enable(2);
+    const reflect = water.onBeforeRender;
+    let stamp = -Infinity,
+      cached = -1;
+    water.onBeforeRender = function (renderer, world, camera, ...rest) {
+      if (soft) return;
+      // The cached projection and texture stay paired. Ripples run every frame.
+      const interval = expanded ? (y < -1 ? 1 / 12 : 1 / 24) : 1 / 7;
+      if (cached === revision && time.value - stamp < interval) return;
+      if (y < -1 && serial === stampFrame && cached === revision) return;
+      cached = revision;
+      stamp = time.value;
+      stampFrame = serial;
+      reflect.call(this, renderer, world, camera, ...rest);
+    };
     scene.add(water);
     return water;
   }
@@ -163,6 +192,7 @@ export function atmosphere(scene, time) {
     water,
     channel,
     theme(day) {
+      revision++;
       light.value = Number(day);
       sun.color.set(day ? 0xffdfb3 : 0xa8bcff);
       sun.intensity = day ? 2.25 : 0.47;
@@ -172,7 +202,10 @@ export function atmosphere(scene, time) {
       scene.fog.color.set(day ? 0xffdec5 : 0x494463);
       lamps.forEach((l, i) => (l.intensity = (i < 2 ? 7 : 2) * (day ? 1 : 2)));
     },
-    update(camera, speed) {
+    update(camera, speed, full) {
+      if (expanded !== full) revision++;
+      expanded = full;
+      serial++;
       channel.visible = camera.position.y > 4 || camera.position.x < -10;
       const t = time.value;
       seeds.forEach(([x, z, h, a], i) => {

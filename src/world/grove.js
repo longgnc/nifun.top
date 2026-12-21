@@ -86,7 +86,7 @@ export function leafMap(pine = false, cluster = false) {
   return map;
 }
 
-function crowns(pine, tips) {
+function crowns(pine, tips, cluster = false) {
   const pos = [],
     colors = [],
     uv = [],
@@ -120,6 +120,11 @@ function crowns(pine, tips) {
         z = tips[i + 2],
         angle = tips[i + 3];
       const tint = rand() * 0.52 + Math.min(0.48, y * 0.074);
+      if (cluster) {
+        const color = warm.clone().lerp(bright, tint);
+        leaf(x, y, z, pine ? 0.68 : 0.43, angle + rand() * 3, rand() * 1.5 - 0.9, color);
+        continue;
+      }
       for (let j = 0; j < (pine ? 8 : 14); j++) {
         const a = angle + j * 2.4,
           d = rand() * 0.238;
@@ -253,7 +258,7 @@ function clearSightline(material, clearance) {
       );
   };
 }
-export function grove(scene, time, height, blocked, trees, relief) {
+export async function grove(scene, time, height, blocked, trees, relief, branches, yieldUI) {
   const rand = random(8881);
   const bark = new T.MeshStandardMaterial({
     color: 0x99735a,
@@ -329,7 +334,9 @@ export function grove(scene, time, height, blocked, trees, relief) {
     ground.geometry.setAttribute("uv1", uv);
     ground.material.aoMap = map;
   }
-  groups.forEach((places, index) => {
+  const sprays = [];
+  for (const [index, places] of groups.entries()) {
+    await yieldUI();
     const near = index < 2,
       pine = index % 2;
     const tree = trees.getObjectByName(pine ? "Pine" : "Acer");
@@ -338,17 +345,32 @@ export function grove(scene, time, height, blocked, trees, relief) {
         vertexColors: true,
         side: T.DoubleSide,
         emissive: pine ? 0x070901 : 0x2b0802,
-        map: leafMap(pine, !near),
+        map: near ? leafMap(pine) : sprays[pine],
         alphaTest: 0.32,
-        alphaToCoverage: true,
+        alphaToCoverage: false,
       }),
       time,
       near ? 0.007 : 0.014,
     );
     clearSightline(leaves, clearance);
+    let clusters;
+    if (near) {
+      clusters = wind(leaves.clone(), time, 0.007);
+      clusters.map = sprays[pine] = leafMap(pine, true);
+      clearSightline(clusters, clearance);
+    }
     const shapes = [near ? tree.geometry : far, crowns(pine, near ? tree.userData.tips : null)];
     shapes.forEach((geo, i) => {
       const inst = new T.InstancedMesh(geo, i ? leaves : bark, places.length);
+      if (near) {
+        inst.userData = {
+          detail: 18,
+          proxy: i
+            ? crowns(pine, tree.userData.tips, true)
+            : branches.getObjectByName(tree.name).geometry,
+          proxyMaterial: i ? clusters : bark,
+        };
+      }
       inst.castShadow = near;
       inst.receiveShadow = near;
       places.forEach(([x, z, size], j) => {
@@ -361,5 +383,5 @@ export function grove(scene, time, height, blocked, trees, relief) {
       });
       scene.add(inst);
     });
-  });
+  }
 }
