@@ -1,5 +1,6 @@
+import { mineralField, rockSurface, paving, townFinishes } from "./surfaces.js";
 import { river, breadth, terrain, road, bridge, deck, ward, footprint } from "./atlas.js";
-import { buildTowns } from "./towns.js";
+import { buildTowns, tiles } from "./towns.js";
 import { cascades } from "./cascades.js";
 export { river } from "./atlas.js";
 import { understory } from "./understory.js";
@@ -66,7 +67,7 @@ export function floor(x, z) {
   if (abs(x) < 5 && abs(z) < 3.8) return 0.53;
   if (abs(x - 0.8) < 1.67 && z > 3.8 && z < 4.6) return 0.14 * Math.ceil((4.6 - z) / 0.29);
   if (abs(z) < 1.48 && abs(x + 48) < 13) return -12.7 + 1.65 * cos(((x + 48) * PI) / 26);
-  return Math.max(height(x, z) + (hypot(x, z) > 18 && road(x, z) < 2.08 ? 0.046 : 0), -14.4);
+  return Math.max(height(x, z) + (hypot(x, z) > 18 && road(x, z) < 2.29 ? 0.046 : 0), -14.4);
 }
 export function solid(x, z) {
   if (bridge(x, z)) return false;
@@ -90,7 +91,7 @@ export function solid(x, z) {
   );
 }
 
-function ground(scene, rock, soft) {
+function ground(scene, rock, soft, field) {
   const grid = [];
   for (let i = -225; i <= 225; i += soft ? 3 : 1) {
     const k = abs(i);
@@ -152,15 +153,7 @@ function ground(scene, rock, soft) {
     }
   }
   const material = new T.MeshLambertMaterial({ vertexColors: true, map: rock });
-  material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-    float radius=length(vMapUv*8.-vec2(-5.,8.));
-    float sand=cos(radius*27.)*.065*(1.-smoothstep(2.,7.,radius));
-    diffuseColor.rgb*=1.+sand;`,
-    );
-  };
+  rockSurface(material, field, true);
   const mesh = new T.Mesh(geo, material);
   mesh.name = "Valley";
   mesh.receiveShadow = true;
@@ -169,7 +162,9 @@ function ground(scene, rock, soft) {
 
 export async function valley(scene, time, rock, wood, trees, relief, branches, yieldUI, soft) {
   const rand = random(55);
-  ground(scene, rock, soft);
+  const field = mineralField();
+  scene.userData.mineralField = field;
+  ground(scene, rock, soft, field);
   await yieldUI();
   understory(scene, time, height, pool, blocked);
   await yieldUI();
@@ -204,6 +199,8 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
     normals.setXYZ(i, normal.x, normal.y, normal.z);
   }
   const materials = {
+    paving: paving(field, scene.userData.daylight),
+    cliff: rockSurface(new T.MeshLambertMaterial(), field, false),
     stone: new T.MeshStandardMaterial({
       map: rock,
       bumpMap: rock,
@@ -211,9 +208,15 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       roughness: 0.88,
     }),
     wood: new T.MeshLambertMaterial({ map: wood }),
-    lantern: new T.MeshLambertMaterial({ emissive: 0x60240b }),
+    ...townFinishes(field, scene.userData.daylight),
+    rim: new T.MeshLambertMaterial({ side: T.DoubleSide }),
     plain: new T.MeshLambertMaterial(),
     glow: new T.MeshBasicMaterial(),
+    petals: wind(
+      new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }),
+      time,
+      0.034,
+    ),
     grass: wind(new T.MeshLambertMaterial({ side: T.DoubleSide }), time, 0.16),
   };
   const batches = new Map(),
@@ -373,6 +376,8 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       }
     }
   }
+  const roof = tiles(24);
+  roof.userData = { range: 240, detail: 66, proxy: tiles(6) };
   for (const [x, z, a, s] of [...places, ...towers.map(([x, z]) => [x, z, 0, 1.22])]) {
     const y = height(x, z),
       levels = s === 1.22 ? 5 : rand() > 0.58 ? 2 : 1;
@@ -397,8 +402,8 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       part(box, "plain", levels === 5 ? 0x9d391b : 0xf0dbb9, 0, h + 1.87, 0, r * 2, 3.04, r * 2);
       part(box, "wood", 0x63321b, 0, h + 0.31, 0, r * 2 + 0.66, 0.25, r * 2 + 0.66);
       for (const b of [-1, 1]) {
-        part(box, "glow", j === 0 ? 0xb37645 : 0xf2ae55, 0, h + 1.95, b * r, r * 1.8, 1.62, 0.04);
-        part(box, "glow", j === 0 ? 0xac7250 : 0xffb864, b * r, h + 1.95, 0, 0.04, 1.62, r * 1.8);
+        part(box, "screen", j === 0 ? 0xb37645 : 0xf2ae55, 0, h + 1.95, b * r, r * 1.8, 1.62, 0.04);
+        part(box, "screen", j === 0 ? 0xac7250 : 0xffb864, b * r, h + 1.95, 0, 0.04, 1.62, r * 1.8);
         for (let k = -6; k <= 6; k++) {
           part(box, "wood", 0x75381a, (r * k) / 6, h + 1.9, b * (r + 0.04), 0.128, 3.03, 0.16);
           part(box, "wood", 0x75381a, b * (r + 0.04), h + 1.9, (r * k) / 6, 0.16, 3.03, 0.128);
@@ -429,7 +434,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
           part(box, "wood", 0x803216, 0, h + 0.44, side * (r + 0.53), 2 * r + 0.77, 0.16, 0.67);
         }
       }
-      part(cone, "plain", 0x373342, 0, h + 3.95, 0, (r + 1.5) * 1.414, 1.79, (r + 1.5) * 1.414);
+      part(roof, "tile", 0x384956, 0, h + 2.965, 0, r + 1.55, 1.82, r + 1.55);
       part(box, "wood", 0x954827, 0, h + 3.03, 0, 2 * r + 2.88, 0.19, 2 * r + 2.88);
       if (j === levels - 1) {
         if (levels === 5) {
@@ -476,7 +481,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
   await yieldUI();
   buildTowns(put, box, round, height, scene);
   await yieldUI();
-  cascades(scene, time, put, spires);
+  cascades(scene, time, put, spires, field);
   for (const { g, m, items } of batches.values()) {
     if (m === "lantern")
       scene.userData.lanterns = {
@@ -489,6 +494,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       mesh.setColorAt(i, col);
     });
     if (g.userData.range) mesh.userData = { ...g.userData, reflect: false };
+    if (m === "screen") mesh.userData = { range: 272, reflect: false };
     if (m === "grass") mesh.userData = { range: 62, reflect: false };
     if (g === stone)
       mesh.userData = {

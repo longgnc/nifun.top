@@ -1,3 +1,4 @@
+import { river, breadth, districts, road } from "./atlas.js";
 import * as T from "three";
 import { leafMap, random, wind } from "./grove.js";
 const { sin, cos, PI } = Math;
@@ -6,7 +7,7 @@ const up = vec(0, 1, 0);
 const radial = (a) => vec(cos(a), 0, sin(a));
 
 // Each ribbon follows a bowed midrib. A crease catches the sun as the tip bends.
-function plant(kind, distant = false) {
+export function plant(kind, distant = false) {
   const pos = [],
     colors = [],
     indices = [],
@@ -198,6 +199,37 @@ export function understory(scene, time, height, pool, blocked) {
   }
   for (let i = 0; i < 64; i++)
     place(i % 3 ? 0 : 1, 6.96 + rand() * 3 - 1.5, 4.11 + rand() * 2 - 1, 0.82 + rand() * 0.68);
+  // Reuse the same wind and LOD system outside the study. Keep the main axis clear.
+  for (const [idx, [x, z, , w]] of districts.entries()) {
+    const alongX = idx < 4;
+    for (let i = 0; i < Math.floor(w * 5); i++) {
+      const u = (rand() - 0.5) * (alongX ? 1.85 * w : 61);
+      if (alongX && Math.abs(Math.abs(u) - 32) < 3.15) continue;
+      if (!alongX && u < -6) continue;
+      const side = rand() > 0.5 ? 1 : -1;
+      const d = (2.86 + rand() * 0.49) * side;
+      const a = alongX ? x + u : x + d,
+        b = alongX ? z + d : z + u;
+      if (road(a, b) < 2.78) continue;
+      if (i % 6 === 0) place([2, 4, 5][idx % 3], a, b, 0.48 + rand() * 0.36);
+      else place(i % 5 ? 0 : 1, a, b, 0.31 + rand() * 0.55);
+    }
+  }
+  for (let i = 0; i < 1450; i++) {
+    const z = rand() * 473 - 191,
+      x = river(z) + (breadth(z) + 3.92 + rand() * 3.5) * (i % 2 ? 1 : -1);
+    if (height(x, z) < -14.48 || blocked(x, z)) continue;
+    place(i % 8 === 0 ? 3 : i % 13 === 0 ? 4 : 0, x, z, 0.58 + 1.09 * rand());
+  }
+  for (let i = 0; i < 1600; i++) {
+    const a = rand() * PI * 2,
+      r = 45 + rand() * 285,
+      x = cos(a) * r,
+      z = sin(a) * r;
+    if (blocked(x, z) || height(x, z) < -13.91) continue;
+    for (let j = 0; j < 4; j++)
+      place(j ? 0 : i % 4 ? 1 : 2, x + rand(), z + rand(), 0.5 + rand() * 0.93);
+  }
   const mat = wind(
     new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }),
     time,
@@ -219,7 +251,7 @@ export function understory(scene, time, height, pool, blocked) {
   const litter = new T.InstancedMesh(
     new T.PlaneGeometry(1, 1),
     new T.MeshLambertMaterial({ map: leafMap(), alphaTest: 0.36, side: T.DoubleSide }),
-    450,
+    450 + 260 * districts.length,
   );
   let n = 0;
   for (let i = 0; i < 450; i++) {
@@ -237,6 +269,22 @@ export function understory(scene, time, height, pool, blocked) {
     obj.updateMatrix();
     litter.setMatrixAt(n, obj.matrix);
     litter.setColorAt(n++, new T.Color(i % 2 ? 0xd7560c : 0xb52e0f));
+  }
+  for (const [index, [x, z, y, w]] of districts.entries()) {
+    for (let i = 0; i < 260; i++) {
+      const u = (rand() - 0.5) * (index < 4 ? w * 1.84 : 52);
+      const side = i % 2 ? 1 : -1;
+      const d = side * (2.064 - rand() ** 3 * 1.97);
+      const px = index < 4 ? x + u : x + d,
+        pz = index < 4 ? z + d : z + u;
+      if (Math.abs(height(px, pz) - y) > 0.04) continue;
+      obj.position.set(px, y + 0.055, pz);
+      obj.rotation.set(-PI / 2, 0.031 * rand(), rand() * 6.28);
+      obj.scale.setScalar(0.087 + rand() * 0.117);
+      obj.updateMatrix();
+      litter.setMatrixAt(n, obj.matrix);
+      litter.setColorAt(n++, new T.Color([0xe98624, 0xa43813, 0xc65827, 0xd5a545][i % 4]));
+    }
   }
   litter.userData = { range: 30, reflect: false };
   litter.count = n;

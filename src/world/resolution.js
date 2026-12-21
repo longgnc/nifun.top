@@ -8,19 +8,21 @@ export function resolution(software = false) {
     good = 0,
     settle = 0,
     mode;
-  return function sample(seconds, ultra) {
-    if (mode !== ultra) {
-      mode = ultra;
-      step = software ? (ultra ? 7 : 4) : 0;
+  return function sample(seconds, automatic) {
+    if (mode !== automatic) {
+      mode = automatic;
+      step = software && automatic ? 7 : 0;
       total = n = good = 0;
       settle = 0.32;
     }
+    if (!automatic) return 1;
     if (seconds <= 0 || seconds > 1) return scales[step];
     if (settle > 0) {
       settle -= seconds;
       return scales[step];
     }
-    total += seconds;
+    // A tab switch or a one-off shader compile should not lower quality.
+    total += Math.min(seconds, 0.08);
     n++;
     if (total < 0.72 || n < 3) return scales[step];
     const avg = total / n;
@@ -35,4 +37,13 @@ export function resolution(software = false) {
     }
     return scales[step];
   };
+}
+export const qualityModes = { auto: "自动", low: "720p", hd: "1080p", qhd: "2K", uhd: "4K" };
+export function renderSize(w, h, dpr, quality, scale) {
+  const longest = Math.max(w, h);
+  const manual = { low: 1280, hd: 1920, qhd: 2560, uhd: 3840 }[quality];
+  const ratio = manual
+    ? Math.min(manual / longest, Math.sqrt((manual * manual * 9) / (16 * w * h)))
+    : Math.min(dpr, 3840 / longest, Math.sqrt(8294400 / (w * h))) * scale;
+  return { width: Math.max(1, Math.round(w * ratio)), height: Math.max(1, Math.round(h * ratio)) };
 }

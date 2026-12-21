@@ -1,4 +1,4 @@
-import { resolution } from "../src/world/resolution.js";
+import { resolution, renderSize } from "../src/world/resolution.js";
 import { visibility } from "../src/world/visibility.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -117,7 +117,7 @@ test("御剑与收剑必须完成过渡，空中换角色不丢失飞行状态",
   assert.ok(floor(-48, 0) > -13);
 });
 
-test("4K 持续超时才降档，稳定后回升，忽略后台暂停", () => {
+test("自动画质持续超时才降档，稳定后回升，忽略后台暂停", () => {
   const sample = resolution();
   const run = (n, dt) => Array.from({ length: n }, () => sample(dt, true)).at(-1);
   assert.equal(run(90, 1 / 60), 1);
@@ -191,4 +191,25 @@ test("蓬莱地图的面积、游览点、两条跨河主街和瀑布落差", ()
   }
   assert.ok(height(-50, -251) - height(-50, -187) > 90);
   assert.ok(clearance(-50, -218) > 78);
+});
+test("画质档位遵守显像比例，自动模式适配设备，手动固定渲染预算", () => {
+  const sample = resolution();
+  const lower = Array.from({ length: 125 }, () => sample(0.032, true)).at(-1);
+  assert.ok(lower < 1);
+  assert.equal(sample(0.1, false), 1);
+  for (const [key, size] of Object.entries({ low: 1280, hd: 1920, qhd: 2560, uhd: 3840 })) {
+    assert.deepEqual(renderSize(1600, 900, 1, key, lower), {
+      width: size,
+      height: (size * 9) / 16,
+    });
+    assert.deepEqual(renderSize(900, 1600, 2, key, lower), {
+      width: (size * 9) / 16,
+      height: size,
+    });
+  }
+  assert.deepEqual(renderSize(2560, 1440, 2, "auto", 1), { width: 3840, height: 2160 });
+  assert.deepEqual(renderSize(1440, 900, 1, "auto", 1), { width: 1440, height: 900 });
+  assert.deepEqual(renderSize(3840, 2160, 1, "auto", 0.5), { width: 1920, height: 1080 });
+  assert.equal(sample(0.016, true), 1);
+  assert.ok(resolution(true)(0.016, true) < 0.5);
 });

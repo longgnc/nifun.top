@@ -1,7 +1,7 @@
 import { gardenContext } from "./context";
 import branchUrl from "../assets/garden/branches.glb?url";
 import { visibility } from "./visibility";
-import { resolution } from "./resolution";
+import { resolution, renderSize } from "./resolution";
 import { traveller } from "./traveller";
 import treesUrl from "../assets/garden/trees.glb?url";
 import reliefUrl from "../assets/garden/bark.webp";
@@ -127,7 +127,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
     switchRider,
     controls,
     target,
-    draw({ dt, elapsed, amount, motion, expanded, light, ultra }) {
+    draw({ dt, elapsed, amount, motion, expanded, light, quality }) {
       if (day !== light) {
         sky.theme(light);
         day = light;
@@ -139,28 +139,31 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
       const transition = amount > 0 && !full;
       const w = transition ? window.innerWidth : canvas.clientWidth || 1,
         h = transition ? window.innerHeight : canvas.clientHeight || 1;
-      const scale = full ? adjust(elapsed, ultra) : soft ? 0.55 : 1;
+      const scale = full ? adjust(elapsed, quality === "auto") : soft ? 0.55 : 1;
       const ratio =
-        full && ultra
-          ? Math.min(3840 / Math.max(w, h), Math.sqrt(8294400 / (w * h))) * scale
-          : Math.min(
-              soft ? 0.85 : 2,
-              devicePixelRatio * (amount > 0 ? 1 : 1.42),
-              Math.sqrt((amount > 0 ? 2600000 : 720000) / (w * h)),
-            ) * scale;
-      const width = Math.round(w * ratio),
-        height = Math.round(h * ratio);
+        Math.min(
+          soft ? 0.85 : 2,
+          devicePixelRatio * (amount > 0 ? 1 : 1.42),
+          Math.sqrt((amount > 0 ? 2600000 : 720000) / (w * h)),
+        ) * scale;
+      const { width, height } = full
+        ? renderSize(w, h, devicePixelRatio, quality, scale)
+        : { width: Math.round(w * ratio), height: Math.round(h * ratio) };
       if (canvas.width !== width || canvas.height !== height)
         renderer.setSize(width, height, false);
       const frame = controls.update(time.value, dt, amount, hover, expanded);
       sky.update(camera, frame.wake, amount > 0, renderer);
-      select(camera, soft ? 0.12 : full ? Math.max(0.62, scale) : 1.05);
+      select(
+        camera,
+        soft ? 0.12 : full ? Math.max(0.48, Math.min(scale, Math.max(width, height) / 2280)) : 1.05,
+      );
       renderer.render(scene, camera);
-      frame.resolution = width + " × " + height;
+      frame.resolution = gl.drawingBufferWidth + " × " + gl.drawingBufferHeight;
       return frame;
     },
     dispose() {
       disposed = true;
+      scene.userData.mineralField.dispose();
       sky.water.dispose();
       sky.channel.dispose();
       scene.traverse((o) => {

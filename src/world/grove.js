@@ -1,3 +1,4 @@
+import { ward } from "./atlas.js";
 import * as T from "three";
 const { sin, cos, PI } = Math;
 const turn = PI * 2;
@@ -67,16 +68,43 @@ export function leafMap(pine = false, cluster = false) {
   }
   ctx.translate(n / 2, n / 2);
   ctx.scale(n, n);
+  // A branch forks into sprays, leaving negative space between the tips.
+  // Thin bright strokes on the sun-facing rim survive downsampling.
   if (cluster) {
-    for (let i = 0; i < (pine ? 125 : 230); i++) {
-      const a = rand() * turn,
-        d = rand() ** 0.58 * 0.413,
-        size = 0.11 + rand() * 0.13;
+    for (let i = 0; i < (pine ? 24 : 29); i++) {
+      const a = i * 2.4,
+        r = 0.11 + rand() * 0.24;
+      const u = cos(a) * r,
+        z = sin(a) * r * 0.89;
       ctx.save();
-      ctx.translate(cos(a) * d, sin(a) * d * 0.78);
-      ctx.rotate(a);
-      ctx.scale(size, size);
-      leaf();
+      ctx.translate(u, z);
+      ctx.rotate(a + PI * 0.5);
+      const span = 0.085 + rand() * 0.091;
+      for (let j = 0; j < 49; j++) {
+        const angle = j * 2.4,
+          d = Math.sqrt(rand()) * span * 0.83;
+        const l = span * (0.19 + rand() * 0.18);
+        ctx.save();
+        const x = d * cos(angle),
+          y = d * sin(angle);
+        ctx.translate(x, y);
+        ctx.rotate(angle + rand() * 0.71);
+        const lit = (rand() * 0.42 + 0.57 - 0.24 * z) * (0.94 + 0.06 * sin(i));
+        ctx.fillStyle =
+          "rgb(" +
+          Math.round(lit * 244) +
+          "," +
+          Math.round(lit * 252) +
+          "," +
+          Math.round(lit * 219) +
+          ")";
+        ctx.beginPath();
+        ctx.moveTo(-l * 0.42, 0);
+        ctx.quadraticCurveTo(l * 0.54, l * (pine ? 0.45 : 0.87), l, 0);
+        ctx.quadraticCurveTo(l * 0.46, -l * (pine ? 0.38 : 0.83), -l * 0.42, 0);
+        ctx.fill();
+        ctx.restore();
+      }
       ctx.restore();
     }
   } else leaf();
@@ -93,8 +121,8 @@ function crowns(pine, tips, cluster = false, sprays = 43) {
     indices = [],
     rand = random(pine ? 57 : 63);
   const near = Boolean(tips);
-  const warm = new T.Color(pine ? 0x16452f : 0x8a1005),
-    bright = new T.Color(pine ? 0xb1c652 : 0xff5510);
+  const warm = new T.Color(pine ? 0x17492f : 0x922306),
+    bright = new T.Color(pine ? 0xb5cb62 : 0xff8024);
   function leaf(x, y, z, size, a, tilt, col) {
     const k = pos.length / 3;
     const dir = v(cos(a), tilt, sin(a)).normalize().multiplyScalar(size);
@@ -147,16 +175,16 @@ function crowns(pine, tips, cluster = false, sprays = 43) {
     for (let i = 0; i < sprays; i++) {
       const a = i * 2.4,
         h = i / sprays,
-        d = (1 - h * 0.72) * 1.77;
-      const color = warm.clone().lerp(bright, h * 0.52 + 0.43 * rand());
+        d = (1 - h * (pine ? 0.74 : 0.51)) * (1.27 + 0.89 * rand()) + 0.26 * sin(11 * a);
+      const color = warm.clone().lerp(bright, h * 0.56 + 0.43 * rand());
       for (let j = 0; j < 2; j++)
         leaf(
           cos(a) * d,
-          2.7 + h * 4.44,
+          2.7 + h * (pine ? 4.93 : 3.77) + 0.33 * sin(7 * a),
           sin(a) * d,
-          (2.14 - h * 0.85) * (sprays === 43 ? 1 : 1.54),
+          (2.14 - h * 0.85) * (sprays === 43 ? 1.05 : 1.58),
           a + j * 1.46,
-          rand() * 2 - 1,
+          (j ? 0.38 : -0.45) + rand() * 1.83 - 1.06,
           color,
         );
     }
@@ -194,7 +222,18 @@ function distantBark() {
       if (i) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
     }
   }
-  section(v(0, -0.38, 0), v(0, 6.72, 0), 0.32, 0.025, 8);
+  section(v(0, -1.24, 0), v(0, 1.8, 0), 0.331, 0.21, 10);
+  section(v(0, 1.78, 0), v(0, 6.66, 0), 0.21, 0.026, 7);
+  for (let j = 0; j < 5; j++) {
+    const a = j * 2.4;
+    section(
+      v(0.08 * cos(a), 0.57, 0.08 * sin(a)),
+      v(0.64 * cos(a), -0.32, 0.64 * sin(a)),
+      0.167,
+      0.045,
+      4,
+    );
+  }
   for (let i = 0; i < 19; i++) {
     const a = i * 2.4,
       h = i / 19,
@@ -306,6 +345,9 @@ export async function grove(
       (z > 10 && z < 27 && x > 0 && x < 19) ||
       Math.hypot(x, z) < 20 ||
       height(x, z) < -13.9 ||
+      (Math.hypot(x, z) > 115 &&
+        (Math.abs(height(x + 1, z) - height(x - 1, z)) > 3.48 ||
+          Math.abs(height(x, z + 1) - height(x, z - 1)) > 3.48)) ||
       blocked(x, z)
     )
       continue;
@@ -325,12 +367,29 @@ export async function grove(
       for (let j = 0; j < 6; j++) {
         const a = j * 2.4;
         groups[j === 0 && cluster() < 0.15 ? 2 : 3].push([
-          x + Math.cos(a) * r * 0.49,
-          z + Math.sin(a) * r * 0.49,
+          x + Math.cos(a) * r * 0.38,
+          z + Math.sin(a) * r * 0.38,
           0.65 + cluster() * 1.44,
-          top - 0.96,
+          top - 1.21,
         ]);
       }
+    }
+  }
+  // Dense stands along water and sheltered slopes rather than a uniform grid.
+  for (let n = 0; n < 640; n++) {
+    const u = rand() * 660 - 330,
+      v = rand() * 660 - 330;
+    if (Math.hypot(u, v) < 72 || height(u, v) < -14) continue;
+    for (let j = 0; j < 8; j++) {
+      const x = u + rand() * 26 - 13,
+        z = v + rand() * 26 - 13;
+      if (
+        blocked(x, z) ||
+        height(x, z) < -13.85 ||
+        Math.abs(height(x + 1, z) - height(x, z)) > 1.27
+      )
+        continue;
+      groups[n % 9 === 0 ? 2 : 3].push([x, z, 0.45 + rand() * 1.13]);
     }
   }
   const far = distantBark();
@@ -356,6 +415,16 @@ export async function grove(
         ctx.fillStyle = grad;
         ctx.fillRect(a - r, b - r, r * 2, r * 2);
       }
+    for (const [x, z, , type] of ward) {
+      ctx.save();
+      ctx.translate(x, z);
+      const span = type === 5 ? 10 : 5;
+      for (let i = 6; i >= 0; i--) {
+        ctx.fillStyle = "rgba(0,0,0,.115)";
+        ctx.fillRect(-span - i * 0.32, -span - i * 0.32, 2 * span + i * 0.64, 2 * span + i * 0.64);
+      }
+      ctx.restore();
+    }
     const map = new T.CanvasTexture(canvas);
     map.flipY = false;
     const ground = scene.getObjectByName("Valley");
@@ -404,17 +473,32 @@ export async function grove(
       }
       if (!near)
         inst.userData = i
-          ? { range: 345, detail: 132, proxy: crowns(pine, null, false, 10), reflect: false }
+          ? { range: 345, detail: 132, proxy: crowns(pine, null, false, 12), reflect: false }
           : { range: 205, reflect: false };
       inst.castShadow = true;
       inst.receiveShadow = near;
       places.forEach(([x, z, size, alt], j) => {
         matrix.position.set(x, alt ?? height(x, z), z);
         matrix.rotation.y = x * 2;
-        matrix.scale.set(size, size * (index === 1 ? 0.7 : 1), size);
+        matrix.scale.set(
+          size,
+          size * (near ? (index === 1 ? 0.7 : 1) : 0.98 + 0.24 * sin(z)),
+          size * (near ? 1 : 1 + 0.21 * cos(x)),
+        );
         matrix.updateMatrix();
         inst.setMatrixAt(j, matrix.matrix);
-        if (i) inst.setColorAt(j, new T.Color().setHSL(0, 0, 0.76 + 0.24 * rand()));
+        if (i) {
+          const tint = new T.Color().setHSL(0, 0, 0.8 + 0.2 * rand());
+          if (!near)
+            tint.multiply(
+              new T.Color(
+                pine
+                  ? [0xffefba, 0xd8ffc8, 0x94d0d1, 0xeaf1ae, 0x8fbdb2][j % 5]
+                  : [0xffcab9, 0xffb268, 0xffdd9e][j % 3],
+              ),
+            );
+          inst.setColorAt(j, tint);
+        }
       });
       scene.add(inst);
     });

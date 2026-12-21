@@ -1,4 +1,5 @@
 <script setup>
+import { qualityModes } from "../world/resolution.js";
 import { stops } from "../world/stops.js";
 import { watch, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { gardenContext } from "../world/context";
@@ -20,7 +21,23 @@ const expanded = ref(false),
   note = ref(""),
   altitude = ref(0),
   pixels = ref(""),
-  ultra = ref(false);
+  quality = ref("auto");
+const qualityKey = "nifun-garden-quality";
+try {
+  const saved = localStorage.getItem(qualityKey);
+  if (Object.hasOwn(qualityModes, saved)) quality.value = saved;
+} catch {
+  /* Storage may be disabled. */
+}
+function changeQuality(event) {
+  quality.value = event.target.value;
+  try {
+    localStorage.setItem(qualityKey, quality.value);
+  } catch {
+    /* Keep the in-memory selection. */
+  }
+  panel.value.focus({ preventScroll: true });
+}
 const rider = ref("riko"),
   switching = ref(false),
   switchError = ref("");
@@ -133,7 +150,6 @@ function exit() {
   if (!expanded.value) return;
   release();
   expanded.value = false;
-  ultra.value = false;
   leaveFullscreen();
 }
 function position(p) {
@@ -176,7 +192,7 @@ function tick(now) {
     motion,
     expanded: expanded.value,
     light: props.light,
-    ultra: ultra.value,
+    quality: quality.value,
   });
   pixels.value = status.resolution;
   mode.value = status.state;
@@ -388,16 +404,14 @@ onBeforeUnmount(() => {
                 <option value="" disabled selected>游览</option>
                 <option v-for="(spot, i) in stops" :value="i" :key="spot[0]">{{ spot[0] }}</option>
               </select>
-              <button
-                :aria-pressed="ultra"
-                @click="
-                  ultra = !ultra;
-                  panel.focus();
-                "
-                :title="'自适应渲染，最高 4K · 当前 ' + pixels"
-              >
-                4K
-              </button>
+              <label class="render-mode" :title="'画质 · 当前渲染 ' + pixels">
+                <span>画质</span>
+                <select aria-label="画质" :value="quality" @change="changeQuality">
+                  <option disabled value="">当前 {{ pixels }}</option>
+                  <option v-for="(name, k) in qualityModes" :key="k" :value="k">{{ name }}</option>
+                </select>
+                <small>{{ pixels }}</small>
+              </label>
               <button
                 @click="
                   world.controls.home();
@@ -701,6 +715,40 @@ onBeforeUnmount(() => {
   }
   .valley-bar .ride-note {
     top: 98px;
+  }
+}
+.valley-bar .render-mode {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px 0 10px;
+  border-inline: 1px solid #fff2;
+}
+.valley-bar .render-mode select {
+  width: 70px;
+  padding: 0 3px;
+  height: 100%;
+}
+.render-mode small {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #ffdda9;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .render-mode small {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .render-mode span {
+    display: none;
+  }
+  .valley-bar .render-mode {
+    padding: 0 1px;
+  }
+  .valley-bar .render-mode select {
+    width: 62px;
   }
 }
 </style>

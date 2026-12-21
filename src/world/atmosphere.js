@@ -3,6 +3,7 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import { random, leafMap } from "./grove";
 export function atmosphere(scene, time, soft = false) {
   const light = { value: 1 };
+  scene.userData.daylight = light;
   const sky = new T.Mesh(
     new T.SphereGeometry(640, 48, 24),
     new T.ShaderMaterial({
@@ -136,7 +137,9 @@ export function atmosphere(scene, time, soft = false) {
      ${
        y < -1
          ? `float wakes=sin(p.y*4.+clock*3.6+sin(p.x*5.))*.4+sin(p.y*9.+clock*7.+cos(p.x*6.))*.54;
-     gl_FragColor.rgb+=vec3(.015,.052,.065)+vec3(.31)*smoothstep(.85,.94,wakes)*smoothstep(.1,.77,sin(p.x*1.9+p.y));
+     float crest=length(vec2(max(abs(p.x+3.)-8.,0.),p.y-186.));
+     float foam=(1.-smoothstep(.6,7.,crest+wakes*1.4))*(.6+.4*wakes)+.48*pow(max(0.,cos(crest*3.-clock*4.+wakes)),6.)*(1.-smoothstep(3.,14.,crest));
+     gl_FragColor.rgb+=vec3(.74,.95,1.)*foam*(.42+.58*daylight)+vec3(.015,.052,.065)+vec3(.31)*smoothstep(.85,.94,wakes)*smoothstep(.1,.77,sin(p.x*1.9+p.y));
      gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.103,.084,.153),vec3(.49,.685,.745),daylight),smoothstep(90.,485.,vUv.w)*.85);`
          : ""
      }

@@ -92,11 +92,14 @@ export function terrain(x, z, r, hills) {
   const a = sin(0.035 * x + 0.011 * z) * cos(0.027 * z - 0.016 * x);
   const ribs = abs(sin(0.049 * x + 0.033 * z) * cos(0.023 * x - 0.034 * z));
   const crags = 1 - s(ribs, 0.04, 0.82);
+  const ridge = abs(sin(x * 0.119 + z * 0.073 + 1.7 * a) * cos(z * 0.092 - x * 0.014));
+  const gully = abs(cos(x * 0.18 - z * 0.132 + 2 * ridge) * sin(z * 0.29 + x * 0.22));
   const rise = s(r, 78, 302);
   y +=
     rise * (33 + 19 * a + crags * 10 + 5 * sin(0.103 * x + 0.073 * z)) +
     s(r, 230, 400) * (48 + 33 * a + 36 * crags + 9 * sin(0.064 * x + 0.043 * z)) +
-    s(r, 360, 510) * 50;
+    s(r, 360, 510) * 50 +
+    s(r, 102, 330) * (12 * (0.55 - ridge) + 6 * (0.38 - gully) + 2.8 * sin(0.47 * x + 0.28 * z));
   for (const [cx, cz, h, w, l] of districts) {
     const d = max(abs(x - cx) - w, abs(z - cz) - l);
     if (d < 45) y = lerp(h, y, s(d, 0, 45));
