@@ -1,3 +1,7 @@
+import { directorRoute, directorTime, previewTime } from "../src/world/pass.js";
+import { movesFor, boundAction } from "../src/world/moves.js";
+import { meter } from "../src/world/streaming.js";
+import { dragon } from "../src/world/companions.js";
 import { resolution, renderSize } from "../src/world/resolution.js";
 import { visibility } from "../src/world/visibility.js";
 import { test } from "node:test";
@@ -25,7 +29,9 @@ test("服务入口使用 HTTPS，应用官网、安装包与管理入口区分�
 async function loadModel(path) {
   const bin = readFileSync(path);
   const json = JSON.parse(bin.subarray(20, 20 + bin.readUInt32LE(12)));
-  for (const m of json.materials) delete m.pbrMetallicRoughness.baseColorTexture;
+  for (const m of json.materials)
+    for (const p of [m, m.pbrMetallicRoughness || {}])
+      for (const field of Object.keys(p)) if (field.endsWith("Texture")) delete p[field];
   const payload = bin.subarray(28 + bin.readUInt32LE(12));
   const jsonText = new TextEncoder().encode(JSON.stringify(json));
   const text = new Uint8Array(Math.ceil(jsonText.length / 4) * 4).fill(32);
@@ -215,3 +221,149 @@ test("画质档位遵守显像比例，自动模式适配设备，手动固定�
   assert.equal(sample(0.016, true), 1);
   assert.ok(resolution(true)(0.016, true) < 0.5);
 });
+function walker(model, scene = new T.Scene()) {
+  const controls = pilot(
+    new T.PerspectiveCamera(),
+    { clientWidth: 1440, clientHeight: 900 },
+    model,
+    scene,
+  );
+  let t = 0;
+  const tick = (n = 1) => {
+    let f;
+    for (let i = 0; i < n; i++) f = controls.update((t += 1 / 60), 1 / 60, 1, { x: 0, y: 0 }, true);
+    return f;
+  };
+  tick();
+  return { controls, tick };
+}
+test("导演模式在空中返航，回到同一位置，鼠标和按键随时接管", () => {
+  const { controls, tick } = walker({ riding: true, pose() {}, hide() {} });
+  const start = directorRoute(0);
+  controls.tour();
+  let previous = new T.Vector3(start.x, start.y, start.z),
+    f,
+    peak = 0;
+  for (let i = 0; i < Math.ceil(60 * directorTime) + 4; i++) {
+    f = tick();
+    const pos = f.acoustics.pos;
+    peak = Math.max(peak, pos.distanceTo(previous));
+    previous.copy(pos);
+    if (i === Math.ceil(60 * previewTime) + 15) assert.ok(f.returning);
+  }
+  assert.ok(peak < 1.2, String(peak));
+  assert.equal(f.touring, false);
+  assert.ok(previous.distanceTo(start) < 0.01);
+  for (const cancel of [
+    () => controls.look(3, 1),
+    () => controls.zoom(3),
+    () => controls.key("KeyD", true),
+    () => controls.stick(0.6, 0),
+  ]) {
+    controls.tour();
+    tick(11);
+    cancel();
+    assert.equal(tick().touring, false);
+  }
+});
+test("角色切换进度按子任务累计且不会倒退", () => {
+  const log = [],
+    m = meter((x) => log.push(x));
+  const a = m.part("role", 0.4),
+    b = m.part("mount", 0.5);
+  a(0.5);
+  b(1);
+  a(0.4);
+  a(1);
+  m.set(1);
+  assert.deepEqual(log, [0.2, 0.7, 0.9, 1]);
+});
+const rigFile = (id) => new URL("../public/assets/avatars/" + id + ".glb", import.meta.url);
+const readyFor = (ids) => ({ skip: !ids.every((id) => existsSync(rigFile(id))) });
+const roster = ["riko", "thunder", "yu", "tang", "cord"];
+test(
+  "五套实装骨架分开播放 Walk 和 Run，动作菜单和快捷键对应实装动作",
+  readyFor(roster),
+  async () => {
+    for (const file of roster) {
+      const id = file === "thunder" ? "keqing" : file;
+      const data = await loadModel(rigFile(file)),
+        scene = new T.Scene();
+      const actor = traveller(data, scene, id);
+      const { controls, tick } = walker(actor, scene);
+      const clips = movesFor(id);
+      for (const [move, , key] of Object.values(clips).flat()) {
+        assert.ok(
+          data.animations.some((c) => c.name === move),
+          move,
+        );
+        if (key) assert.equal(boundAction(clips, (/\d/.test(key) ? "Digit" : "Key") + key), move);
+        controls.perform(move);
+        assert.equal(tick().acoustics.clip, move);
+      }
+      for (const shift of ["ShiftLeft", "ShiftRight"])
+        for (const key of ["KeyW", "ArrowUp", "ArrowLeft", "KeyS", "KeyD"]) {
+          controls.key(key, true);
+          assert.match(tick(2).acoustics.clip, /^Walk/);
+          controls.key(shift, true);
+          assert.match(tick(2).acoustics.clip, /^Run/);
+          controls.key(shift, false);
+          assert.match(tick(2).acoustics.clip, /^Walk/);
+          controls.key(key, false);
+          assert.equal(tick().acoustics.clip, "IdleC");
+        }
+    }
+  },
+);
+test(
+  "两名骑手在两套飞行骨架上转向及俯冲时，手、脚和骨盆跟随鞍位",
+  readyFor(["cloud", "mystic", "yu", "tang"]),
+  async () => {
+    for (const mount of ["cloud", "mystic"]) {
+      const beast = dragon(await loadModel(rigFile(mount)), mount);
+      for (const id of ["yu", "tang"]) {
+        const scene = new T.Scene(),
+          data = await loadModel(rigFile(id));
+        const actor = traveller(data, scene, id);
+        actor.summon(beast);
+        const at = (key) =>
+          beast.seat.worldToLocal(
+            data.scene
+              .getObjectByName(id === "yu" ? "gMan_" + key : "Bip001" + key.replace("_", ""))
+              .getWorldPosition(new T.Vector3()),
+          );
+        for (let i = 0; i < 190; i++) {
+          const t = i / 30;
+          actor.pose({
+            pos: new T.Vector3(-80, 74, -345),
+            speed: i < 31 ? 0 : 23,
+            t,
+            dt: 1 / 30,
+            angle: t,
+            bank: 0.48 * Math.sin(2 * t),
+            phase: 1,
+            climb: 14 * Math.sin(t),
+            state: "sword",
+            forward: 1,
+            right: 0,
+            ground: 12,
+          });
+          scene.updateMatrixWorld();
+          if (i < 9) continue;
+          assert.ok(at("Pelvis").distanceTo(new T.Vector3(0, 0.098, 0)) < 0.002);
+          for (const [side, sign] of [
+            ["L", 1],
+            ["R", -1],
+          ]) {
+            assert.ok(
+              at(side + "_Hand").distanceTo(new T.Vector3(sign * 0.148, 0.209, 0.403)) < 0.015,
+            );
+            assert.ok(
+              at(side + "_Foot").distanceTo(new T.Vector3(sign * 0.327, -0.435, 0.118)) < 0.015,
+            );
+          }
+        }
+      }
+    }
+  },
+);

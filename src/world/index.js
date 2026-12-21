@@ -1,3 +1,4 @@
+import { avatarCache, meter } from "./streaming.js";
 import { names, dragons, isRider, dragon } from "./companions.js";
 import { optics } from "./optics.js";
 import { gardenContext } from "./context";
@@ -16,8 +17,23 @@ import { atmosphere } from "./atmosphere";
 import { valley } from "./valley";
 import { pilot } from "./roam";
 
-export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) {
+export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), report, signal) {
   if (!gl) throw new Error("WebGL 2 unavailable");
+  const files = avatarCache(new GLTFLoader());
+  signal?.addEventListener("abort", files.dispose, { once: true });
+  const first = meter(report);
+  first.set(0.03);
+  function model(url, weight) {
+    const update = first.part(url, weight);
+    return new GLTFLoader()
+      .loadAsync(url, (e) => {
+        if (e.total) update((e.loaded / e.total) * 0.93);
+      })
+      .then((g) => {
+        update(1);
+        return g;
+      });
+  }
   async function loadMap(url) {
     if (!window.createImageBitmap) return new T.TextureLoader().loadAsync(url);
     const image = await new T.ImageBitmapLoader()
@@ -31,9 +47,9 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   const initial = Object.hasOwn(names, last) ? last : "riko";
   const beasts = new Map();
   let kind = localStorage.getItem("nifun-dragon") === "cloud" ? "cloud" : "mystic";
-  async function fetchDragon(k) {
+  async function fetchDragon(k, progress) {
     if (!beasts.has(k)) {
-      const data = await getRider(k);
+      const data = await files.get(k, progress);
       const b = dragon(data, k);
       beasts.set(k, b);
       b.root.visible = false;
@@ -41,30 +57,37 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
     }
     return beasts.get(k);
   }
-  async function equipRig(actor, id) {
-    const special = id === "cord" ? await getRider("lance") : null;
-    const a = traveller(actor, scene, id, special);
-    if (isRider(id)) a.summon(await fetchDragon(kind));
-    return a;
+  async function equipRig(id, task, share) {
+    const needsMount = isRider(id),
+      special = id === "cord";
+    const [actor, weapon, beast] = await Promise.all([
+      files.get(id, task.part(id, share * (needsMount ? 0.38 : special ? 0.9 : 1))),
+      special ? files.get("lance", task.part("lance", share * 0.1)) : null,
+      needsMount ? fetchDragon(kind, task.part(kind, share * 0.62)) : null,
+    ]);
+    if (signal?.aborted) throw new Error("World disposed");
+    const a = traveller(actor, scene, id, weapon);
+    if (beast) a.summon(beast);
+    return { a, actor };
   }
-  const getRider = (id) =>
-    new GLTFLoader().loadAsync(
-      "/assets/avatars/" + (id === "keqing" ? "thunder" : id) + ".glb?v=autumn1",
-    );
-  const [house, rock, wood, trees, relief, actor, branches] = await Promise.all([
-    new GLTFLoader().loadAsync(studyUrl),
+  const scene = new T.Scene();
+  const [house, rock, wood, trees, relief, equipped, branches] = await Promise.all([
+    model(studyUrl, 0.062),
     loadMap(mineralUrl),
     loadMap(cedarUrl),
-    new GLTFLoader().loadAsync(treesUrl),
+    model(treesUrl, 0.125),
     loadMap(reliefUrl),
-    getRider(initial),
-    new GLTFLoader().loadAsync(branchUrl),
+    equipRig(initial, first, 0.332),
+    model(branchUrl, 0.168),
   ]);
+  first.set(0.7);
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: false });
-  const yieldUI = () =>
-    window.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
-  const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(27, 1, 0.055, 680);
+  let sections = 0;
+  const yieldUI = () => {
+    first.set(Math.min(0.88, 0.7 + 0.012 * ++sections));
+    return window.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
+  };
+  const camera = new T.PerspectiveCamera(27, 1, 0.055, 680);
   camera.layers.enable(1);
   scene.add(camera);
   const time = { value: 0 };
@@ -96,26 +119,25 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   const lens = soft ? null : optics(renderer);
   const select = visibility(scene, soft);
   await yieldUI();
-  const riders = new Map([[initial, await equipRig(actor, initial)]]);
+  const riders = new Map([[initial, equipped.a]]);
   const controls = pilot(camera, canvas, riders.get(initial), scene);
   let disposed = false;
-  async function switchRider(id) {
+  async function switchRider(id, progress) {
     if (!Object.hasOwn(names, id) || disposed) return;
+    const task = meter(progress);
+    task.set(0.03);
     if (!riders.has(id)) {
-      const gltf = await getRider(id);
-      if (disposed) {
-        gltf.scene.traverse((m) => m.material?.map?.image?.close?.());
-        return;
-      }
-      const next = await equipRig(gltf, id);
-      next.hide();
-      riders.set(id, next);
-      await renderer.compileAsync(gltf.scene, camera, scene);
+      const { a, actor } = await equipRig(id, task, 0.86);
+      a.hide();
+      task.set(0.89);
+      await renderer.compileAsync(actor.scene, camera, scene);
+      riders.set(id, a);
     }
     if (disposed) return;
     if (isRider(id)) riders.get(id).summon(await fetchDragon(kind));
     controls.equip(riders.get(id));
     localStorage.setItem("nifun-rider", id);
+    task.set(1);
   }
   const hover = new T.Vector2(),
     target = new T.Vector2();
@@ -125,11 +147,13 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   // space. The canvas stays covered by the poster until the first garden draw.
   // Reflector uses a linear render target. Precompile those shader variants
   // too, or the first reflection of the rider stalls the camera animation.
+  first.set(0.9);
   if (!soft) {
     renderer.setRenderTarget(sky.water.getRenderTarget());
     await renderer.compileAsync(scene, sky.water.camera);
     renderer.setRenderTarget(null);
     await renderer.compileAsync(scene, camera);
+    first.set(0.96);
     await yieldUI();
     renderer.setSize(48, 32, false);
     camera.position.set(0, 1, 5);
@@ -155,17 +179,18 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
     get dragon() {
       return kind;
     },
-    async switchDragon(k) {
+    async switchDragon(k, progress) {
       if (!Object.hasOwn(dragons, k) || disposed) return;
-      const b = await fetchDragon(k);
+      const b = await fetchDragon(k, progress);
       if (disposed) return;
       kind = k;
       controls.summon(b);
       localStorage.setItem("nifun-dragon", kind);
+      progress?.(1);
     },
     controls,
     target,
-    draw({ dt, elapsed, amount, motion, expanded, light, quality }) {
+    draw({ dt, elapsed, amount, motion, expanded, light, quality, switching }) {
       if (day !== light) {
         sky.theme(light);
         day = light;
@@ -198,11 +223,14 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
       );
       if (lens) lens.draw(scene, camera, width, height, light);
       else renderer.render(scene, camera);
+      files.warm(elapsed, full && expanded && !switching && !soft);
+      first.set(1);
       frame.resolution = gl.drawingBufferWidth + " × " + gl.drawingBufferHeight;
       return frame;
     },
     dispose() {
       disposed = true;
+      files.dispose();
       scene.userData.mineralField.dispose();
       lens?.dispose();
       sky.water.dispose();

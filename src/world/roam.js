@@ -1,4 +1,4 @@
-import { route, seam } from "./pass.js";
+import { directorRoute, directorTime, previewTime, seam } from "./pass.js";
 import { extent, stops, crossings, river } from "./atlas.js";
 import * as T from "three";
 import { floor, solid, clearance, landing } from "./valley.js";
@@ -30,20 +30,23 @@ export function pilot(camera, canvas, actor, scene) {
   let note = "",
     timeout = 0;
   let acoustics;
-  let tour = -1,
+  let steering = 0,
+    turnSpeed = 0,
+    tour = -1,
     stickX = 0,
     stickY = 0;
   function manual() {
     if (tour >= 0) {
       tour = -1;
       note = "";
-      zoom = 1;
+      steering = turnSpeed = 0;
     }
   }
   function clear() {
     stickX = stickY = 0;
     keys.clear();
     velocity.setScalar(0);
+    steering = turnSpeed = 0;
   }
   function home() {
     tour = -1;
@@ -86,16 +89,28 @@ export function pilot(camera, canvas, actor, scene) {
   }
   function advance(t, dt) {
     const axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
-    const forward = clamp(axis("KeyW", "KeyS") + stickY, -1, 1),
-      right = clamp(axis("KeyD", "KeyA") + stickX, -1, 1);
-    const sprint = keys.has("KeyE") || Math.hypot(stickX, stickY) > 0.87;
-    yaw += axis("ArrowLeft", "ArrowRight") * dt * 1.8;
-    pitch = clamp(pitch + axis("ArrowUp", "ArrowDown") * dt * 1.5, -1.22, 1.09);
+    const foot = state === "walk",
+      shift = keys.has("ShiftLeft") || keys.has("ShiftRight");
+    const forward = clamp(
+      axis("KeyW", "KeyS") + stickY + (foot ? axis("ArrowUp", "ArrowDown") : 0),
+      -1,
+      1,
+    );
+    const right = clamp(
+      axis("KeyD", "KeyA") + stickX + (foot ? axis("ArrowRight", "ArrowLeft") : 0),
+      -1,
+      1,
+    );
+    const sprint = keys.has("KeyE") || (foot && shift) || Math.hypot(stickX, stickY) > 0.87;
+    if (!foot) {
+      yaw += axis("ArrowLeft", "ArrowRight") * dt * 1.8;
+      pitch = clamp(pitch + axis("ArrowUp", "ArrowDown") * dt * 1.5, -1.22, 1.09);
+    }
     timeout -= dt;
     if (timeout < 0) note = "";
     if (tour >= 0) {
-      tour = Math.min(42.8, tour + dt);
-      const v = route(tour);
+      tour = Math.min(directorTime, tour + dt);
+      const v = directorRoute(tour);
       wish.set(v.x, Math.max(v.y, clearance(v.x, v.z) + (actor.riding ? 2.65 : 0)), v.z);
       velocity.subVectors(wish, pos).divideScalar(Math.max(dt, 0.001)).clampLength(0, 38);
       pos.copy(wish);
@@ -103,10 +118,13 @@ export function pilot(camera, canvas, actor, scene) {
       bank = v.bank;
       yaw = v.yaw;
       zoom = v.zoom;
-      angle = yaw + PI;
-      if (tour >= 42.8) {
+      const delta = yaw + PI - angle;
+      angle += atan2(sin(delta), cos(delta)) * (1 - Math.exp(-dt * 7));
+      if (tour >= directorTime) {
         tour = -1;
-        note = "云海 · 自由飞行";
+        angle = yaw + PI;
+        velocity.setScalar(0);
+        note = "已飞回金芒台 · 自由飞行";
         timeout = 2;
       }
     } else if (state === "launch" || state === "land") {
@@ -117,20 +135,31 @@ export function pilot(camera, canvas, actor, scene) {
     } else {
       const flying = state === "sword";
       const speed = (flying ? (actor.riding ? 23 : 18) : 2.35) * (sprint ? 1.85 : 1);
-      wish.set(right, 0, -forward).applyAxisAngle(T.Object3D.DEFAULT_UP, yaw);
-      wish.clampLength(0, 1).multiplyScalar(speed);
-      if (flying) wish.y = axis("Space", "ShiftLeft") * speed * 0.62;
-      velocity.lerp(wish, 1 - Math.exp(-(flying ? 4.8 : 13) * dt));
-      if (wish.x || wish.z) {
-        const heading =
-          flying && actor.riding && forward < 0
-            ? yaw + PI
-            : flying || stickX || stickY
-              ? atan2(wish.x, wish.z)
-              : yaw + PI - (forward > 0 ? right * 0.66 : 0);
-        const delta = heading - angle;
-        angle += atan2(sin(delta), cos(delta)) * (1 - Math.exp(-dt * 10));
+      const onDragon = flying && actor.riding;
+      if (onDragon) {
+        // Bank into a finite-radius arc. Camera and heading are independent
+        // while orbiting a stationary mount, coupled again on forward input.
+        steering = damp(steering, right * (sprint ? 1.05 : 1.45), 5.8, dt);
+        yaw -= steering * dt;
+        const throttle = forward || Math.abs(right) * 0.48;
+        const error = yaw + PI - angle;
+        const wanted = throttle ? clamp(atan2(sin(error), cos(error)) * 4, -2.1, 2.1) : 0;
+        turnSpeed = damp(turnSpeed, wanted, 6.8, dt);
+        angle += turnSpeed * dt;
+        wish.set(sin(angle), 0, cos(angle)).multiplyScalar(speed * throttle);
+      } else {
+        wish.set(right, 0, -forward).applyAxisAngle(T.Object3D.DEFAULT_UP, yaw);
+        wish.clampLength(0, 1).multiplyScalar(speed);
+        if (wish.x || wish.z) {
+          const strafe = actor.id === "riko" && !forward;
+          const heading =
+            !flying && (strafe || (!sprint && forward < 0)) ? yaw + PI : atan2(wish.x, wish.z);
+          const delta = heading - angle;
+          angle += atan2(sin(delta), cos(delta)) * (1 - Math.exp(-dt * 10));
+        }
       }
+      if (flying) wish.y = (Number(keys.has("Space")) - Number(shift)) * speed * 0.62;
+      velocity.lerp(wish, 1 - Math.exp(-(onDragon ? 3.9 : flying ? 4.8 : 13) * dt));
       const steps = Math.ceil((dt * velocity.length()) / 0.14) || 1;
       for (let n = 0; n < steps; n++) {
         point.copy(pos).addScaledVector(velocity, dt / steps);
@@ -143,7 +172,12 @@ export function pilot(camera, canvas, actor, scene) {
           ? clamp(point.y, clearance(pos.x, pos.z) + (actor.riding ? 2.7 : 0), 268)
           : damp(pos.y, h, 28, dt / steps);
       }
-      bank = damp(bank, flying ? turn - right * 0.21 : 0, 5, dt);
+      const roll = onDragon
+        ? clamp(-turnSpeed * 0.34 + steering * 0.09, -0.62, 0.62)
+        : flying
+          ? turn - right * 0.21
+          : 0;
+      bank = damp(bank, roll, 4.3, dt);
       turn = damp(turn, 0, 6, dt);
     }
     const ground = floor(pos.x, pos.z);
@@ -185,7 +219,7 @@ export function pilot(camera, canvas, actor, scene) {
       1.06 +
       0.76 * rail * (1 - phase) -
       0.34 * phase +
-      Math.max(0, 1 - zoom) * 0.62;
+      Math.max(0, 1 - zoom) * (actor.riding && phase > 0 ? -0.73 : 0.62);
     follow.set(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch));
     camera.position.copy(pos);
     camera.position.y += aim;
@@ -211,6 +245,7 @@ export function pilot(camera, canvas, actor, scene) {
   home();
   return {
     clear,
+    manual,
     home,
     toggle,
     stick(x, y) {
@@ -219,6 +254,7 @@ export function pilot(camera, canvas, actor, scene) {
       if (x || y) manual();
     },
     summon(b) {
+      manual();
       actor.summon(b);
     },
     tour() {
@@ -227,8 +263,11 @@ export function pilot(camera, canvas, actor, scene) {
       state = "sword";
       phase = 1;
       tour = 0;
-      const r = route(0);
+      const r = directorRoute(0);
       pos.set(r.x, r.y, r.z);
+      yaw = r.yaw;
+      angle = yaw + PI;
+      pitch = r.pitch;
     },
     visit(index) {
       const spot = stops[index];
@@ -249,6 +288,8 @@ export function pilot(camera, canvas, actor, scene) {
       timeout = 1.8;
     },
     equip(next) {
+      manual();
+      steering = turnSpeed = 0;
       actor.hide();
       actor = next;
     },
@@ -323,6 +364,7 @@ export function pilot(camera, canvas, actor, scene) {
         altitude,
         wake,
         touring: tour >= 0,
+        returning: tour >= previewTime,
         acoustics: entering && amount >= 0.86 ? acoustics : null,
       };
     },

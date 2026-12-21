@@ -94,20 +94,39 @@ const keys = [
   [40, 579, 225, -0.14, -0.18, 1.85],
   [42.8, 615, 225, -0.087, 0, 2.26],
 ];
-export function route(t) {
+export const previewTime = keys.at(-1)[0];
+export const directorTime = previewTime + 24;
+
+// Shape-preserving cubic interpolation keeps both vertical and horizontal
+// velocity continuous through the dive and the pull-up.
+function sample(track, t) {
   const i = Math.max(
     1,
-    keys.findIndex((a) => a[0] >= Math.min(t, 42.8)),
+    track.findIndex((v) => v[0] >= t),
   );
-  const a = keys[i - 1],
-    b = keys[i],
-    u = MathUtils.clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
-  const [, d, y, pitch, bank, zoom] = a.map((v, j) =>
-    lerp(v, b[j], j === 1 || j === 2 ? u : u * u * (3 - 2 * u)),
+  const a = track[i - 1],
+    b = track[i],
+    span = b[0] - a[0],
+    u = MathUtils.clamp((t - a[0]) / span, 0, 1);
+  function slope(j, k) {
+    const v = track[j],
+      p = track[j - 1],
+      n = track[j + 1];
+    if (!p || !n) return 0;
+    const l = (v[k] - p[k]) / (v[0] - p[0]),
+      r = (n[k] - v[k]) / (n[0] - v[0]);
+    return l * r > 0 ? (2 * l * r) / (l + r) : 0;
+  }
+  return a.map(
+    (v, k) =>
+      lerp(v, b[k], u * u * (3 - 2 * u)) +
+      span * u * (1 - u) * ((1 - u) * slope(i - 1, k) - u * slope(i, k)),
   );
-  const x = stream(d);
+}
+export function route(t) {
+  const [, d, y, pitch, bank, zoom] = sample(keys, MathUtils.clamp(t, 0, previewTime));
   return {
-    x,
+    x: stream(d),
     z: -seam - d,
     y,
     pitch,
@@ -115,4 +134,27 @@ export function route(t) {
     zoom,
     yaw: -Math.atan((stream(d + 9) - stream(d - 3)) / 12),
   };
+}
+// The return loop clears the high ridges. Unwrapped yaw gives two right
+// turns, settling into the exact initial hover without a teleport.
+const end = route(previewTime);
+const inbound = [
+  [0, end.x, 615, 225, end.pitch, 0, end.zoom, end.yaw],
+  [1.8, -25, 637, 227, -0.11, 0.36, 1.9, -1.08],
+  [3.6, 21, 631, 230, -0.16, 0.46, 1.56, -2.08],
+  [5.5, 53, 575, 221, -0.22, 0.16, 1.42, -3.02],
+  [11, 46, 350, 193, -0.29, -0.06, 1.32, -3.24],
+  [16, 35, 145, 161, -0.32, 0.09, 1.36, -3.24],
+  [18.7, 12, 56, 141, -0.32, 0.41, 1.29, -3.68],
+  [20.4, -24, 32, 126, -0.23, 0.38, 1.22, -4.85],
+  [22.6, -49, 48, 112, -0.15, 0.14, 1.09, -6.08],
+  [24, -50, 58, 107.6, -0.12, 0, 1, -2 * Math.PI],
+];
+export function directorRoute(t) {
+  if (t <= previewTime) return route(t);
+  const [, x, d, y, pitch, bank, zoom, yaw] = sample(
+    inbound,
+    Math.min(t, directorTime) - previewTime,
+  );
+  return { x, z: -seam - d, y, pitch, bank, zoom, yaw };
 }

@@ -28,7 +28,14 @@ export function wardrobe(model, id) {
       m.side = T.DoubleSide;
       if (m.transparent) {
         m.transparent = false;
-        m.alphaTest = m.name === "Cheek" ? 0.12 : 0.38;
+        // The s atlas contains zero-alpha skin at the neck. Keep all of its geometry.
+        const cutoff =
+          id === "tang"
+            ? { s: 0, y1: 0.055, y2: 0, Face: 0, Hair1: 0, hair2: 0.19 }[m.name]
+            : id === "yu"
+              ? { body02: 0.055, cloth03: 0.07, hair: 0.18 }[m.name]
+              : undefined;
+        m.alphaTest = cutoff ?? (m.name === "Cheek" ? 0.12 : 0.38);
         m.depthWrite = true;
       }
       m.roughness = 0.86;

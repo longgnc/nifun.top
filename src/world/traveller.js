@@ -1,3 +1,5 @@
+import { ridingPose } from "./riding.js";
+import { gait } from "./moves.js";
 import * as T from "three";
 import { lance } from "./companions.js";
 import { mount } from "./blades.js";
@@ -14,6 +16,9 @@ export function traveller(gltf, scene, id, weapon) {
   rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, cord: 0.94, yu: 0.93 }[id]);
   body.add(rig);
   root.add(body, sword.root);
+  const hand = weapon && rig.getObjectByName("Bip01_R_Hand"),
+    grip = new T.Vector3();
+  const ride = ["yu", "tang"].includes(id) ? ridingPose(body, rig, id) : null;
   const updateCloth = wardrobe(rig, id);
   const mixer = new T.AnimationMixer(rig);
   const actions = Object.fromEntries(
@@ -43,26 +48,7 @@ export function traveller(gltf, scene, id, weapon) {
     if (next !== current) {
       const sync =
         current && /^(Walk|Run)/.test(name) && /^(Walk|Run)/.test(current.getClip().name);
-      const once = [
-        "Jump",
-        "Cutepose",
-        "Angpose",
-        "Damage",
-        "DieA",
-        "DieB",
-        "DanceA",
-        "DanceB",
-        "Pray",
-        "AttackA",
-        "SkillA",
-        "SkillG",
-        "Laugh",
-        "Yawn",
-        "Shy",
-        "SitA",
-        "Cast",
-        "Talk",
-      ].includes(name);
+      const once = !!gesture;
       next.clampWhenFinished = once;
       next
         .reset()
@@ -85,8 +71,9 @@ export function traveller(gltf, scene, id, weapon) {
   }
   function perform(name) {
     if (!actions[name] || gesture === "Jump") return;
+    if (current === actions[name]) current.reset();
     gesture = name;
-    left = name === "Jump" ? 1.02 : Math.max(1.25, actions[name].getClip().duration);
+    left = name === "Jump" ? 1.02 : Math.max(0.35, actions[name].getClip().duration);
   }
   function pose(frame) {
     const { dt, t, pos, angle, phase, speed, ground, bank, forward, right, run } = frame;
@@ -97,12 +84,8 @@ export function traveller(gltf, scene, id, weapon) {
       rate = 1;
     if (gesture === "Jump") rate = actions.Jump.getClip().duration / 1.03;
     else if (!gesture && !phase && (forward || right)) {
-      const fast = run && forward >= 0;
-      clip =
-        forward < 0
-          ? "Walk_back"
-          : (fast ? "Run" : "Walk") + (!forward && right ? (right > 0 ? "_R" : "_L") : "");
-      rate = clip === "Walk_back" ? 1.5 : fast ? 1.18 : 1.25;
+      clip = gait(id, forward, right, run);
+      rate = clip === "Walk_back" ? 1.5 : run ? 1.18 : 1.25;
     }
     if (beast && phase > 0.22) {
       clip = "Ride";
@@ -116,19 +99,16 @@ export function traveller(gltf, scene, id, weapon) {
     root.position.copy(pos);
     root.rotation.set(0, angle, bank * 0.38, "YXZ");
     body.position.set(0.024 * lift, hop * 0.35 + 0.014 * lift, 0);
-    body.rotation.x = hop * 0.09;
-    updateCloth({ ...frame, gesture, lean });
+    body.rotation.set(hop * 0.09, 0, 0);
+    updateCloth({ ...frame, gesture, lean: beast ? 0 : lean });
     shadow.position.set(pos.x, ground + 0.019, pos.z);
     shadow.material.uniforms.opacity.value =
       (0.52 / (1 + Math.abs(pos.y - ground))) * (gesture === "Jump" ? 0.38 : 1);
     const draw = smoothstep(phase, 0, 0.61);
     if (beast) {
       if (beast.root.parent !== root) root.add(beast.root);
-      const y = beast.step(frame);
-      const sit = smoothstep(phase, 0.16, 0.78);
-      body.position.y += sit * (y - 0.72);
-      body.rotation.z = bank * 0.5 * sit;
-      body.rotation.x = beast.root.rotation.x * sit;
+      beast.step(frame);
+      ride(beast, frame);
     }
     sword.root.visible = !beast && (phase > 0.001 || !!weapon);
     if (sword.root.visible) {
@@ -143,11 +123,20 @@ export function traveller(gltf, scene, id, weapon) {
         (1 - draw) * Math.PI,
         Math.sin(t * 3) * 0.008 * draw,
       );
-      sword.flow(t, glide, bank, phase);
+      if (hand) {
+        root.worldToLocal(hand.getWorldPosition(grip));
+        grip.x -= 0.032;
+        grip.z += 0.04;
+      }
+      const attack = /^Attack|^Skill/.test(clip)
+        ? Math.sin((Math.PI * current.time) / current.getClip().duration) * 1.21
+        : 0;
+      sword.flow(t, glide, bank, phase, grip, attack);
     }
     if (!beast) trail.update(frame);
     const cycle = current.time / current.getClip().duration;
     return {
+      clip: current.getClip().name,
       stride: /^(Walk|Run)/.test(clip) ? Math.floor(cycle * 2) : -1,
       jumping: gesture === "Jump",
       mount: beast?.kind || id,

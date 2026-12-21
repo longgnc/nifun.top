@@ -1,4 +1,6 @@
 <script setup>
+import { movesFor, boundAction } from "../world/moves.js";
+import { computed } from "vue";
 import { soundscape } from "../world/soundscape.js";
 import { names, dragons, isRider } from "../world/companions.js";
 import { qualityModes } from "../world/resolution.js";
@@ -78,17 +80,31 @@ function changeQuality(event) {
 const rider = ref("riko"),
   switching = ref(false),
   switchError = ref("");
-const gestures = {
-  Bye: "挥手",
-  Cutepose: "俏皮",
-  Angpose: "叉腰",
-  Cry: "哭泣",
-  Idle_A: "休息",
-  IdleB: "眺望",
-  Damage: "受击",
-  DieA: "倒地一",
-  DieB: "倒地二",
+const gestures = computed(() => movesFor(rider.value));
+const returning = ref(false),
+  percent = ref(0),
+  targetName = ref("庭院"),
+  videoPending = ref(true);
+const track = (ratio) => {
+  percent.value = Math.max(percent.value, Math.round(100 * ratio));
 };
+function selecting(name) {
+  world.controls.manual();
+  switching.value = true;
+  percent.value = 0;
+  targetName.value = name;
+  switchError.value = "";
+}
+function direct() {
+  if (touring.value) world.controls.manual();
+  else world.controls.tour();
+  panel.value.focus({ preventScroll: true });
+}
+function videoProgress(e) {
+  const video = e.target;
+  if (!loading.value && video.buffered.length && video.duration)
+    track(video.buffered.end(0) / video.duration);
+}
 const beast = ref("mystic"),
   touring = ref(false);
 const list = Object.keys(names);
@@ -101,26 +117,24 @@ async function swap(e) {
   if (switching.value) return;
   const id = e.target.value;
   e.target.value = beast.value;
-  switching.value = true;
-  switchError.value = "";
+  selecting(dragons[id]);
   try {
-    await world.switchDragon(id);
+    await world.switchDragon(id, track);
     beast.value = id;
   } catch {
     switchError.value = "坐骑加载失败，请重试";
   } finally {
     switching.value = false;
-    panel.value.focus({ preventScroll: true });
+    panel.value?.focus({ preventScroll: true });
   }
 }
 async function changeRider(choice) {
   if (switching.value) return;
   const id = choice || list[(list.indexOf(rider.value) + 1) % list.length];
-  switchError.value = "";
-  switching.value = true;
+  selecting(names[id]);
   panel.value.focus({ preventScroll: true });
   try {
-    await world.switchRider(id);
+    await world.switchRider(id, track);
     rider.value = id;
   } catch {
     switchError.value = "角色加载失败，请重试";
@@ -149,6 +163,7 @@ const keys = [
   "KeyD",
   "Space",
   "ShiftLeft",
+  "ShiftRight",
   "KeyE",
   "ArrowUp",
   "ArrowDown",
@@ -284,18 +299,25 @@ function tick(now) {
     expanded: expanded.value,
     light: props.light,
     quality: quality.value,
+    switching: switching.value,
   });
   if (expanded.value) sound?.update(status, props.light);
   pixels.value = status.resolution;
   mode.value = status.state;
   touring.value = status.touring;
+  returning.value = status.returning;
   note.value = status.note;
   altitude.value = status.altitude.toFixed(1);
   ready.value = true;
 }
 function key(e) {
   if (!expanded.value) return;
-  if (e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape" && touring.value) {
+    e.preventDefault();
+    world.controls.manual();
+    return;
+  }
   if (e.key === "Escape") {
     exit();
     return;
@@ -314,6 +336,21 @@ function key(e) {
   }
   if (e.code === "Space" && e.target.tagName === "BUTTON" && e.target.matches(":focus-visible"))
     return;
+  if (
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !e.repeat &&
+    mode.value === "walk" &&
+    !switching.value
+  ) {
+    const clip = boundAction(gestures.value, e.code);
+    if (clip) {
+      e.preventDefault();
+      world.controls.perform(clip);
+      return;
+    }
+  }
   if (e.code === "KeyC" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) changeRider();
   if (keys.includes(e.code)) {
     e.preventDefault();
@@ -330,6 +367,7 @@ function move(e) {
 function start(e) {
   if (!expanded.value || drag) return;
   panel.value.focus({ preventScroll: true });
+  world.controls.manual();
   canvas.value.setPointerCapture(e.pointerId);
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
 }
@@ -383,10 +421,12 @@ onMounted(async () => {
 });
 async function prepare() {
   loading.value = true;
+  percent.value = 0;
+  targetName.value = "庭院";
   try {
     const { createWorld } = await import("../world/index");
     if (disposed) return;
-    world = await createWorld(canvas.value, context);
+    world = await createWorld(canvas.value, context, track, signalController.signal);
     if (disposed) {
       world.dispose();
       return;
@@ -425,6 +465,19 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div class="roam-anchor" ref="anchor">
+    <div
+      v-if="
+        !lifted &&
+        !failed &&
+        (loading || (preview && visible && motion && !reduced.matches && videoPending))
+      "
+      class="garden-progress"
+      role="progressbar"
+      aria-label="庭院加载进度"
+      :aria-valuenow="percent"
+    >
+      <span :style="{ width: percent + '%' }"></span>
+    </div>
     <Teleport to="body" :disabled="!lifted">
       <div
         ref="panel"
@@ -438,6 +491,9 @@ onBeforeUnmount(() => {
         <video
           v-if="preview && !lifted && visible && motion && !reduced.matches"
           :src="light ? dayPreview : nightPreview"
+          @progress="videoProgress"
+          @loadeddata="videoPending = false"
+          @error="videoPending = false"
           autoplay
           muted
           playsinline
@@ -461,7 +517,7 @@ onBeforeUnmount(() => {
           @click="openGarden"
         >
           <span v-if="preview" class="fallback-tip">{{
-            loading ? "正在加载庭院…" : "软件渲染 · 建议开启浏览器图形加速"
+            loading ? "正在加载庭院 " + percent + "%" : "软件渲染 · 建议开启浏览器图形加速"
           }}</span>
           <svg
             viewBox="0 0 24 24"
@@ -501,39 +557,44 @@ onBeforeUnmount(() => {
               </select>
               <select v-if="mode === 'walk'" aria-label="角色动作" @change="act">
                 <option value="" disabled selected>动作</option>
-                <template v-if="rider !== 'riko'"
-                  ><option
-                    v-for="(label, k) in {
-                      DanceA: '舞一',
-                      DanceB: '舞二',
-                      Pray: '祈愿',
-                      Laugh: '欢笑',
-                      Shy: '害羞',
-                      Talk: '谈话',
-                      Yawn: '哈欠',
-                      SitA: '坐下',
-                      AttackA: '出招',
-                      SkillA: '施法',
-                      SkillG: '绝技',
-                      Cast: '吟唱',
-                    }"
-                    :value="k"
-                    :key="k"
-                  >
-                    {{ label }}
-                  </option></template
-                >
-                <option v-for="(label, k) in gestures" :key="k" :value="k">{{ label }}</option>
+                <optgroup v-for="(rows, label) in gestures" :key="label" :label="label">
+                  <option v-for="[code, name, key] in rows" :key="code" :value="code">
+                    {{ name }}{{ key ? " · " + key : "" }}
+                  </option>
+                </optgroup>
               </select>
+              <button
+                v-if="isRider(rider)"
+                class="director"
+                title="沿参考路线飞行并返航 · 移动或拖动退出"
+                :disabled="switching || mode === 'launch' || mode === 'land'"
+                :aria-pressed="touring"
+                @click="direct"
+              >
+                {{ touring ? "退出导演" : "导演模式" }}
+              </button>
               <span v-if="mode === 'sword'" class="height">{{ altitude }} m</span>
             </nav>
             <div v-if="note || switchError || switching || touring" class="ride-note" role="status">
-              {{ switchError || (switching ? "加载中…" : touring ? "巡游中 · 移动接管" : note) }}
+              <template v-if="switching"
+                >{{ targetName }} · {{ percent }}%
+                <span
+                  role="progressbar"
+                  class="garden-progress"
+                  aria-label="切换加载进度"
+                  :aria-valuenow="percent"
+                  ><span :style="{ width: percent + '%' }"></span
+                ></span>
+              </template>
+              <template v-else>{{
+                switchError ||
+                (touring ? (returning ? "返航中 · 移动接管" : "导演模式 · 移动接管") : note)
+              }}</template>
             </div>
             <nav aria-label="漫游控制">
               <select aria-label="游览地点" class="visit-spot" @change="visit">
                 <option value="" disabled selected>游览</option>
-                <option value="tour">循风巡游 · 43 秒</option>
+                <option value="tour">循风巡游 · 含返航</option>
                 <option v-for="(spot, i) in stops" :value="i" :key="spot[0]">{{ spot[0] }}</option>
               </select>
               <label class="garden-audio" :title="'漫游音效 · ' + levels[volume]">
@@ -576,9 +637,10 @@ onBeforeUnmount(() => {
             </nav>
           </div>
           <div class="valley-help" :class="{ aloft: mode === 'sword' }">
-            拖动环视 · 滚轮缩放 · C 切换角色 · WASD 移动 ·
-            {{ mode === "walk" ? "E 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} · Esc
-            返回
+            拖动环视 · 滚轮缩放 · C 切换角色 ·
+            {{ mode === "walk" ? "WASD / 方向键移动" : "WASD 移动" }} ·
+            {{ mode === "walk" ? "Shift 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} ·
+            Esc 返回
           </div>
           <a
             v-if="isRider(rider) && beast === 'mystic' && mode !== 'walk'"
@@ -632,6 +694,57 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style lang="scss">
+.garden-progress {
+  display: block;
+  height: 4px;
+  border-radius: 5px;
+  overflow: hidden;
+  pointer-events: none;
+  background: #291f1b59;
+}
+.garden-progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c66137, #ffd390);
+  transition: width 0.13s linear;
+}
+.roam-anchor > .garden-progress {
+  position: absolute;
+  bottom: 12px;
+  left: 5%;
+  right: 5%;
+  z-index: 5;
+  box-shadow: 0 0 0 1px #fff5;
+}
+.ride-note .garden-progress {
+  min-width: 136px;
+  margin-top: 7px;
+  background: #fff4;
+}
+.valley-bar nav .director {
+  font-size: 13px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border-left: 1px solid #fff3;
+  padding-inline: 10px;
+}
+@media (max-width: 1020px) {
+  .valley-bar {
+    flex-wrap: wrap;
+  }
+  .valley-bar nav:last-child {
+    margin-left: auto;
+  }
+}
+@media (max-width: 680px) {
+  .valley-bar .ride-note {
+    top: 99px;
+  }
+  .valley-bar nav .director {
+    padding-inline: 6px;
+  }
+}
+
 .dragon-credit {
   position: absolute;
   z-index: 5;
