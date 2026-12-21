@@ -1,0 +1,167 @@
+import { createServer } from "node:http";
+import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import defaults from "../src/assets/publicCollections.js";
+
+const categories = ["books", "movies", "web"];
+const digest = (s) => createHash("sha256").update(s).digest();
+const random = () => randomBytes(32).toString("base64url");
+const prefix = "/api/garden/";
+const fail = (status, message) => {
+  throw Object.assign(new Error(message), { status });
+};
+
+function validate(input) {
+  const library = {};
+  for (const key of categories) {
+    if (!Array.isArray(input?.[key]) || input[key].length > 200) fail(400, "每个分类最多 200 条");
+    library[key] = input[key].map((pair) => {
+      if (
+        !Array.isArray(pair) ||
+        pair.length !== 2 ||
+        pair.some((x) => typeof x !== "string" || !x.trim() || /[\u0000-\u001f]/.test(x))
+      )
+        fail(400, "请完整填写名称和详情");
+      let [name, detail] = pair.map((x) => x.trim());
+      if (name.length > 64 || detail.length > (key === "web" ? 1024 : 160))
+        fail(400, "名称或详情过长");
+      if (key === "web") {
+        let url;
+        try {
+          url = new URL(detail);
+        } catch {
+          fail(400, "请输入完整网址");
+        }
+        if (!["https:", "http:"].includes(url.protocol) || url.username || url.password)
+          fail(400, "只支持不含登录信息的 HTTP 或 HTTPS 网址");
+        detail = url.href;
+      }
+      return [name, detail];
+    });
+  }
+  return library;
+}
+async function body(req) {
+  let total = 0;
+  const parts = [];
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > 1048576) fail(413, "提交的内容过大");
+    parts.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(parts).toString());
+  } catch {
+    fail(400, "格式错误");
+  }
+}
+
+export function gardenServer({ file, adminHash, origin }) {
+  if (!/^[a-f0-9]{64}$/.test(adminHash)) throw Error("请先初始化管理密钥");
+  const secure = new URL(origin).protocol === "https:";
+  if (!secure && !["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
+    throw Error("线上管理入口必须使用 HTTPS");
+  const db = new DatabaseSync(file);
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS library (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL)",
+  );
+  const initial = Object.fromEntries(categories.map((k) => [k, defaults[k].seeds]));
+  db.prepare("INSERT OR IGNORE INTO library VALUES (1, 1, ?)").run(JSON.stringify(initial));
+  const read = db.prepare("SELECT data, version FROM library WHERE id = 1");
+  const update = db.prepare(
+    "UPDATE library SET data = ?, version = version+1 WHERE id=1 AND version=?",
+  );
+  const sessions = new Map();
+  let attempts = [];
+  const cookie = (token, seconds) =>
+    "garden_admin=" +
+    token +
+    "; Path=" +
+    prefix +
+    "; HttpOnly; SameSite=Strict; Max-Age=" +
+    seconds +
+    (secure ? "; Secure" : "");
+  const server = createServer(async (req, res) => {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    function send(code, obj) {
+      res.statusCode = code;
+      res.end(JSON.stringify(obj));
+    }
+    try {
+      const route = req.method + " " + req.url;
+      const now = Date.now();
+      for (const [id, expiry] of sessions) if (expiry <= now) sessions.delete(id);
+      const sid = req.headers.cookie?.match(/(?:^|;\s*)garden_admin=([\w-]+)/)?.[1];
+      if (route === "GET " + prefix + "library") {
+        const { data, version } = read.get();
+        return send(200, { ...JSON.parse(data), version });
+      }
+      if (route === "GET " + prefix + "session")
+        return send(200, { authenticated: sessions.has(sid) });
+      if (
+        req.headers.origin !== origin ||
+        req.headers["content-type"]?.split(";")[0] !== "application/json"
+      )
+        fail(403, "请求来源不匹配");
+      if (route === "POST " + prefix + "login") {
+        const input = await body(req);
+        attempts = attempts.filter((t) => now - t < 60000);
+        if (attempts.length >= 10) fail(429, "请稍后再试");
+        if (
+          typeof input?.password !== "string" ||
+          !timingSafeEqual(digest(input.password), Buffer.from(adminHash, "hex"))
+        ) {
+          attempts.push(now);
+          fail(401, "管理密钥不正确");
+        }
+        attempts = [];
+        sessions.delete(sid);
+        if (sessions.size >= 16) sessions.delete(sessions.keys().next().value);
+        const key = random();
+        sessions.set(key, Date.now() + 8 * 3600000);
+        res.setHeader("Set-Cookie", cookie(key, 28800));
+        return send(200, { authenticated: true });
+      }
+      if (route === "POST " + prefix + "logout") {
+        sessions.delete(sid);
+        res.setHeader("Set-Cookie", cookie("", 0));
+        return send(200, { authenticated: false });
+      }
+      if (!sessions.has(sid)) fail(401, "请重新登录");
+      if (route === "PUT " + prefix + "library") {
+        const input = await body(req);
+        const data = validate(input);
+        if (!sessions.has(sid) || sessions.get(sid) <= Date.now()) fail(401, "请重新登录");
+        if (
+          !Number.isSafeInteger(input.version) ||
+          !update.run(JSON.stringify(data), input.version).changes
+        )
+          fail(409, "收藏已在其他窗口更新，请刷新后重试");
+        return send(200, { ...data, version: input.version + 1 });
+      }
+      fail(404, "接口不存在");
+    } catch (e) {
+      send(e.status || 500, { error: e.status ? e.message : "暂时无法保存，请稍后重试" });
+    }
+  });
+  server.on("close", () => db.close());
+  return server;
+}
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dir = process.env.GARDEN_DATA;
+  if (!dir) throw Error("未配置 GARDEN_DATA");
+  const server = gardenServer({
+    file: resolve(dir, "garden.sqlite"),
+    adminHash: readFileSync(
+      resolve(process.env.CREDENTIALS_DIRECTORY || dir, "admin.sha256"),
+      "utf8",
+    ).trim(),
+    origin: process.env.GARDEN_ORIGIN || "https://nifun.top",
+  });
+  server.listen(Number(process.env.GARDEN_PORT || 17836), "127.0.0.1");
+}

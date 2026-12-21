@@ -1,5 +1,9 @@
 <script setup>
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { loadLibrary } from "@/library";
+import GardenHome from "@/components/GardenHome.vue";
+import GardenHeader from "@/components/GardenHeader.vue";
+import "@/style/garden.scss";
 import ServiceDirectory from "@/components/ServiceDirectory.vue";
 import Glyph from "@/components/Glyph.vue";
 import PersonalLibrary from "@/components/PersonalLibrary.vue";
@@ -8,6 +12,8 @@ import Weather from "@/components/Weather.vue";
 import { mainStore } from "@/store";
 import { getHitokoto } from "@/api";
 import siteLinks from "@/assets/siteLinks.json";
+const GardenAdmin = defineAsyncComponent(() => import("@/components/GardenAdmin.vue"));
+const admin = ref(null);
 const store = mainStore();
 const neural = ref(null);
 const hero = ref(null);
@@ -131,7 +137,14 @@ const collectionTabs = [
   { id: "books", name: "书籍" },
   { id: "forum", name: "社区" },
 ];
-const validPages = new Set([...pages.map((p) => p.id), "focus", "gallery", "time"]);
+const validPages = new Set([
+  ...pages.map((p) => p.id),
+  "focus",
+  "gallery",
+  "time",
+  "field",
+  "admin",
+]);
 const route = ref({ page: "home", detail: "" });
 const page = computed(() => route.value.page);
 const detail = computed(() => route.value.detail);
@@ -150,8 +163,8 @@ const collectionSource = computed(() =>
 );
 const searchDialog = ref(null);
 const search = ref("");
-const settings = ref(false);
-const light = ref(localStorage.getItem("nifun-theme") === "light");
+const settings = ref(null);
+const light = ref(localStorage.getItem("nifun-theme") !== "dark");
 const motion = ref(localStorage.getItem("nifun-motion") !== "off");
 const now = ref(new Date());
 const quote = ref("生活的意义，在于生活本身。");
@@ -180,6 +193,7 @@ const destinations = [
   ...pages.map((p) => ({ name: p.name, path: p.id, icon: p.icon })),
   ...games.map((g) => ({ name: g.name, path: `games/${g.id}`, icon: "game" })),
   ...utilities.map((t) => ({ name: t.name, path: `tools/${t.id}`, icon: t.icon })),
+  { name: "交互光场", path: "field", icon: "compass" },
   { name: "专注计时", path: "focus", icon: "clock" },
   { name: "壁纸漫游", path: "gallery", icon: "image" },
   { name: "时光胶囊", path: "time", icon: "clock" },
@@ -188,10 +202,22 @@ const results = computed(() =>
   destinations.filter((d) => d.name.toLowerCase().includes(search.value.trim().toLowerCase())),
 );
 function readRoute() {
-  const [requested, requestedDetail = ""] = location.hash.replace(/^#\/?/, "").split("/");
+  const [requested, requestedDetail = "", selection = ""] = location.hash
+    .replace(/^#\/?/, "")
+    .split("/");
   const next = validPages.has(requested) ? requested : "home";
-  route.value = { page: next, detail: requestedDetail };
-  document.title = `${pages.find((p) => p.id === next)?.name || "个人空间"} · ${siteName}`;
+  if (
+    page.value === "admin" &&
+    next !== "admin" &&
+    admin.value?.dirty &&
+    !window.confirm("离开将丢失未保存的修改，确定离开？")
+  ) {
+    location.replace("#/admin");
+    return;
+  }
+  route.value = { page: next, detail: requestedDetail, selection };
+  settings.value?.close();
+  document.title = `${next === "admin" ? "站点管理" : pages.find((p) => p.id === next)?.name || "个人空间"} · ${siteName}`;
   store.setInnerWidth(window.innerWidth);
   window.scrollTo({ top: 0, behavior: "instant" });
   nextTick(() => document.querySelector("#page-heading")?.focus({ preventScroll: true }));
@@ -201,6 +227,7 @@ function go(path) {
   location.hash = `/${path}`;
 }
 function openSearch() {
+  settings.value?.close();
   search.value = "";
   searchDialog.value.showModal();
   nextTick(() => searchDialog.value.querySelector("input")?.focus());
@@ -212,6 +239,10 @@ function toggleTheme() {
 function toggleMotion() {
   motion.value = !motion.value;
   localStorage.setItem("nifun-motion", motion.value ? "on" : "off");
+}
+function resetFocus() {
+  focusRunning.value = false;
+  focusRemaining.value = 1500;
 }
 function toggleFocus() {
   if (!focusRemaining.value) focusRemaining.value = 1500;
@@ -243,6 +274,7 @@ function resize() {
   store.setInnerWidth(window.innerWidth);
 }
 onMounted(() => {
+  loadLibrary();
   readRoute();
   refreshQuote();
   window.addEventListener("scroll", scrollHero, { passive: true });
@@ -270,48 +302,50 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="studio"
-    :class="{ 'day-mode': light, 'motion-off': !motion, 'home-page': page === 'home' }"
+    :class="{
+      'day-mode': light,
+      'motion-off': !motion,
+      'home-page': page === 'field',
+      'garden-page': page === 'home',
+      'admin-page': page === 'admin',
+    }"
   >
     <a class="skip" href="#main-content" @click.prevent="focusMain()">跳至正文</a>
-    <header class="studio-header">
-      <a class="wordmark" href="#/home" aria-label="青柠首页"
-        ><span class="lime-mark" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span
-        ><strong>{{ siteName }}</strong
-        ><span class="wordmark-note">NIFUN.TOP</span></a
-      >
-      <nav class="page-nav" aria-label="主导航">
-        <a
-          v-for="item in pages"
-          :key="item.id"
-          :href="`#/${item.id}`"
-          :aria-current="page === item.id ? 'page' : undefined"
-          ><span>{{ item.number }}</span
-          >{{ item.name }}</a
-        >
-      </nav>
-      <div class="header-controls">
-        <button class="search-trigger" @click="openSearch" aria-label="搜索页面">
-          <Glyph name="search" /><kbd>⌘ K</kbd></button
-        ><span class="control-divider" /><button
-          class="icon-button"
-          @click="toggleTheme"
-          :aria-label="light ? '切换深色' : '切换浅色'"
-        >
-          <Glyph :name="light ? 'moon' : 'sun'" /></button
-        ><a
-          class="icon-button"
-          href="https://github.com/longgnc"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub"
-          ><Glyph name="github"
-        /></a>
-      </div>
-    </header>
+    <GardenHeader
+      :pages="pages"
+      :page="page"
+      :name="siteName"
+      :light="light"
+      @search="openSearch"
+      @theme="toggleTheme"
+      @settings="settings.showModal()"
+    />
     <main id="main-content" class="studio-main">
       <Transition name="page" mode="out-in" @after-enter="focusMain"
-        ><div :key="page" class="page-view" :class="{ 'inner-page': page !== 'home' }">
-          <template v-if="page === 'home'">
+        ><div
+          :key="page"
+          class="page-view"
+          :class="{ 'inner-page': !['home', 'field'].includes(page) }"
+        >
+          <GardenHome
+            v-if="page === 'home'"
+            :now="now"
+            :clock="clock"
+            :author="author"
+            :icp="icp"
+            :focus-time="focusTime"
+            :remaining="focusRemaining"
+            :running="focusRunning"
+            :games="games"
+            :tools="utilities"
+            :quote="quote"
+            :quote-from="quoteFrom"
+            :loading="quoteLoading"
+            @toggle="toggleFocus"
+            @reset="resetFocus"
+            @refresh="refreshQuote"
+          />
+          <template v-else-if="page === 'field'">
             <section ref="hero" class="neural-hero">
               <div class="hero-topline">
                 <span>青柠平台 · 个人主页</span><span><i class="status-dot" /> {{ date }}</span>
@@ -548,7 +582,8 @@ onBeforeUnmount(() => {
             <div class="collection-workspace module-surface">
               <PersonalLibrary
                 v-if="collectionSource !== 'forum'"
-                :key="collectionSource"
+                :key="collectionSource + route.selection"
+                :selection="route.selection"
                 :kind="collectionSource"
               /><component v-else :is="modules.forum" />
             </div>
@@ -561,6 +596,7 @@ onBeforeUnmount(() => {
             </header>
             <ServiceDirectory
           /></template>
+          <GardenAdmin v-else-if="page === 'admin'" ref="admin" />
           <template v-else-if="page === 'about'">
             <header class="page-title-row">
               <div>
@@ -589,7 +625,8 @@ onBeforeUnmount(() => {
                     rel="noopener noreferrer"
                     >{{ link.name }} <Glyph name="external" /></a
                   ><a href="#/services">青柠服务 <Glyph name="external" /></a
-                  ><a href="#/time">时光胶囊 <Glyph name="arrow" /></a>
+                  ><a href="#/time">时光胶囊 <Glyph name="arrow" /></a
+                  ><a href="#/admin">站点管理 <Glyph name="settings" /></a>
                 </div>
               </div>
             </section>
@@ -618,15 +655,7 @@ onBeforeUnmount(() => {
                   {{
                     focusRunning ? "暂停" : focusRemaining === 0 ? "再来一轮" : "开始专注"
                   }}</button
-                ><button
-                  class="outline-button"
-                  @click="
-                    focusRunning = false;
-                    focusRemaining = 1500;
-                  "
-                >
-                  重置
-                </button>
+                ><button class="outline-button" @click="resetFocus">重置</button>
               </div>
               <p>离开这一页，计时仍会继续。</p>
             </section>
@@ -668,7 +697,7 @@ onBeforeUnmount(() => {
             <div class="time-workspace module-surface"><component :is="modules.time" /></div
           ></template></div
       ></Transition>
-      <footer class="studio-footer">
+      <footer v-if="page !== 'home'" class="studio-footer">
         <span
           >© {{ now.getFullYear() }} {{ author }}<span class="footer-slash">/</span>nifun.top</span
         >
@@ -691,28 +720,46 @@ onBeforeUnmount(() => {
             target="_blank"
             rel="noopener noreferrer"
             >{{ icp }}</a
-          ><button @click="settings = !settings" :aria-expanded="settings">
+          ><button @click="settings.showModal()" aria-haspopup="dialog">
             偏好 <Glyph name="settings" />
           </button>
         </div>
       </footer>
-      <div v-if="settings" class="settings-panel">
-        <div>
-          <span>外观</span
-          ><button @click="toggleTheme">
-            {{ light ? "浅色" : "深色" }} <Glyph :name="light ? 'sun' : 'moon'" />
-          </button>
-        </div>
-        <div>
-          <span>页面动效</span
-          ><button @click="toggleMotion" role="switch" :aria-checked="motion">
-            {{ motion ? "开启" : "关闭" }}
-          </button>
-        </div>
-        <button class="settings-close" @click="settings = false">
-          收起 <Glyph name="close" />
-        </button>
-      </div>
+      <dialog
+        ref="settings"
+        class="garden-settings"
+        aria-label="偏好设置"
+        @click.self="settings.close()"
+      >
+        <section>
+          <header>
+            <strong>偏好设置</strong
+            ><button class="icon-button" aria-label="收起" @click="settings.close()">
+              <Glyph name="close" />
+            </button>
+          </header>
+          <div>
+            <span>外观</span
+            ><button @click="toggleTheme">
+              {{ light ? "浅色" : "深色" }} <Glyph :name="light ? 'sun' : 'moon'" />
+            </button>
+          </div>
+          <div>
+            <span>页面动效</span
+            ><button @click="toggleMotion" role="switch" :aria-checked="motion">
+              {{ motion ? "开启" : "关闭" }}
+            </button>
+          </div>
+          <nav @click="settings.close()">
+            <a href="#/field">交互光场 <Glyph name="compass" /></a>
+            <a href="#/gallery">壁纸漫游 <Glyph name="image" /></a>
+            <a href="#/time">时光胶囊 <Glyph name="clock" /></a>
+            <a href="https://github.com/longgnc" target="_blank" rel="noopener noreferrer"
+              >GitHub <Glyph name="github"
+            /></a>
+          </nav>
+        </section>
+      </dialog>
     </main>
     <dialog
       ref="searchDialog"

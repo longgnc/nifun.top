@@ -1,12 +1,12 @@
-// Public collection content is maintained in the project, never in visitor storage.
+// Initial library for new installations and offline fallback.
 export default {
   books: {
     title: "我的书架",
     seeds: [
       ["三体", "刘慈欣"],
       ["百年孤独", "加西亚·马尔克斯"],
-      ["人类简史", "尤瓦尔·赫拉利"],
       ["平凡的世界", "路遥"],
+      ["人类简史", "尤瓦尔·赫拉利"],
     ],
   },
   movies: {

@@ -1,10 +1,13 @@
 <script setup>
 import { computed, ref } from "vue";
-import definitions from "@/assets/publicCollections";
-const props = defineProps({ kind: { type: String, required: true } });
+import { library as definitions } from "@/library";
+const props = defineProps({
+  selection: { type: String, default: "" },
+  kind: { type: String, required: true },
+});
 const config = computed(() => definitions[props.kind]);
 const query = ref("");
-const selected = ref(null);
+const selected = ref(props.selection ? Number(props.selection) : null);
 const items = computed(() =>
   config.value.seeds.map(([name, detail], id) => ({ id, name, detail })),
 );

@@ -1,5 +1,6 @@
 <template>
-  <ListeningRoom
+  <component
+    :is="compact ? MiniPlayer : ListeningRoom"
     :song="currentSong"
     :songs="musicList"
     :index="currentIndex"
@@ -20,7 +21,7 @@
     <audio
       ref="audioRef"
       :src="currentSong.url"
-      preload="metadata"
+      :preload="compact ? 'none' : 'metadata'"
       @ended="onEnded"
       @error="handleError"
       @timeupdate="onTimeUpdate"
@@ -28,16 +29,26 @@
       @play="isPlaying = true"
       @pause="isPlaying = false"
     />
-  </ListeningRoom>
+  </component>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from "vue";
-import ListeningRoom from "@/components/ListeningRoom.vue";
+import { computed, nextTick, watch, ref, defineAsyncComponent } from "vue";
+import MiniPlayer from "@/components/MiniPlayer.vue";
+
+const ListeningRoom = defineAsyncComponent(() => import("@/components/ListeningRoom.vue"));
+const props = defineProps({ compact: Boolean });
 import musicData from "@/assets/musicList.json";
 
 const musicList = musicData;
-const currentIndex = ref(0);
+const currentIndex = ref(
+  props.compact
+    ? Math.max(
+        0,
+        musicList.findIndex((s) => s.name === "Superstar"),
+      )
+    : 0,
+);
 const currentSong = computed(() => musicList[currentIndex.value] || {});
 const isPlaying = ref(false);
 const audioError = ref(false);
@@ -47,7 +58,7 @@ const currentTime = ref(0);
 const duration = ref(0);
 const mode = ref("all");
 
-onMounted(() => {
+watch(audioRef, () => {
   if (audioRef.value) audioRef.value.volume = volume.value;
 });
 async function playAudio() {
