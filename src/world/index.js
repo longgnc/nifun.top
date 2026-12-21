@@ -1,3 +1,4 @@
+import { optics } from "./optics.js";
 import { gardenContext } from "./context";
 import branchUrl from "../assets/garden/branches.glb?url";
 import { visibility } from "./visibility";
@@ -69,6 +70,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   scene.add(house.scene);
   const sky = atmosphere(scene, time, soft);
   await valley(scene, time, rock, wood, trees.scene, relief, branches.scene, yieldUI, soft);
+  const lens = soft ? null : optics(renderer);
   const select = visibility(scene, soft);
   await yieldUI();
   const riders = new Map([[initial, traveller(actor, scene, initial)]]);
@@ -110,7 +112,8 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
     camera.aspect = 1.5;
     camera.updateProjectionMatrix();
     sky.water.visible = sky.channel.visible = false;
-    renderer.render(scene, camera);
+    select(camera, 1);
+    lens.draw(scene, camera, 48, 32, true);
     await yieldUI();
     camera.layers.disable(1);
     camera.layers.enable(2);
@@ -157,13 +160,15 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
         camera,
         soft ? 0.12 : full ? Math.max(0.48, Math.min(scale, Math.max(width, height) / 2280)) : 1.05,
       );
-      renderer.render(scene, camera);
+      if (lens) lens.draw(scene, camera, width, height, light);
+      else renderer.render(scene, camera);
       frame.resolution = gl.drawingBufferWidth + " × " + gl.drawingBufferHeight;
       return frame;
     },
     dispose() {
       disposed = true;
       scene.userData.mineralField.dispose();
+      lens?.dispose();
       sky.water.dispose();
       sky.channel.dispose();
       scene.traverse((o) => {

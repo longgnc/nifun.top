@@ -1,30 +1,31 @@
+import { karst } from "./relief.js";
 import * as T from "three";
 import { random } from "./grove.js";
 const { sin, cos, PI } = Math;
 export function cascades(scene, time, put, spires, field) {
   const rand = random(847);
   // Curved sheets start upstream of each lip, accelerate over it, then fan out.
-  const sheet = new T.MeshLambertMaterial({ side: T.DoubleSide, emissive: 0x0d2b38 });
+  const sheet = new T.MeshLambertMaterial({ side: T.DoubleSide, emissive: 0x02121b });
   sheet.onBeforeCompile = (s) => {
     s.uniforms.flow = time;
     s.uniforms.field = { value: field };
     s.vertexShader =
-      "varying vec2 stream;uniform float flow;\n" +
+      "varying vec2 stream; varying float bank; attribute float margin;uniform float flow;\n" +
       s.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
-  stream=uv;
+  stream=uv; bank=margin;
   float t=uv.y;
   transformed.z+=smoothstep(.31,.62,t)*(.13*sin(t*41.+uv.x*6.-flow*11.)+.14*cos(t*16.-flow*6.+uv.x));
   `,
       );
     s.fragmentShader =
-      "varying vec2 stream;uniform float flow;uniform sampler2D field;\n" +
+      "varying vec2 stream; varying float bank;uniform float flow;uniform sampler2D field;\n" +
       s.fragmentShader.replace(
         "#include <color_fragment>",
         `
   float t=stream.y;
-  float timeOfFall=t-.225*flow;
+  float timeOfFall=t-.246*flow;
   vec2 u=vec2(stream.x*.13,timeOfFall*.78);
   vec3 warp=texture2D(field,u*vec2(.42,1.25)).rgb;
   vec3 sheetA=texture2D(field,u*vec2(.82,.63)+warp.rg*.024).rgb;
@@ -32,10 +33,24 @@ export function cascades(scene, time, put, spires, field) {
   float spray=smoothstep(.70,1.,t+.12*(sheetA.r-.5));
   float froth=smoothstep(.47,.71,sheetA.r*.59+sheetB.r*.24+sheetA.g*.25+sheetB.g*.12);
   float lace=smoothstep(.52,.72,sheetB.r*.43+sheetA.g*.31+sheetB.g*.44);
-  float lip=smoothstep(.13,.45,t);
-  vec3 deep=mix(vec3(.012,.27,.31),vec3(.19,.54,.63),lip);
-  float white=clamp(.18*lip+.53*froth+.42*lace+.73*spray+.17*warp.r,0.,1.);
-  diffuseColor.rgb=mix(deep,vec3(.91,1.,1.),white);
+  float lip=smoothstep(.19,.46,t);
+  float jet=smoothstep(.27,.42,sheetA.r+.19*warp.g+.13*sheetB.g);
+  float laceEdge=smoothstep(.03,.4,bank+.38*(sheetB.r-.5)+.19*(sheetA.g-.5));
+  float flowBody=smoothstep(.29,.86,t);
+  float fence=smoothstep(.17,.62,t)*(1.-smoothstep(.84,1.,t));
+  if(bank<.26 && laceEdge<.045 && t>.34 && t<.95) discard;
+  float trough=(1.-smoothstep(.045,.26,abs(sheetA.r-.23)))*fence;
+  float veins=smoothstep(.54,.82,.48*sheetB.r+.47*sheetB.g+.21*warp.g);
+  vec3 deep=mix(vec3(.008,.116,.142),vec3(.034,.36,.442),lip);
+  float white=clamp(.04*lip+.53*froth+.27*lace+.51*spray+.19*warp.r+.24*veins-.23*trough,0.,1.);
+  white*=.35+.65*jet;
+  vec2 sprayP=vec2(stream.x*.076,timeOfFall*2.53);
+  vec3 wisps=texture2D(field,sprayP+vec2(.007*sheetB.g,.3*warp.r)).rgb;
+  float turbulence=smoothstep(.4,.86, .51*wisps.g+.39*wisps.r+.26*sheetB.g);
+  white=clamp(white*.76+.31*turbulence+.07*lace,0.,1.);
+  vec3 liquid=mix(deep,vec3(.72,.96,1.),white);
+  float glisten=smoothstep(.67,.84,.72*sheetB.g+.28*sheetB.b)*(.34+.58*lip);
+  diffuseColor.rgb=liquid*(.74+.23*laceEdge+.19*flowBody)+glisten*vec3(.63,.82,.94);
   `,
       );
   };
@@ -43,7 +58,7 @@ export function cascades(scene, time, put, spires, field) {
   // so the pool stays visible through the mist, including from overhead.
   const foam = new T.MeshBasicMaterial({
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.43,
     depthWrite: false,
     color: 0xe5ffff,
   });
@@ -75,6 +90,7 @@ export function cascades(scene, time, put, spires, field) {
       smoothstep(.19,.7,.49*n.r+.54*n.g+.22*n.b);`,
       );
   };
+  scene.userData.spray = foam;
   const bubbles = new T.InstancedMesh(new T.PlaneGeometry(1, 1), foam, 230);
   bubbles.userData = { reflect: false, range: 295 };
   scene.add(bubbles);
@@ -82,35 +98,51 @@ export function cascades(scene, time, put, spires, field) {
     drops = [],
     coords = [],
     uv = [],
+    margin = [],
     indices = [];
   let index = 0;
-  function fall(x, y, z, bottom, w, run) {
+  function fall(x, y, z, bottom, w, run, main = true) {
     const base = coords.length / 3;
-    for (let j = 0; j <= 32; j++) {
-      const t = j / 32;
-      for (let i = 0; i <= 48; i++) {
-        const f = i / 48 - 0.5;
-        const ax = x + w * f * (1 + t * t * 0.19 + 0.022 * sin(t * 8 + x));
+    const rows = main ? 104 : 54,
+      cols = main ? (w > 6 ? 146 : 34) : 4;
+    for (let j = 0; j <= rows; j++) {
+      const t = j / rows;
+      for (let i = 0; i <= cols; i++) {
+        const f = i / cols - 0.5,
+          finger = f * w;
+        const comb =
+          0.39 * sin(3.6 * finger + x) +
+          0.19 * cos(finger * 6.4 + t * 4) +
+          0.12 * sin(finger * 9.71 + x);
+        const curve = 0.5 * sin(t * 10 + x) * Math.min(w / 2, 1);
+        const drift = curve * t + 0.091 * comb * t;
+        const ax = x + drift + w * f * (1 + t * t * 0.19 + 0.022 * sin(t * 8 + x));
         const az =
           z +
           run * (t + 0.19 * sin(t * PI)) +
+          comb * (0.24 + 1.64 * t) +
           1.06 * sin(12 * f + z) +
           0.31 * sin(34 * f + t * 6) +
           0.23 * cos(65 * f) -
           0.052 * f * f;
         coords.push(
           ax,
-          y + (bottom - y) * Math.max(0, (t - 0.31) / 0.69) ** 1.6 + 0.15 * sin(f * 19 + t * 4),
+          y +
+            (bottom - y) * Math.max(0, (t - 0.31) / 0.69) ** 1.6 +
+            0.112 * sin(f * 19 + t * 4) +
+            0.068 * comb,
           az,
         );
-        uv.push(f * w * 0.64, t);
-        const k = base + j * 49 + i;
-        if (i && j) indices.push(k - 50, k - 49, k, k - 50, k, k - 1);
+        uv.push(f * w * 0.64 + x * 1.69, t);
+        margin.push(w * (0.5 - Math.abs(f)));
+        const k = base + j * (cols + 1) + i;
+        if (i && j) indices.push(k - cols - 2, k - cols - 1, k, k - cols - 2, k, k - 1);
       }
     }
+    if (!main) return;
     for (let i = 0; i < w * 3.6; i++) {
       o.position.set(x + (rand() - 0.5) * w * 1.22, bottom + rand() * 0.38, z + run + rand() * 3.3);
-      o.scale.set(3.1 + rand() * 3.4, 1.52 + rand() * 5.15, 1);
+      o.scale.set(3.1 + rand() * 5.1, 2.2 + rand() * 6.15, 1);
       o.updateMatrix();
       bubbles.setMatrixAt(index++, o.matrix);
     }
@@ -124,23 +156,53 @@ export function cascades(scene, time, put, spires, field) {
   fall(-62, 40.9, -214, -14.55, 1.67, 26);
   fall(-59.5, 40.7, -214, -14.55, 1.06, 30.6);
   fall(-38.3, 40.65, -214, -14.55, 0.83, 27.3);
+  // Thin, detached fingers in front of the main face follow faster, independent arcs.
+  const filaments = random(226);
+  for (const [x, y, z, end, width, run] of [
+    [-51, 78.41, -247, 40.9, 13.9, 25],
+    [-49.6, 40.92, -214, -14.55, 21.5, 26.5],
+  ]) {
+    for (let q = 0; q < 16; q++) {
+      const dx = width * ((q + 0.5) / 16 - 0.5);
+      fall(x + dx, y, z, end, 0.105 + 0.44 * filaments(), run + 1.15 + filaments() * 2.94, false);
+    }
+  }
   bubbles.count = index;
   const curtain = new T.BufferGeometry();
   curtain.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
   curtain.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  curtain.setAttribute("margin", new T.Float32BufferAttribute(margin, 1));
   curtain.setIndex(indices);
   curtain.computeVertexNormals();
   const ribbon = new T.Mesh(curtain, sheet);
   ribbon.name = "Twin falls";
   scene.add(ribbon);
+  const basin = new T.MeshLambertMaterial({ color: 0x288a92, emissive: 0x031c23 });
+  basin.onBeforeCompile = (s) => {
+    s.uniforms.field = { value: field };
+    s.uniforms.clock = time;
+    s.vertexShader =
+      "varying vec2 basinP;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n basinP=position.xy;",
+      );
+    s.fragmentShader =
+      "varying vec2 basinP; uniform sampler2D field;uniform float clock;\n" +
+      s.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+    vec3 foam=texture2D(field,basinP*vec2(.14,.21)+vec2(.02,.15)*clock).rgb;
+    float rings=sin(length(vec2(max(0.,abs(basinP.x)-6.),basinP.y+1.))*4.8-clock*4.5+foam.r*3.);
+    diffuseColor.rgb*=.54+foam.r;
+    diffuseColor.rgb+=vec3(.41,.77,.78)*smoothstep(.63,.97,.57*foam.g+.48*foam.r+.16*rings);`,
+      );
+  };
   for (const [y, z, length] of [
     [40.98, -223, 20],
     [78.44, -263, 42],
   ]) {
-    const pool = new T.Mesh(
-      new T.PlaneGeometry(37, length),
-      new T.MeshLambertMaterial({ color: 0x40adb1, emissive: 0x123735 }),
-    );
+    const pool = new T.Mesh(new T.PlaneGeometry(37, length), basin);
     pool.rotation.x = -PI / 2;
     pool.position.set(-50, y, z);
     scene.add(pool);
@@ -175,17 +237,11 @@ export function cascades(scene, time, put, spires, field) {
   scene.add(sprayPoints);
   // Fluted limestone buttresses rising out of the gorge.
   const cliffs = [karst(83), karst(105), karst(17)];
-  const moss = new T.IcosahedronGeometry(1, 1);
-  const { position: lobes } = moss.attributes;
-  for (let n = 0; n < lobes.count; n++) {
-    const x = lobes.getX(n),
-      y = lobes.getY(n),
-      z = lobes.getZ(n),
-      f = 1 + 0.17 * sin(14 * x + 3 * y) * cos(19 * z - y);
-    lobes.setXYZ(n, x * f, y * f, z * f);
-  }
-  moss.computeVertexNormals();
-  moss.userData = { range: 328 };
+  const moss = talus(4);
+  moss.userData = { range: 359, detail: 116, proxy: talus(1) };
+  const vine = creepers(false);
+  vine.userData = { range: 204, detail: 83, proxy: creepers(true) };
+  const lush = random(714);
   function pillar(x, z, h, r, base) {
     put(
       cliffs[Math.floor(rand() * 3)],
@@ -199,6 +255,22 @@ export function cascades(scene, time, put, spires, field) {
       r * 0.87,
       x,
     );
+    for (let k = 0; k < 5; k++) {
+      const a = k * 1.26 + z,
+        w = r * (0.5 + 0.21 * lush());
+      put(
+        vine,
+        "petals",
+        k % 3 ? 0xfffbd9 : 0xc7fff9,
+        x + r * 0.52 * sin(a),
+        base + h - 0.26,
+        z + r * 0.52 * cos(a),
+        w,
+        Math.min(h * 0.41, 3.1 + lush() * 7.7),
+        w,
+        a,
+      );
+    }
     for (let k = 0; k < 9; k++) {
       const t = (k * PI) / 6;
       put(
@@ -242,7 +314,7 @@ export function cascades(scene, time, put, spires, field) {
       const x = -50 + side * (13 + rand() * 9),
         z = -193 + rand() * 16;
       const r = 0.8 + rand() * 3.4;
-      put(moss, "stone", 0x617075, x, -14, z, r, r * (0.5 + rand()), r * 1.21, x);
+      put(moss, "stone", 0x617075, x, -14, z, r, r * (0.4 + rand() * 0.61), r * 1.21, x);
     }
   }
   for (const [y, z] of [
@@ -253,16 +325,56 @@ export function cascades(scene, time, put, spires, field) {
       const x = -50 + (i % 2 ? 1 : -1) * (11.3 + rand() * 8),
         v = z + (rand() - 0.5) * (y > 50 ? 34 : 16),
         r = rand() * 2.7 + 1;
-      put(moss, "stone", 0x526e72, x, y - 0.54, v, r, 1.14 * r, 1.36 * r, i);
-      put(moss, "plain", 0x53784e, x, y - 0.58 + r, v, 0.8 * r, 0.32 * r, 0.86 * r, i);
+      if (i % 3 === 0)
+        put(vine, "petals", 0xfffdf1, x, y + 0.52 * r, v, r * 1.42, 3.31, r * 1.48, x);
+      put(moss, "stone", 0x526e72, x, y - 0.69, v, r, 0.72 * r, 1.36 * r, i);
+      put(moss, "plain", 0x53784e, x, y - 0.67 + 0.64 * r, v, 0.89 * r, 0.22 * r, 0.86 * r, i);
     }
+  }
+  // Weathered cliff ribs below both spillways.
+  for (const side of [-1, 1])
+    for (let i = 0; i < 10; i++) {
+      const high = i >= 5;
+      const x = -50 + side * ((high ? 11 : 14) + (i % 5) * 3.13),
+        z = (high ? -239 : -212) + lush() * 4;
+      const y = (high ? 78 : 40) + lush() * 4;
+      const bottom = high ? 38 : -17;
+      const r = 3.13 + lush() * 2.44;
+      put(cliffs[i % 3], "cliff", 0x748d89, x, (bottom + y) * 0.5, z, r, y - bottom, r * 1.49, i);
+      put(vine, "petals", 0xbdffcd, x, y - 0.2, z + r * 0.78, r, 4 + 7 * lush(), r, 0);
+    }
+  // Smaller steps articulate the lips and interrupt the foam at the plunge pool.
+  const edge = random(186);
+  for (const [x, y, z, w] of [
+    [-51, 78.25, -240, 7.2],
+    [-50, 40.7, -211, 10.6],
+    [-50, -14.7, -184, 11.8],
+  ]) {
+    for (const side of [-1, 1])
+      for (let i = 0; i < 19; i++) {
+        const r = 0.36 + edge() * 1.79,
+          u = x + side * (w + edge() * 3.7 - 1.52),
+          v = z + edge() * 5.7 - 2.2;
+        put(
+          moss,
+          "stone",
+          0x708685,
+          u,
+          y - r * 0.38,
+          v,
+          r,
+          r * (0.57 + edge()),
+          r * 1.42,
+          edge() * 6,
+        );
+      }
   }
   // Wind-stretched cloud banks. Fade at close range to keep the player view clear.
   const haze = new T.PlaneGeometry(1, 1);
   const vapor = new T.MeshBasicMaterial({
     transparent: true,
     depthWrite: false,
-    opacity: 0.16,
+    opacity: 0.098,
     color: 0xfff5da,
     side: T.DoubleSide,
   });
@@ -304,42 +416,98 @@ export function cascades(scene, time, put, spires, field) {
       46 + 24 * sin(a * 6.8) + rand() * 6,
       sin(a) * d + rand() * 29,
     );
-    o.scale.set(36 + rand() * 63, 6 + rand() * 14, 1);
+    o.scale.set(38 + rand() * 74, 4 + rand() * 12, 1);
     o.updateMatrix();
     clouds.setMatrixAt(j, o.matrix);
   }
   scene.add(clouds);
   scene.userData.mist = vapor;
 }
-// Stepped ledges, inset seams and an irregular crown. Local height stays
-// normalized to the collision envelope shared with the grove.
-function karst(seed) {
-  const rand = random(seed),
-    radial = 26,
-    layers = 17;
-  const g = new T.CylinderGeometry(1, 1, 1, radial, layers);
+// Angular rain-split slabs. Use the same deformation for the distant silhouette.
+function talus(n) {
+  const g = new T.IcosahedronGeometry(1, n);
   const p = g.attributes.position;
-  const vertical = Array.from({ length: radial }, () => rand() * 0.18 - 0.09);
-  for (let j = 0; j < p.count; j++) {
-    const x = p.getX(j),
-      y = p.getY(j),
-      z = p.getZ(j);
-    if (x * x + z * z < 0.5) continue;
-    const a = Math.atan2(z, x),
-      t = y + 0.5;
-    const k = Math.round(t * layers);
-    const fold = 0.12 * sin(a * 4 + t * 2 + seed) + 0.082 * cos(a * 9 - t * 0.9);
-    const level = (k % 4 === 0 ? 0.095 : 0) + 0.056 * sin(41 * t + seed);
-    const r =
-      1.26 -
-      0.58 * t ** 2 +
-      fold +
-      level +
-      vertical[(Math.round((a * radial) / (2 * PI)) + radial) % radial];
-    const h = y + (0.017 * sin(4 * a + t) + 0.009 * cos(7 * a - 2 * t)) * (1 - 0.43 * t);
-    p.setXYZ(j, r * x + 0.18 * sin(t * 4 + seed), h, r * z + 0.14 * cos(seed + t * 3));
+  const split = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.63);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    const chisel = 0.065 * sin(11 * x + 9 * z) * cos(14 * y - z) + 0.062 * sin(5 * z - 2 * x);
+    const taper = 1 - 0.18 * y + chisel;
+    p.setXYZ(
+      i,
+      split(x) * taper + 0.134 * y,
+      split(y) * (0.82 + chisel) + 0.26 * x + 0.1 * z,
+      split(z) * taper - 0.13 * y,
+    );
   }
   g.computeVertexNormals();
-  g.userData = { range: 400 };
+  return g;
+}
+// Pendulous cliff plants. The stolons run out across the rock before hanging
+// below the rim, where the leaves narrow and turn toward the sun.
+function creepers(far) {
+  const pts = [],
+    ids = [],
+    rgb = [],
+    rand = random(362);
+  const v = (...p) => new T.Vector3(...p);
+  const count = far ? 5 : 9,
+    steps = far ? 9 : 19;
+  for (let j = 0; j < count; j++) {
+    const x = (j / count - 0.5) * 0.94,
+      l = 0.31 + rand() * 0.74;
+    const path = (t) =>
+      v(
+        x + 0.041 * sin(t * 8 + j),
+        0.016 - l * t * t,
+        0.47 * (1 - Math.exp(-13 * t)) + 0.07 * sin(j * 15 + t * 6),
+      );
+    let last = path(0);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const p = path(t),
+        q = pts.length / 3;
+      for (const a of [last, p])
+        for (const sign of [-1, 1]) {
+          pts.push(a.x + 0.008 * sign, a.y, a.z);
+          rgb.push(0.104, 0.164, 0.046);
+        }
+      ids.push(q, q + 1, q + 3, q, q + 3, q + 2);
+      last = p;
+      for (const sign of [-1, 1]) {
+        const a = 2.4 * i + j + sign * 0.77;
+        const d = (0.095 + 0.083 * rand()) * (1.26 - 0.78 * t) * (far ? 1.33 : 1);
+        const u = v(d * sign, 0.034 * cos(a) - 0.063, d * 0.68 * sin(a));
+        const side = v(0.14 * sin(a), 0.84, -0.38)
+          .cross(u)
+          .normalize()
+          .multiplyScalar(d * 0.57);
+        const k = pts.length / 3,
+          c = new T.Color().setHSL(0.226 + 0.065 * rand(), 0.46, 0.185 + 0.18 * rand() + 0.047 * t);
+        for (const [h, w] of [
+          [0, 0],
+          [0.43, -1],
+          [0.46, 1],
+          [1, 0],
+        ]) {
+          const point = p.clone().addScaledVector(u, h).addScaledVector(side, w);
+          pts.push(point.x, point.y + (w ? 0.014 : 0), point.z);
+          rgb.push(
+            ...c
+              .clone()
+              .multiplyScalar(0.63 + 0.74 * h)
+              .toArray(),
+          );
+        }
+        ids.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      }
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(rgb, 3));
+  g.setIndex(ids);
+  g.computeVertexNormals();
   return g;
 }

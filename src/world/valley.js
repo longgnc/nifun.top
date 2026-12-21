@@ -1,6 +1,17 @@
+import { bakeHorizon } from "./relief.js";
 import { mineralField, rockSurface, paving, townFinishes } from "./surfaces.js";
-import { river, breadth, terrain, road, bridge, deck, ward, footprint } from "./atlas.js";
-import { buildTowns, tiles } from "./towns.js";
+import {
+  districts,
+  river,
+  breadth,
+  terrain,
+  road,
+  bridge,
+  deck,
+  ward,
+  footprint,
+} from "./atlas.js";
+import { buildTowns, tiles, eaveCaps } from "./towns.js";
 import { cascades } from "./cascades.js";
 export { river } from "./atlas.js";
 import { understory } from "./understory.js";
@@ -69,11 +80,19 @@ export function floor(x, z) {
   if (abs(z) < 1.48 && abs(x + 48) < 13) return -12.7 + 1.65 * cos(((x + 48) * PI) / 26);
   return Math.max(height(x, z) + (hypot(x, z) > 18 && road(x, z) < 2.29 ? 0.046 : 0), -14.4);
 }
+const courtFixtures = districts
+  .slice(5)
+  .flatMap(([x, z]) =>
+    [-1, 1].flatMap((side) =>
+      Array.from({ length: 4 }, (_, i) => [x + side * 3.49, z + 1.61 + i * 8.03]),
+    ),
+  );
 export function solid(x, z) {
   if (bridge(x, z)) return false;
   if (z < -190 && z > -285 && abs(x + 50) < 18) return true;
   if (z < -165 && spires.some(([a, b, , r]) => hypot(x - a, z - b) < r)) return true;
   if (footprint(x, z)) return true;
+  if (courtFixtures.some(([u, v]) => hypot(x - u, z - v) < 0.59)) return true;
   if (pool(x, z) < 0.99 && floor(x, z) < 0) return true;
   if (trunks.some(([a, b]) => hypot(x - a, z - b) < 0.55)) return true;
   if (height(x, z) < -14.55 && abs(z) > 1.5) return true;
@@ -152,6 +171,7 @@ function ground(scene, rock, soft, field) {
       geo.attributes.color.setXYZ(j, shade.r, shade.g, shade.b);
     }
   }
+  bakeHorizon(geo, grid);
   const material = new T.MeshLambertMaterial({ vertexColors: true, map: rock });
   rockSurface(material, field, true);
   const mesh = new T.Mesh(geo, material);
@@ -200,7 +220,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
   }
   const materials = {
     paving: paving(field, scene.userData.daylight),
-    cliff: rockSurface(new T.MeshLambertMaterial(), field, false),
+    cliff: rockSurface(new T.MeshLambertMaterial({ vertexColors: true }), field, false),
     stone: new T.MeshStandardMaterial({
       map: rock,
       bumpMap: rock,
@@ -208,7 +228,9 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       roughness: 0.88,
     }),
     wood: new T.MeshLambertMaterial({ map: wood }),
-    ...townFinishes(field, scene.userData.daylight),
+    ...townFinishes(field, scene.userData.daylight, time),
+    ceramic: new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+    metal: new T.MeshStandardMaterial({ metalness: 0.22, roughness: 0.34 }),
     rim: new T.MeshLambertMaterial({ side: T.DoubleSide }),
     plain: new T.MeshLambertMaterial(),
     glow: new T.MeshBasicMaterial(),
@@ -376,8 +398,9 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       }
     }
   }
-  const roof = tiles(24);
-  roof.userData = { range: 240, detail: 66, proxy: tiles(6) };
+  const roof = tiles(24),
+    ends = eaveCaps();
+  roof.userData = { range: 240, detail: 43, proxy: tiles(12) };
   for (const [x, z, a, s] of [...places, ...towers.map(([x, z]) => [x, z, 0, 1.22])]) {
     const y = height(x, z),
       levels = s === 1.22 ? 5 : rand() > 0.58 ? 2 : 1;
@@ -434,6 +457,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
           part(box, "wood", 0x803216, 0, h + 0.44, side * (r + 0.53), 2 * r + 0.77, 0.16, 0.67);
         }
       }
+      part(ends, "ceramic", 0xffffff, 0, h + 2.965, 0, r + 1.55, 1.82, r + 1.55);
       part(roof, "tile", 0x384956, 0, h + 2.965, 0, r + 1.55, 1.82, r + 1.55);
       part(box, "wood", 0x954827, 0, h + 3.03, 0, 2 * r + 2.88, 0.19, 2 * r + 2.88);
       if (j === levels - 1) {
@@ -559,7 +583,7 @@ function lanternLight(scene, items, height) {
       fragmentShader: `varying vec2 p;varying float opacity;
   void main(){
    float d=length(p)*2.;
-   float intensity=opacity*pow(max(0.,1.-d*d),3.)*${ground ? ".25" : ".44/(1.+12.*d*d)"};
+   float intensity=opacity*pow(max(0.,1.-d*d),3.)*${ground ? ".25" : ".175/(1.+16.*d*d)"};
    gl_FragColor=vec4(1.,.51,.18,intensity);
   }`,
     });

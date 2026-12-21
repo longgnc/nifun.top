@@ -94,7 +94,7 @@ export function traveller(gltf, scene, id) {
     body.rotation.x = hop * 0.09;
     updateCloth({ ...frame, gesture, lean });
     shadow.position.set(pos.x, ground + 0.019, pos.z);
-    shadow.material.uniforms.opacity =
+    shadow.material.uniforms.opacity.value =
       (0.52 / (1 + Math.abs(pos.y - ground))) * (gesture === "Jump" ? 0.38 : 1);
     const draw = smoothstep(phase, 0, 0.61);
     sword.root.visible = phase > 0.001;

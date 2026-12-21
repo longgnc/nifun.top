@@ -1,7 +1,7 @@
+import { orchardTree } from "./branches.js";
 import { ward } from "./atlas.js";
 import * as T from "three";
 const { sin, cos, PI } = Math;
-const turn = PI * 2;
 const v = (...xyz) => new T.Vector3(...xyz);
 export function random(seed) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -121,8 +121,8 @@ function crowns(pine, tips, cluster = false, sprays = 43) {
     indices = [],
     rand = random(pine ? 57 : 63);
   const near = Boolean(tips);
-  const warm = new T.Color(pine ? 0x17492f : 0x922306),
-    bright = new T.Color(pine ? 0xb5cb62 : 0xff8024);
+  const warm = new T.Color(pine ? 0x0a4239 : 0x922306),
+    bright = new T.Color(pine ? 0xb2cc6d : 0xff8024);
   function leaf(x, y, z, size, a, tilt, col) {
     const k = pos.length / 3;
     const dir = v(cos(a), tilt, sin(a)).normalize().multiplyScalar(size);
@@ -176,13 +176,17 @@ function crowns(pine, tips, cluster = false, sprays = 43) {
       const a = i * 2.4,
         h = i / sprays,
         d = (1 - h * (pine ? 0.74 : 0.51)) * (1.27 + 0.89 * rand()) + 0.26 * sin(11 * a);
-      const color = warm.clone().lerp(bright, h * 0.56 + 0.43 * rand());
+      const color = warm
+        .clone()
+        .lerp(bright, h * 0.61 + 0.36 * rand())
+        .multiplyScalar(0.41 + 0.91 * h + 0.35 * Math.max(0, cos(a)));
+      if (pine) color.lerp(new T.Color(0x09403c), 0.24 * (1 - h));
       for (let j = 0; j < 2; j++)
         leaf(
           cos(a) * d,
-          2.7 + h * (pine ? 4.93 : 3.77) + 0.33 * sin(7 * a),
+          2.54 + h * (pine ? 4.98 : 4.24) + 0.32 * sin(7 * a) + 0.19 * cos(4 * a),
           sin(a) * d,
-          (2.14 - h * 0.85) * (sprays === 43 ? 1.05 : 1.58),
+          (2.14 - h * 0.85) * (sprays === 43 ? 1.04 : sprays > 50 ? 0.44 : 1.49),
           a + j * 1.46,
           (j ? 0.38 : -0.45) + rand() * 1.83 - 1.06,
           color,
@@ -196,62 +200,6 @@ function crowns(pine, tips, cluster = false, sprays = 43) {
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
-}
-
-function distantBark() {
-  const points = [],
-    uv = [],
-    indices = [];
-  function section(a, b, r, s, n) {
-    const axis = b.clone().sub(a).normalize(),
-      u = axis
-        .clone()
-        .cross(v(0, 0, 1))
-        .normalize(),
-      w = u.clone().cross(axis);
-    const base = points.length / 3;
-    for (let i = 0; i <= n; i++) {
-      const t = (i * turn) / n,
-        dir = u.clone().multiplyScalar(cos(t)).addScaledVector(w, sin(t));
-      points.push(
-        ...a.clone().addScaledVector(dir, r).toArray(),
-        ...b.clone().addScaledVector(dir, s).toArray(),
-      );
-      uv.push(i / n, 0, i / n, 1);
-      const k = base + 2 * i;
-      if (i) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
-    }
-  }
-  section(v(0, -1.24, 0), v(0, 1.8, 0), 0.331, 0.21, 10);
-  section(v(0, 1.78, 0), v(0, 6.66, 0), 0.21, 0.026, 7);
-  for (let j = 0; j < 5; j++) {
-    const a = j * 2.4;
-    section(
-      v(0.08 * cos(a), 0.57, 0.08 * sin(a)),
-      v(0.64 * cos(a), -0.32, 0.64 * sin(a)),
-      0.167,
-      0.045,
-      4,
-    );
-  }
-  for (let i = 0; i < 19; i++) {
-    const a = i * 2.4,
-      h = i / 19,
-      d = (1 - h * 0.72) * 1.77;
-    section(
-      v(0, 1.46 + h * 4.54, 0),
-      v(cos(a) * d, 2.74 + h * 4.44, sin(a) * d),
-      0.091 - h * 0.06,
-      0.014,
-      4,
-    );
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(points, 3));
-  g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-  g.setIndex(indices);
-  g.computeVertexNormals();
-  return g;
 }
 
 export function wind(material, time, strength) {
@@ -310,7 +258,7 @@ export async function grove(
 ) {
   const rand = random(8881);
   const bark = new T.MeshStandardMaterial({
-    color: 0x99735a,
+    color: 0x856048,
     map: relief,
     bumpMap: relief,
     bumpScale: 0.128,
@@ -392,7 +340,7 @@ export async function grove(
       groups[n % 9 === 0 ? 2 : 3].push([x, z, 0.45 + rand() * 1.13]);
     }
   }
-  const far = distantBark();
+
   paintShadows();
   function paintShadows() {
     const n = 1536,
@@ -414,6 +362,17 @@ export async function grove(
         grad.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = grad;
         ctx.fillRect(a - r, b - r, r * 2, r * 2);
+        ctx.save();
+        ctx.translate(x + size * 2.9, z - size * 2.8);
+        ctx.rotate(-0.76);
+        ctx.scale(1.88, 0.73);
+        const penumbra = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+        penumbra.addColorStop(0, "rgba(0,0,0,.63)");
+        penumbra.addColorStop(0.61, "rgba(0,0,0,.45)");
+        penumbra.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = penumbra;
+        ctx.fillRect(-r, -r, r * 2, r * 2);
+        ctx.restore();
       }
     for (const [x, z, , type] of ward) {
       ctx.save();
@@ -450,8 +409,36 @@ export async function grove(
         alphaToCoverage: false,
       }),
       time,
-      near ? 0.007 : 0.014,
+      near ? 0.007 : 0.009,
     );
+    if (!near) {
+      const bend = leaves.onBeforeCompile;
+      leaves.customProgramCacheKey = () => "canopy-daylight";
+      leaves.onBeforeCompile = (s, r) => {
+        bend(s, r);
+        s.uniforms.daylight = scene.userData.daylight;
+        const v = "varying float lightLeaf;\n";
+        s.vertexShader =
+          v +
+          s.vertexShader.replace(
+            "#include <project_vertex>",
+            `
+          vec3 dir=mat3(instanceMatrix)*position;
+          lightLeaf=clamp(.44+.128*dot(dir.xz,vec2(-.83,.65))+.081*(position.y-4.),0.,1.);
+          #include <project_vertex>`,
+          );
+        s.fragmentShader =
+          v +
+          "uniform float daylight;\n" +
+          s.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `
+          outgoingLight*=mix(vec3(.42,.71,.89),vec3(1.46,1.26,.91),lightLeaf);
+          outgoingLight+=vec3(.145,.119,.042)*daylight*pow(lightLeaf,4.)*smoothstep(.46,.85,vMapUv.y);
+          #include <opaque_fragment>`,
+          );
+      };
+    }
     clearSightline(leaves, clearance);
     let clusters;
     if (near) {
@@ -459,7 +446,13 @@ export async function grove(
       clusters.map = sprays[pine] = leafMap(pine, true);
       clearSightline(clusters, clearance);
     }
-    const shapes = [near ? tree.geometry : far, crowns(pine, near ? tree.userData.tips : null)];
+    const shapes = [
+      near ? tree.geometry : orchardTree(pine),
+      crowns(pine, near ? tree.userData.tips : null),
+    ];
+    // Additional sprays are confined to the near field. Their drooping silhouette
+    // covers branch ends at eye level and leaves openings through the crown.
+    if (!near) shapes.push(crowns(pine, null, false, 192));
     shapes.forEach((geo, i) => {
       const inst = new T.InstancedMesh(geo, i ? leaves : bark, places.length);
       if (near) {
@@ -472,11 +465,14 @@ export async function grove(
         };
       }
       if (!near)
-        inst.userData = i
-          ? { range: 345, detail: 132, proxy: crowns(pine, null, false, 12), reflect: false }
-          : { range: 205, reflect: false };
-      inst.castShadow = true;
-      inst.receiveShadow = near;
+        inst.userData =
+          i === 2
+            ? { range: 23, reflect: false }
+            : i
+              ? { range: 361, detail: 112, proxy: crowns(pine, null, false, 15), reflect: false }
+              : { range: 232, detail: 35, proxy: orchardTree(pine, true), reflect: false };
+      inst.castShadow = i !== 2;
+      inst.receiveShadow = near || i === 0;
       places.forEach(([x, z, size, alt], j) => {
         matrix.position.set(x, alt ?? height(x, z), z);
         matrix.rotation.y = x * 2;
@@ -488,7 +484,12 @@ export async function grove(
         matrix.updateMatrix();
         inst.setMatrixAt(j, matrix.matrix);
         if (i) {
-          const tint = new T.Color().setHSL(0, 0, 0.8 + 0.2 * rand());
+          const patch = 0.5 + 0.5 * sin(0.067 * x + 0.037 * z) * cos(0.033 * x - 0.074 * z);
+          const tint = new T.Color().setHSL(
+            0,
+            0,
+            near ? 0.8 + 0.2 * rand() : 0.76 + 0.17 * patch + 0.066 * rand(),
+          );
           if (!near)
             tint.multiply(
               new T.Color(

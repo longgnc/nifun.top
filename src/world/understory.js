@@ -230,6 +230,35 @@ export function understory(scene, time, height, pool, blocked) {
     for (let j = 0; j < 4; j++)
       place(j ? 0 : i % 4 ? 1 : 2, x + rand(), z + rand(), 0.5 + rand() * 0.93);
   }
+  // Layered banks of grasses, ferns and peonies under the temple maples.
+  const edge = random(298);
+  for (const [idx, [x, z, , w]] of districts.entries()) {
+    const town = idx < 4;
+    for (let j = 0; j < (town ? 64 : 74); j++) {
+      const along = town ? (edge() - 0.5) * w * 1.76 : edge() * 39 - 3;
+      const across = (j % 2 ? 1 : -1) * (3.45 + edge() * (town ? 1.72 : 5.43));
+      const x0 = x + (town ? along : across),
+        z0 = z + (town ? across : along);
+      if (road(x0, z0) < 3.14 || height(x0, z0) < -14.4) continue;
+      for (let k = 0; k < (town ? 6 : 11); k++) {
+        const a = k * 2.4,
+          r = edge() * 1.63,
+          u = x0 + r * cos(a),
+          v = z0 + r * sin(a);
+        if (road(u, v) < 2.87 || height(u, v) < -14.46) continue;
+        const kind = k < 2 ? [2, 4, 5][j % 3] : k % 4 ? 0 : 1;
+        place(kind, u, v, (0.47 + edge() * 0.565) * (town ? 0.64 : 1.075));
+      }
+    }
+  }
+  // Small tufts break the bare spaces between the roots in the forest.
+  for (let j = 0; j < 2300; j++) {
+    const x = edge() * 594 - 297,
+      z = edge() * 594 - 297;
+    if (blocked(x, z) || height(x, z) < -13.6 || Math.hypot(x, z) < 36) continue;
+    for (let k = 0; k < 5; k++)
+      place(k === 0 && j % 4 === 0 ? 3 : 0, x + edge() * 3, z + edge() * 2, 0.51 + edge());
+  }
   const mat = wind(
     new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }),
     time,

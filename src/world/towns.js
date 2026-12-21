@@ -53,21 +53,29 @@ function fascia() {
   return g;
 }
 export function tiles(subdivisions) {
+  const close = subdivisions >= 24,
+    rows = close ? 14 : 5;
+  if (close) subdivisions = 108;
   const positions = [],
     uv = [],
     indices = [];
   for (let f = 0; f < 4; f++) {
     const a = (f * PI) / 2;
-    for (let j = 0; j <= 5; j++) {
-      const t = j / 5;
+    for (let j = 0; j <= rows; j++) {
+      const t = j / rows;
       for (let i = 0; i <= subdivisions; i++) {
         const u = (2 * i) / subdivisions - 1,
           x = u * (1 - 0.86 * t),
           z = 1 - 0.86 * t;
-        const y = 0.078 + 0.19 * t + 0.73 * t * t + 0.245 * u ** 6 * (1 - t) ** 3 + (i % 2) * 0.025;
+        const y =
+          0.078 +
+          0.19 * t +
+          0.73 * t * t +
+          0.245 * u ** 6 * (1 - t) ** 3 +
+          (close ? (i % 3 === 0 ? 0.023 : 0) * (0.98 - 0.75 * t) + 0.003 * cos(i * 2.193) : 0.008);
         const k = positions.length / 3;
         positions.push(x * cos(a) + z * sin(a), y, z * cos(a) - x * sin(a));
-        uv.push(i / subdivisions, j / 5);
+        uv.push(i / subdivisions, t);
         if (i && j)
           indices.push(
             k - subdivisions - 2,
@@ -87,15 +95,93 @@ export function tiles(subdivisions) {
   g.computeVertexNormals();
   return g;
 }
+// Rounded ridge tiles, carved drip ends and swept corner ornaments share one
+// indexed mesh per roof. All four faces use the same local roof coordinates.
+export function eaveCaps() {
+  const p = [],
+    idx = [],
+    colors = [];
+  const section = (slice, rings, evalPoint) => {
+    const base = p.length / 3;
+    for (let j = 0; j < rings; j++)
+      for (let i = 0; i < slice; i++) {
+        const [x, y, z, c] = evalPoint(j, (2 * PI * i) / slice);
+        p.push(x, y, z);
+        colors.push(...c.toArray());
+        if (j) {
+          const k = base + j * slice + i,
+            r = base + j * slice + ((i + 1) % slice);
+          idx.push(k - slice, r - slice, k, r - slice, r, k);
+        }
+      }
+  };
+  const slate = new T.Color(0x344453),
+    gilt = new T.Color(0xca9651),
+    blue = new T.Color(0x63818a);
+  for (let face = 0; face < 4; face++) {
+    const a = (face * PI) / 2;
+    const point = (x, y, z, c) => [x * cos(a) + z * sin(a), y, z * cos(a) - x * sin(a), c];
+    for (let i = 1; i < 36; i++) {
+      const u = i / 18 - 1;
+      section(9, 5, (j, t) => {
+        const r = [0.013, 0.016, 0.016, 0.009, 0.001][j];
+        return point(
+          u + r * cos(t),
+          0.08 + 0.245 * u ** 6 + r * 2.04 * sin(t),
+          [0.966, 0.999, 1.014, 1.018, 1.013][j],
+          [slate, slate, blue, slate, i % 3 === 0 ? gilt : blue][j],
+        );
+      });
+    }
+    section(10, 31, (j, t) => {
+      const k = j / 30,
+        r = 0.14 + 0.86 * k + 0.082 * k ** 18;
+      const rise =
+        0.078 + 0.19 * (1 - k) + 0.73 * (1 - k) ** 2 + 0.245 * k ** 3 + 0.093 + 0.27 * k ** 24;
+      const radius = 0.026 + 0.005 * cos(j * 3) + 0.013 * k ** 11;
+      return point(
+        r + radius * cos(t),
+        rise + radius * 1.96 * sin(t),
+        r - radius * cos(t),
+        j === 30 || j === 27 || j === 3 ? gilt : slate,
+      );
+    });
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(p, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.userData = { range: 46 };
+  return g;
+}
 export function buildTowns(put, box, round, height, scene) {
   const rng = random(9322);
   const roof = tiles(36),
+    caps = eaveCaps(),
     trim = fascia(),
     fine = box.clone(),
     lamp = new T.SphereGeometry(1, 16, 11);
-  roof.userData = { range: 325, detail: 70, proxy: tiles(6) };
+  roof.userData = { range: 355, detail: 49, proxy: tiles(12) };
+  const bell = new T.LatheGeometry(
+    [
+      [0.084, -0.147],
+      [0.137, -0.141],
+      [0.15, -0.121],
+      [0.13, -0.102],
+      [0.099, -0.01],
+      [0.097, 0.05],
+      [0.092, 0.072],
+      [0.064, 0.11],
+      [0.018, 0.124],
+      [0.001, 0.124],
+    ].map((v) => new T.Vector2(...v)),
+    16,
+  );
+  bell.userData = { range: 54 };
   fine.userData = { range: 84 };
   lamp.userData = { range: 145 };
+  courtyard(put, fine, round);
   const frame = box.clone();
   frame.userData = { range: 325 };
   const plaster = [0xfaf0cd, 0xe6b987, 0xdfede5, 0xe8a087, 0xcb5232, 0xc34327];
@@ -265,6 +351,7 @@ export function buildTowns(put, box, round, height, scene) {
       part(box, "plain", brass, 0, y + h - 0.36, 0, w * 2 + 2.01, 0.081, d * 2 + 2);
       const peak = (temple ? 3.6 : 2.32) * (1 - i * 0.08);
       part(roof, "tile", glaze[type], 0, y + h - 0.58, 0, w + 1.46, peak, d + 1.41);
+      part(caps, "ceramic", 0xffffff, 0, y + h - 0.58, 0, w + 1.46, peak, d + 1.41);
       part(trim, "rim", 0x60391f, 0, y + h - 0.58, 0, w + 1.46, peak, d + 1.41);
       for (const b of [-1, 1]) {
         for (const side of [-1, 1]) {
@@ -281,39 +368,50 @@ export function buildTowns(put, box, round, height, scene) {
               0.64 + n * 0.245,
             );
           }
-          part(
-            fine,
-            "plain",
-            brass,
-            b * (w + 0.95),
-            y + h - 0.56,
-            side * (d + 1.04),
-            0.078,
-            0.49,
-            0.078,
-          );
-          part(
-            lamp,
-            "plain",
-            brass,
-            b * (w + 0.95),
-            y + h - 0.852,
-            side * (d + 1.04),
-            0.091,
-            0.131,
-            0.091,
-          );
-          part(
-            fine,
-            "plain",
-            0xa03f26,
-            b * (w + 0.95),
-            y + h - 1.11,
-            side * (d + 1.04),
-            0.046,
-            0.346,
-            0.046,
-          );
+          const hook = y + h - 0.58 + peak * 0.285;
+          const bx = b * (w + 1.39),
+            bz = side * (d + 1.36);
+          part(fine, "plain", dark, bx, hook - 0.225, bz, 0.026, 0.48, 0.026);
+          part(bell, "metal", brass, bx, hook - 0.53, bz, 1, 1, 1);
+          part(fine, "metal", brass, bx, hook - 0.721, bz, 0.036, 0.29, 0.036);
+          for (const sign of [-1, 1])
+            part(
+              fine,
+              "plain",
+              0xbc3721,
+              bx + 0.024 * sign,
+              hook - 0.974,
+              bz,
+              0.042,
+              0.33,
+              0.025,
+              sign * 0.083,
+            );
+          for (const offset of [-1, 1]) {
+            part(
+              fine,
+              "wood",
+              wood,
+              b * (w - 0.1) + offset * 0.384,
+              y + h - 1.033,
+              side * (d + 0.36),
+              0.89,
+              0.124,
+              0.206,
+              offset * 0.64,
+            );
+            part(
+              fine,
+              "plain",
+              brass,
+              b * (w - 0.1) + offset * 0.627,
+              y + h - 0.79,
+              side * (d + 0.482),
+              0.13,
+              0.097,
+              0.055,
+            );
+          }
         }
         for (let beam = -6; beam <= 6; beam++) {
           const x = (beam * (w + 0.56)) / 6;
@@ -484,7 +582,37 @@ export function buildTowns(put, box, round, height, scene) {
             [1.36, 0.066, 0.12, 0xe3ac57],
           ])
             put(round, "plain", c, x, y + dy, z + edge, r, h, r);
-          put(lamp, "plain", 0xe9b459, x, y + 1.262, z + edge, 0.119, 0.11, 0.119);
+          put(lamp, "metal", 0xe9b459, x, y + 1.262, z + edge, 0.119, 0.11, 0.119);
+          for (let k = 0; k < 8; k++) {
+            const theta = (k * PI) / 4;
+            put(
+              bell,
+              "metal",
+              0xcb8b37,
+              x + 0.105 * cos(theta),
+              y + 1.243,
+              z + edge + 0.105 * sin(theta),
+              0.215,
+              0.55,
+              0.215,
+              -theta,
+              0.42,
+            );
+          }
+          for (const sign of [-1, 1])
+            put(
+              fine,
+              "metal",
+              0xffdb8c,
+              x,
+              y + 0.658,
+              z + edge + 0.095 * sign,
+              0.096,
+              0.096,
+              0.019,
+              0,
+              PI / 4,
+            );
         }
         if (i % 3 !== 0)
           for (const d of [-1, 1])
@@ -501,7 +629,7 @@ export function buildTowns(put, box, round, height, scene) {
               0,
               d * 0.63,
             );
-        put(fine, "plain", 0x50332d, x, y + 1.042, z + edge, 0.525, 0.058, 0.191, 0, a);
+        put(fine, "metal", 0xcb965b, x, y + 1.042, z + edge, 0.525, 0.058, 0.191, 0, a);
         if (i % 15 === 0 && i !== 0)
           put(round, "wood", 0x613d2a, x, y - 3, z + side * 1.98, 0.36, 5.8, 0.36);
       }
@@ -514,8 +642,8 @@ export function buildTowns(put, box, round, height, scene) {
   bloom.userData = { range: 54, detail: 15, proxy: plant(2, true), reflect: false };
   leaves.userData = { range: 51, detail: 12, proxy: plant(0, true), reflect: false };
   basket.userData = { range: 89 };
-  const foliage = new T.IcosahedronGeometry(1, 1);
-  foliage.userData = { range: 73 };
+  const foliage = new T.SphereGeometry(1, 12, 9);
+  foliage.userData = { range: 59, detail: 19, proxy: new T.IcosahedronGeometry(1, 1) };
   const colors = [0x992a20, 0xe8a84d, 0x238487, 0xb2494e];
   for (const [n, [x, z, y]] of districts.slice(0, 4).entries()) {
     for (let j = -2; j <= 2; j++) {
@@ -818,6 +946,91 @@ export function buildTowns(put, box, round, height, scene) {
         0.64,
       );
       put(box, "wood", 0x704233, x + 0.24, -11.61 + j, z - 1, w + 0.23, 0.082, 0.12, 0.64);
+    }
+  }
+}
+// Bracketed stone lamps and pennants along the two temple approaches.
+function courtyard(put, fine, round) {
+  const lantern = new T.LatheGeometry(
+    [
+      [0.4, 0],
+      [0.45, 0.045],
+      [0.45, 0.13],
+      [0.34, 0.19],
+      [0.32, 0.28],
+      [0.21, 0.33],
+      [0.18, 0.45],
+      [0.143, 1.12],
+      [0.19, 1.18],
+      [0.22, 1.26],
+      [0.33, 1.31],
+      [0.37, 1.42],
+      [0.29, 1.49],
+      [0.24, 1.52],
+      [0.001, 1.52],
+    ].map((q) => new T.Vector2(...q)),
+    12,
+  );
+  const crown = new T.LatheGeometry(
+    [
+      [0.001, 0],
+      [0.51, 0.013],
+      [0.54, 0.047],
+      [0.51, 0.082],
+      [0.37, 0.117],
+      [0.222, 0.225],
+      [0.167, 0.308],
+      [0.085, 0.34],
+      [0.131, 0.46],
+      [0.074, 0.551],
+      [0.004, 0.621],
+    ].map((q) => new T.Vector2(...q)),
+    8,
+  );
+  const cloth = new T.PlaneGeometry(0.76, 2.62, 8, 28);
+  for (const geo of [crown, lantern, cloth]) geo.userData = { range: 82 };
+  const glass = new T.CylinderGeometry(0.243, 0.243, 0.47, 8);
+  glass.userData = { range: 68 };
+  for (const [cx, cz, y] of districts.slice(5)) {
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const x = cx + side * 3.49,
+          z = cz + 1.61 + i * 8.03;
+        put(lantern, "stone", 0xb2ab96, x, y, z, 1, 1, 1);
+        put(crown, "stone", 0x71807d, x, y + 1.981, z, 1, 1, 1);
+        put(glass, "screen", 0xffd490, x, y + 1.748, z, 1, 1, 1);
+        for (let k = 0; k < 8; k++) {
+          const theta = (k * PI) / 4;
+          put(
+            fine,
+            "wood",
+            0x4d3727,
+            x + 0.245 * sin(theta),
+            y + 1.745,
+            z + 0.245 * cos(theta),
+            0.04,
+            0.502,
+            0.04,
+            theta,
+          );
+        }
+        if (i > 2) continue;
+        const pole = cx + side * 4.85;
+        put(round, "wood", 0x703424, pole, y + 2.39, z + 0.2, 0.066, 4.86, 0.066);
+        put(round, "metal", 0xc79347, pole, y + 4.91, z + 0.2, 0.09, 0.25, 0.09);
+        put(fine, "metal", 0xbf8b40, pole - 0.51 * side, y + 4.64, z + 0.2, 1.24, 0.066, 0.061);
+        put(
+          cloth,
+          "silk",
+          cx > 0 ? 0xb22e17 : 0x176673,
+          pole - 0.566 * side,
+          y + 3.28,
+          z + 0.2,
+          1,
+          1,
+          1,
+        );
+      }
     }
   }
 }

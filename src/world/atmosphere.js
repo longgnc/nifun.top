@@ -1,3 +1,4 @@
+import { cranes } from "./cranes.js";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { random, leafMap } from "./grove";
@@ -100,7 +101,7 @@ export function atmosphere(scene, time, soft = false) {
   const offset = sun.position.clone();
   const center = new T.Vector3(),
     target = new T.Vector3();
-  scene.fog = new T.FogExp2(0xf8d5b6, 0.00355);
+  scene.fog = new T.FogExp2(0xf8d5b6, 0.00273);
   const shader = Reflector.ReflectorShader;
   let stampFrame = -1,
     revision = 0,
@@ -136,10 +137,16 @@ export function atmosphere(scene, time, soft = false) {
      gl_FragColor=vec4(c*${y < -1 ? "vec3(.21,.46,.52)" : "vec3(.84,.85,.84)"}+vec3(.025,.056,.046)+.095*max(0.,ripple),1.);
      ${
        y < -1
-         ? `float wakes=sin(p.y*4.+clock*3.6+sin(p.x*5.))*.4+sin(p.y*9.+clock*7.+cos(p.x*6.))*.54;
+         ? `float bend=mix(8.*sin(-p.y*.036),-2.,smoothstep(87.,131.,p.y));
+     float breadth=5.+14.*smoothstep(138.,184.,p.y)+35.*smoothstep(156.,208.,-p.y)*(1.-smoothstep(262.,320.,-p.y));
+     float bank=abs(p.x-bend)-breadth;
+     float shallow=smoothstep(-3.5,3.7,bank+wave*.25);
+     gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.078,.324,.246)*(.15+daylight),shallow*.65);
+     gl_FragColor.rgb*=1.-.43*smoothstep(.5,3.,bank+.32*wave);
+     float wakes=sin(p.y*4.+clock*3.6+sin(p.x*5.))*.4+sin(p.y*9.+clock*7.+cos(p.x*6.))*.54;
      float crest=length(vec2(max(abs(p.x+3.)-8.,0.),p.y-186.));
      float foam=(1.-smoothstep(.6,7.,crest+wakes*1.4))*(.6+.4*wakes)+.48*pow(max(0.,cos(crest*3.-clock*4.+wakes)),6.)*(1.-smoothstep(3.,14.,crest));
-     gl_FragColor.rgb+=vec3(.74,.95,1.)*foam*(.42+.58*daylight)+vec3(.015,.052,.065)+vec3(.31)*smoothstep(.85,.94,wakes)*smoothstep(.1,.77,sin(p.x*1.9+p.y));
+     gl_FragColor.rgb+=vec3(.74,.95,1.)*foam*(.42+.58*daylight)+vec3(.008,.043,.057)+vec3(.31)*smoothstep(.85,.94,wakes)*smoothstep(.1,.77,sin(p.x*1.9+p.y));
      gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.103,.084,.153),vec3(.49,.685,.745),daylight),smoothstep(90.,485.,vUv.w)*.85);`
          : ""
      }
@@ -178,6 +185,7 @@ export function atmosphere(scene, time, soft = false) {
   }
   const water = makeWater(15, 8, 1, -0.13, 8.45);
   const channel = makeWater(134, 712, -48, -14.55, 0);
+  const fly = cranes(scene, time);
   const rand = random(75);
   const seeds = Array.from({ length: 165 }, () => [
     rand() * 40 - 20,
@@ -209,13 +217,14 @@ export function atmosphere(scene, time, soft = false) {
         lanterns.body.emissive.set(day ? 0x60240b : 0xff7f22);
         for (const material of lanterns.passes) material.visible = !day;
       }
+      scene.userData.spray.color.set(day ? 0xd7f8ff : 0x6280a5);
       light.value = Number(day);
-      sun.color.set(day ? 0xffe8c2 : 0xa8bcff);
-      sun.intensity = day ? 2.25 : 0.47;
-      ambient.intensity = day ? 1.54 : 0.66;
-      ambient.color.set(day ? 0xfff5f0 : 0x7186cb);
-      ambient.groundColor.set(day ? 0xc6bec4 : 0x755556);
-      scene.fog.color.set(day ? 0xb9d9e1 : 0x494463);
+      sun.color.set(day ? 0xffe4bc : 0xa8bcff);
+      sun.intensity = day ? 2.82 : 0.47;
+      ambient.intensity = day ? 1.27 : 0.66;
+      ambient.color.set(day ? 0xd5edff : 0x7186cb);
+      ambient.groundColor.set(day ? 0xb0b4c2 : 0x755556);
+      scene.fog.color.set(day ? 0x9ecbdb : 0x494463);
       lamps.forEach((l, i) => (l.intensity = (i < 2 ? 7 : 2) * (day ? 1 : 2)));
     },
     update(camera, speed, full, renderer) {
@@ -246,6 +255,7 @@ export function atmosphere(scene, time, soft = false) {
       channel.visible = full || camera.position.x < -10;
       if (scene.userData.mist) scene.userData.mist.color.set(light.value ? 0xfff7e8 : 0x858abb);
       const t = time.value;
+      fly(t);
       seeds.forEach(([x, z, h, a], i) => {
         const y = (h + 7 - ((t * (0.48 + a * 0.053)) % 7)) % 7;
         const near = i < 60;

@@ -50,13 +50,21 @@ export function mineralField() {
   map.needsUpdate = true;
   return map;
 }
-export function surfaceShader(material, field, fragment, defines = "", vertex = "") {
+export function surfaceShader(
+  material,
+  field,
+  fragment,
+  defines = "",
+  vertex = "",
+  attributes = "",
+) {
   material.customProgramCacheKey = () => defines + fragment + vertex;
   material.onBeforeCompile = (s) => {
     s.uniforms.field = { value: field };
     const shared = "varying vec3 worldP;varying vec3 upN;varying vec2 st;varying vec3 localP;\n";
     s.vertexShader =
       shared +
+      attributes +
       s.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
@@ -89,15 +97,24 @@ export function rockSurface(material, field, ground) {
  vec2 jitter=texture2D(field,uvR*.019).rg-.5;
  vec3 layer=texture2D(field,uvR*vec2(.083,.022)+jitter*.017).rgb;
  vec3 grit=texture2D(field,uvR*vec2(.13,.23)+jitter*.06).rgb;
- float face=clamp(.58*layer.r+.23*layer.g+.19*grit.g,0.,1.);
+ vec3 bed=texture2D(field,vec2(p.z*.037-p.x*.023,p.y*.115+.17*jitter.r+.009*p.x)).rgb;
+ float face=clamp(.76*layer.r+.27*layer.g+.22*grit.g+.26*bed.r-.26,0.,1.);
+ float cleft=1.-smoothstep(.02,.14,abs(bed.r+.14*grit.g-.485));
+ float strata=smoothstep(.38,.475,bed.r+.12*grit.g)-smoothstep(.475,.54,bed.r+.12*grit.g);
  float crack=(1.-smoothstep(.014,.046,abs(layer.r+.16*grit.g-.48)))*smoothstep(.43,.72,grit.r);
  float shelf=1.-smoothstep(.035,.18,abs(grit.r+.23*layer.r-.4));
  float glint=smoothstep(.59,.74,face+grit.r*.09);
- vec3 mineral=mix(vec3(.029,.076,.087),vec3(.30,.347,.313),face);
- mineral*=.62+.35*grit.r+.22*grit.g+.12*grit.b+.34*glint-.19*crack-.18*shelf;
- float fern=smoothstep(.52,.78,.47*max(upN.y,0.)+.47*layer.r+.38*grit.r+.18*jitter.x);
+ vec3 mineral=mix(vec3(.012,.048,.073),vec3(.36,.364,.266),face);
+ mineral*=.62+.35*grit.r+.22*grit.g+.12*grit.b+.34*glint-.41*crack-.23*shelf-.37*cleft+.25*strata;
+ vec3 strataN=normalize(upN);
+ float lee=dot(strataN,normalize(vec3(-.64,.44,.61)));
+ mineral*=mix(vec3(.53,.73,.86),vec3(1.33,1.19,.99),smoothstep(-.32,.66,lee));
+ float fern=smoothstep(.53,.73,.42*max(upN.y,0.)+.43*layer.r+.29*grit.r+.23*jitter.x+.19*bed.g);
  mineral=mix(mineral,mix(vec3(.044,.118,.062),vec3(.23,.34,.085),grit.g),fern);
- mineral*=.88+.25*smoothstep(-12.,65.,p.y);
+ float damp=(1.-smoothstep(12.,32.,abs(p.x+50.)+6.*jitter.x))*(1.-smoothstep(41.,65.,abs(p.z+208.)));
+ mineral*=mix(vec3(.48,.68,.77),vec3(1.09,1.04,.96),smoothstep(-15.,89.,p.y))*(1.-damp*.28);
+ float altitude=smoothstep(70.,200.,p.y);
+ mineral=mix(mineral,mineral*vec3(.64,.88,1.1)+vec3(.038,.108,.128),altitude*.72);
  ${
    ground
      ? `
@@ -107,12 +124,18 @@ export function rockSurface(material, field, ground) {
  vec3 meadow=texture2D(field,p.xz*.072).rgb;
  diffuseColor.rgb*=1.+sand+smoothstep(15.,40.,r)*(.48*meadow.r+.31*meadow.g+.135*meadow.b-.46);
  diffuseColor.rgb=mix(diffuseColor.rgb,mineral,smoothstep(31.,65.,r)*band);
+ float sunlit=clamp(skyAccess+.21*jitter.x,0.,1.);
+ diffuseColor.rgb*=mix(vec3(.22,.47,.61),vec3(1.04,1.07,1.),sunlit*sunlit);
+ diffuseColor.rgb*=1.+smoothstep(55.,170.,r)*(.57*jitter.x+.19*jitter.y);
  `
      : `
- diffuseColor.rgb=mineral*(.74+.51*vColor.g);
+ diffuseColor.rgb=mineral*(.22+2.34*vColor.g);
  `
  }
  `,
+    ground ? "varying float skyAccess;\n" : "",
+    ground ? "skyAccess=exposure;" : "",
+    ground ? "attribute float exposure;varying float skyAccess;\n" : "",
   );
 }
 
@@ -215,7 +238,41 @@ export function paving(field, daylight) {
 }
 
 // Hand-laid tile courses, translucent paper screens and ribbed silk shades.
-export function townFinishes(field, light) {
+export function townFinishes(field, light, time) {
+  const silk = new T.MeshLambertMaterial({ side: T.DoubleSide });
+  silk.onBeforeCompile = (s) => {
+    s.uniforms.clock = time;
+    s.uniforms.field = { value: field };
+    s.vertexShader =
+      "uniform float clock;varying vec2 weave;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+     weave=uv;
+     float phase=instanceMatrix[3].z+uv.y*7.+clock*2.8+uv.x*3.;
+     transformed.z+=.043*sin(14.*uv.x)+(.157*sin(phase)+.085*cos(phase*1.55))*(1.-uv.y);
+     transformed.x+=.093*sin(phase*.85)*(1.-uv.y);
+     transformed.y+=.213*abs(uv.x-.5)*(1.-uv.y);
+    `,
+      );
+    s.fragmentShader =
+      "uniform sampler2D field;varying vec2 weave;\n" +
+      s.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+      vec2 d=vec2(weave.x-.5,(weave.y-.55)*3.45);
+      float r=length(d);
+      float a=atan(d.y,d.x);
+      float petal=.141+.065*cos(5.*a);
+      float stamp=min(abs(r-petal),abs(r-.256));
+      float trim=min(abs(abs(d.x)-.433),abs(abs(weave.y-.5)-.469)*3.45);
+      float gold=1.-smoothstep(.007,.017,min(stamp,trim));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96,.631,.205),gold);
+      diffuseColor.rgb*=.77+.14*sin(14.*weave.x)+.41*texture2D(field,d*1.43).g;
+    `,
+      );
+  };
+
   const facade = surfaceShader(
     new T.MeshLambertMaterial(),
     field,
@@ -269,7 +326,11 @@ export function townFinishes(field, light) {
  float glow=clamp(1.-q.y*q.y*2.9+lamp*.21-abs(q.x)*.53,0.,1.);
  vec3 paper=mix(vec3(.22,.095,.045),vec3(1.13,.69,.27),glow);
  paper=mix(paper,vec3(.74,.68,.47)*(.42+.56*glow),lightLevel);
- diffuseColor.rgb=paper*(.86+.18*grain)*(.7+.29*seed)*(1.-.65*max(bar.x,bar.y));
+ float eave=1.-.65*smoothstep(.53,1.,panelUv.y)-.34*(1.-smoothstep(.01,.22,panelUv.y));
+ float border=smoothstep(.31,.5,abs(fract(panelUv.x*4.)-.5));
+ float diamond=abs(fract(grid.x*.5)-.5)+abs(fract(grid.y*.5)-.5);
+ float carving=(1.-smoothstep(.023,.081,abs(diamond-.43)))*step(.77,panelUv.y)*(1.-smoothstep(.19,.58,aa.x));
+ diffuseColor.rgb=paper*(.79+.31*grain)*(.65+.35*seed)*(1.-.75*max(bar.x,bar.y))*eave*(1.-.26*border)*(1.-.67*carving);
  `,
       );
   };
@@ -286,7 +347,11 @@ export function townFinishes(field, light) {
         `
  float stripe=.5+.5*sin(81.68*silk.y);
  float curve=.28+.72*sin(3.14159*silk.y);
- float silkRib=1.-.29*pow(stripe,6.);
+ float meridian=.5+.5*cos(6.28318*silk.x*12.);
+ float seal=abs(length(vec2(fract(silk.x*4.)-.5,(silk.y-.5)*1.87))-.274);
+ float edge=1.-smoothstep(.008,.021,seal);
+ float silkRib=(1.-.29*pow(stripe,6.))*(1.-.115*pow(meridian,11.))*(1.-.29*edge);
+ silkRib*=.62+.38*smoothstep(.045,.31,min(silk.y,1.-silk.y));
  diffuseColor.rgb*=silkRib;
  totalEmissiveRadiance=mix(mix(vec3(1.,.2,.016),vec3(1.35,.66,.18),smoothstep(.35,1.,diffuseColor.g)),vec3(.12,.026,.006),lightLevel)*curve*silkRib;
  `,
@@ -322,5 +387,5 @@ export function townFinishes(field, light) {
  diffuseColor.rgb*=mix(.49,.85+.21*warm+.22*(grout.g-.5),line);
  `,
   );
-  return { facade, tile, screen, lantern, timber, threshold };
+  return { silk, facade, tile, screen, lantern, timber, threshold };
 }
