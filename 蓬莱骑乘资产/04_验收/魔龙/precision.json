@@ -1,0 +1,5565 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "note": "Runtime mesh, material and animation sample",
+    "frames": [
+      1,
+      10,
+      24,
+      47
+    ],
+    "objects": {
+      "Mystic_mo_mn_rrmt_00_1_mi.001_0": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "Mystic_mo_mn_rrmt_00_2_mi.001_0": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0.001": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "wing_L_mo_mn_rrmt_00_1_mi_0": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "wing_L_mo_mn_rrmt_00_2_mi_0": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "wing_R_mo_mn_rrmt_00_1_mi_0": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "wing_R_mo_mn_rrmt_00_2_mi_0": {
+        "materials": true,
+        "max_triangles": 300000
+      }
+    }
+  },
+  "frames": {
+    "1": {
+      "Mystic_mo_mn_rrmt_00_1_mi.001_0": {
+        "triangles": 16668,
+        "vertices": 48282,
+        "spans_mm": [
+          10618.211269378662,
+          10688.311576843262,
+          4248.390197753906
+        ],
+        "min_mm": [
+          -5309.102535247803,
+          -2395.061492919922,
+          662.4279022216797
+        ],
+        "max_mm": [
+          5309.108734130859,
+          8293.25008392334,
+          4910.818099975586
+        ],
+        "authored_vertices": 48282,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 48282,
+        "materials": [
+          "mn_rrmt_00_1_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_2_mi.001_0": {
+        "triangles": 5586,
+        "vertices": 15621,
+        "spans_mm": [
+          8085.947036743164,
+          14534.64388847351,
+          4300.601243972778
+        ],
+        "min_mm": [
+          -4042.966365814209,
+          -2785.008192062378,
+          357.60951042175293
+        ],
+        "max_mm": [
+          4042.980670928955,
+          11749.635696411133,
+          4658.210754394531
+        ],
+        "authored_vertices": 15621,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 15622,
+        "materials": [
+          "mn_rrmt_00_2_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_2_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0": {
+        "triangles": 22751,
+        "vertices": 65533,
+        "spans_mm": [
+          3304.8324584960938,
+          12473.811388015747,
+          4195.054769515991
+        ],
+        "min_mm": [
+          -1652.4176597595215,
+          -3107.0806980133057,
+          40.94195365905762
+        ],
+        "max_mm": [
+          1652.4147987365723,
+          9366.730690002441,
+          4235.996723175049
+        ],
+        "authored_vertices": 65533,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 65533,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0.001": {
+        "triangles": 4888,
+        "vertices": 14156,
+        "spans_mm": [
+          1917.5763726234436,
+          10672.55711555481,
+          3174.0527749061584
+        ],
+        "min_mm": [
+          -1478.058099746704,
+          -3107.0806980133057,
+          830.5448889732361
+        ],
+        "max_mm": [
+          439.5182728767395,
+          7565.476417541504,
+          4004.5976638793945
+        ],
+        "authored_vertices": 14156,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 14156,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11775,
+        "spans_mm": [
+          2303.9704263210297,
+          3159.605920314789,
+          2502.5975704193115
+        ],
+        "min_mm": [
+          145.348459482193,
+          487.1242642402649,
+          896.7380523681641
+        ],
+        "max_mm": [
+          2449.3188858032227,
+          3646.7301845550537,
+          3399.3356227874756
+        ],
+        "authored_vertices": 11775,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11777,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 827,
+        "spans_mm": [
+          1290.36545753479,
+          1255.609631538391,
+          991.5974140167236
+        ],
+        "min_mm": [
+          881.6170692443848,
+          1030.3460359573364,
+          2171.06294631958
+        ],
+        "max_mm": [
+          2171.982526779175,
+          2285.9556674957275,
+          3162.6603603363037
+        ],
+        "authored_vertices": 827,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 827,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11771,
+        "spans_mm": [
+          2303.9720952510834,
+          3159.6059799194336,
+          2502.5978088378906
+        ],
+        "min_mm": [
+          -2449.3205547332764,
+          487.1242046356201,
+          896.7382907867432
+        ],
+        "max_mm": [
+          -145.348459482193,
+          3646.7301845550537,
+          3399.336099624634
+        ],
+        "authored_vertices": 11771,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11771,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 817,
+        "spans_mm": [
+          1290.3648614883423,
+          1255.6095123291016,
+          991.5986061096191
+        ],
+        "min_mm": [
+          -2171.9820499420166,
+          1030.3459167480469,
+          2171.0619926452637
+        ],
+        "max_mm": [
+          -881.6171884536743,
+          2285.9554290771484,
+          3162.660598754883
+        ],
+        "authored_vertices": 817,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 817,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "10": {
+      "Mystic_mo_mn_rrmt_00_1_mi.001_0": {
+        "triangles": 16668,
+        "vertices": 48282,
+        "spans_mm": [
+          10825.525283813477,
+          11047.365188598633,
+          5215.306520462036
+        ],
+        "min_mm": [
+          -5412.746429443359,
+          -2450.1495361328125,
+          1606.5337657928467
+        ],
+        "max_mm": [
+          5412.778854370117,
+          8597.21565246582,
+          6821.840286254883
+        ],
+        "authored_vertices": 48282,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 48282,
+        "materials": [
+          "mn_rrmt_00_1_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_2_mi.001_0": {
+        "triangles": 5586,
+        "vertices": 15621,
+        "spans_mm": [
+          6068.279981613159,
+          14591.280460357666,
+          5726.285696029663
+        ],
+        "min_mm": [
+          -3034.128427505493,
+          -2797.6622581481934,
+          307.3275089263916
+        ],
+        "max_mm": [
+          3034.151554107666,
+          11793.618202209473,
+          6033.613204956055
+        ],
+        "authored_vertices": 15621,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 15622,
+        "materials": [
+          "mn_rrmt_00_2_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_2_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0": {
+        "triangles": 22751,
+        "vertices": 65533,
+        "spans_mm": [
+          3294.8238849639893,
+          12548.691034317017,
+          4167.3219203948975
+        ],
+        "min_mm": [
+          -1647.4134922027588,
+          -3112.1675968170166,
+          -0.20003318786621094
+        ],
+        "max_mm": [
+          1647.4103927612305,
+          9436.5234375,
+          4167.121887207031
+        ],
+        "authored_vertices": 65533,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 65533,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0.001": {
+        "triangles": 4888,
+        "vertices": 14156,
+        "spans_mm": [
+          1927.5817275047302,
+          10741.822004318237,
+          3156.925618648529
+        ],
+        "min_mm": [
+          -1473.649501800537,
+          -3112.1675968170166,
+          790.3164029121399
+        ],
+        "max_mm": [
+          453.9322257041931,
+          7629.654407501221,
+          3947.242021560669
+        ],
+        "authored_vertices": 14156,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 14156,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11775,
+        "spans_mm": [
+          2481.7658066749573,
+          3433.321475982666,
+          2079.2343616485596
+        ],
+        "min_mm": [
+          309.478223323822,
+          435.02187728881836,
+          2133.3186626434326
+        ],
+        "max_mm": [
+          2791.2440299987793,
+          3868.3433532714844,
+          4212.553024291992
+        ],
+        "authored_vertices": 11775,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11777,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 827,
+        "spans_mm": [
+          1204.7903537750244,
+          1276.14027261734,
+          785.1088047027588
+        ],
+        "min_mm": [
+          832.4227333068848,
+          982.5758337974548,
+          3137.552499771118
+        ],
+        "max_mm": [
+          2037.2130870819092,
+          2258.716106414795,
+          3922.661304473877
+        ],
+        "authored_vertices": 827,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 827,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11771,
+        "spans_mm": [
+          2481.765866279602,
+          3433.321237564087,
+          2079.235076904297
+        ],
+        "min_mm": [
+          -2791.2440299987793,
+          435.02163887023926,
+          2133.3184242248535
+        ],
+        "max_mm": [
+          -309.47816371917725,
+          3868.342876434326,
+          4212.55350112915
+        ],
+        "authored_vertices": 11771,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11771,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 817,
+        "spans_mm": [
+          1204.7913074493408,
+          1276.1399745941162,
+          785.1073741912842
+        ],
+        "min_mm": [
+          -2037.2135639190674,
+          982.5756549835205,
+          3137.552499771118
+        ],
+        "max_mm": [
+          -832.4222564697266,
+          2258.7156295776367,
+          3922.6598739624023
+        ],
+        "authored_vertices": 817,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 817,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "24": {
+      "Mystic_mo_mn_rrmt_00_1_mi.001_0": {
+        "triangles": 16668,
+        "vertices": 48282,
+        "spans_mm": [
+          14975.996494293213,
+          10854.499340057373,
+          3949.6628046035767
+        ],
+        "min_mm": [
+          -7487.990379333496,
+          -2279.6053886413574,
+          1563.686728477478
+        ],
+        "max_mm": [
+          7488.006114959717,
+          8574.893951416016,
+          5513.349533081055
+        ],
+        "authored_vertices": 48282,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 48282,
+        "materials": [
+          "mn_rrmt_00_1_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_2_mi.001_0": {
+        "triangles": 5586,
+        "vertices": 15621,
+        "spans_mm": [
+          7259.504079818726,
+          14288.763999938965,
+          4790.2703285217285
+        ],
+        "min_mm": [
+          -3629.7452449798584,
+          -2808.774948120117,
+          208.01115036010742
+        ],
+        "max_mm": [
+          3629.758834838867,
+          11479.989051818848,
+          4998.281478881836
+        ],
+        "authored_vertices": 15621,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 15622,
+        "materials": [
+          "mn_rrmt_00_2_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_2_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0": {
+        "triangles": 22751,
+        "vertices": 65533,
+        "spans_mm": [
+          3275.275945663452,
+          12476.6263961792,
+          4234.720766544342
+        ],
+        "min_mm": [
+          -1637.6394033432007,
+          -3111.133575439453,
+          -77.0764946937561
+        ],
+        "max_mm": [
+          1637.6365423202515,
+          9365.492820739746,
+          4157.644271850586
+        ],
+        "authored_vertices": 65533,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 65533,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0.001": {
+        "triangles": 4888,
+        "vertices": 14156,
+        "spans_mm": [
+          1962.7206027507782,
+          10804.330825805664,
+          3250.635862350464
+        ],
+        "min_mm": [
+          -1463.8193845748901,
+          -3111.133575439453,
+          709.852933883667
+        ],
+        "max_mm": [
+          498.90121817588806,
+          7693.197250366211,
+          3960.488796234131
+        ],
+        "authored_vertices": 14156,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 14156,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11775,
+        "spans_mm": [
+          3672.341763973236,
+          2252.989947795868,
+          2411.377429962158
+        ],
+        "min_mm": [
+          349.7386574745178,
+          519.7976231575012,
+          2082.4012756347656
+        ],
+        "max_mm": [
+          4022.080421447754,
+          2772.787570953369,
+          4493.778705596924
+        ],
+        "authored_vertices": 11775,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11777,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 827,
+        "spans_mm": [
+          1132.4369311332703,
+          1173.7409830093384,
+          1007.796049118042
+        ],
+        "min_mm": [
+          911.4142060279846,
+          950.1734972000122,
+          3030.237913131714
+        ],
+        "max_mm": [
+          2043.8511371612549,
+          2123.9144802093506,
+          4038.033962249756
+        ],
+        "authored_vertices": 827,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 827,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11771,
+        "spans_mm": [
+          3672.341287136078,
+          2252.9903650283813,
+          2411.379098892212
+        ],
+        "min_mm": [
+          -4022.0799446105957,
+          519.7974443435669,
+          2082.4010372161865
+        ],
+        "max_mm": [
+          -349.7386574745178,
+          2772.7878093719482,
+          4493.780136108398
+        ],
+        "authored_vertices": 11771,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11771,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 817,
+        "spans_mm": [
+          1132.4376463890076,
+          1173.741102218628,
+          1007.7950954437256
+        ],
+        "min_mm": [
+          -2043.8518524169922,
+          950.1733779907227,
+          3030.237913131714
+        ],
+        "max_mm": [
+          -911.4142060279846,
+          2123.9144802093506,
+          4038.0330085754395
+        ],
+        "authored_vertices": 817,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 817,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "47": {
+      "Mystic_mo_mn_rrmt_00_1_mi.001_0": {
+        "triangles": 16668,
+        "vertices": 48282,
+        "spans_mm": [
+          9703.158855438232,
+          10662.37759590149,
+          4201.329708099365
+        ],
+        "min_mm": [
+          -4851.5801429748535,
+          -2377.5370121002197,
+          469.7270393371582
+        ],
+        "max_mm": [
+          4851.578712463379,
+          8284.84058380127,
+          4671.056747436523
+        ],
+        "authored_vertices": 48282,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 48282,
+        "materials": [
+          "mn_rrmt_00_1_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_2_mi.001_0": {
+        "triangles": 5586,
+        "vertices": 15621,
+        "spans_mm": [
+          8004.518985748291,
+          14503.078937530518,
+          3962.4775052070618
+        ],
+        "min_mm": [
+          -4002.2544860839844,
+          -2782.6428413391113,
+          354.745090007782
+        ],
+        "max_mm": [
+          4002.2644996643066,
+          11720.436096191406,
+          4317.222595214844
+        ],
+        "authored_vertices": 15621,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 15622,
+        "materials": [
+          "mn_rrmt_00_2_mi.001"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_2_mi.001_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi.001_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0": {
+        "triangles": 22751,
+        "vertices": 65533,
+        "spans_mm": [
+          3304.2608499526978,
+          12461.131811141968,
+          4209.1745138168335
+        ],
+        "min_mm": [
+          -1652.1317958831787,
+          -3104.6664714813232,
+          38.5662317276001
+        ],
+        "max_mm": [
+          1652.129054069519,
+          9356.465339660645,
+          4247.740745544434
+        ],
+        "authored_vertices": 65533,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 65533,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mystic_mo_mn_rrmt_00_mi_0.001": {
+        "triangles": 4888,
+        "vertices": 14156,
+        "spans_mm": [
+          1912.753164768219,
+          10654.656648635864,
+          3188.3256435394287
+        ],
+        "min_mm": [
+          -1477.81503200531,
+          -3104.6664714813232,
+          828.2601833343506
+        ],
+        "max_mm": [
+          434.93813276290894,
+          7549.990177154541,
+          4016.5858268737793
+        ],
+        "authored_vertices": 14156,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 14156,
+        "materials": [
+          "mn_rrmt_00_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_mi_emissive",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11775,
+        "spans_mm": [
+          2117.845132946968,
+          2967.8158462047577,
+          2851.340174674988
+        ],
+        "min_mm": [
+          117.25132167339325,
+          491.81345105171204,
+          422.7677583694458
+        ],
+        "max_mm": [
+          2235.0964546203613,
+          3459.6292972564697,
+          3274.1079330444336
+        ],
+        "authored_vertices": 11775,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11777,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_L_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 827,
+        "spans_mm": [
+          1197.906732559204,
+          1247.6757764816284,
+          1095.8271026611328
+        ],
+        "min_mm": [
+          865.9648895263672,
+          1026.0964632034302,
+          1884.5899105072021
+        ],
+        "max_mm": [
+          2063.8716220855713,
+          2273.7722396850586,
+          2980.417013168335
+        ],
+        "authored_vertices": 827,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 827,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_1_mi_0": {
+        "triangles": 4049,
+        "vertices": 11771,
+        "spans_mm": [
+          2117.846593260765,
+          2967.8159058094025,
+          2851.340413093567
+        ],
+        "min_mm": [
+          -2235.097885131836,
+          491.81339144706726,
+          422.7679967880249
+        ],
+        "max_mm": [
+          -117.25129187107086,
+          3459.6292972564697,
+          3274.108409881592
+        ],
+        "authored_vertices": 11771,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 11771,
+        "materials": [
+          "mn_rrmt_00_1_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_1_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "wing_R_mo_mn_rrmt_00_2_mi_0": {
+        "triangles": 285,
+        "vertices": 817,
+        "spans_mm": [
+          1197.9057788848877,
+          1247.6757764816284,
+          1095.8278179168701
+        ],
+        "min_mm": [
+          -2063.870668411255,
+          1026.0964632034302,
+          1884.5891952514648
+        ],
+        "max_mm": [
+          -865.9648895263672,
+          2273.7722396850586,
+          2980.417013168335
+        ],
+        "authored_vertices": 817,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 817,
+        "materials": [
+          "mn_rrmt_00_2_mi"
+        ],
+        "images": [
+          {
+            "name": "mn_rrmt_00_1_mi_emissive",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_baseColor",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "mn_rrmt_00_2_mi_normal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.tris",
+      "measured": 16668,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.tris",
+      "measured": 5586,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_2_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.tris",
+      "measured": 22751,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.tris",
+      "measured": 4888,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.tris",
+      "measured": 16668,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.tris",
+      "measured": 5586,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_2_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.tris",
+      "measured": 22751,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.tris",
+      "measured": 4888,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.tris",
+      "measured": 16668,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.tris",
+      "measured": 5586,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_2_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.tris",
+      "measured": 22751,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.tris",
+      "measured": 4888,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.tris",
+      "measured": 16668,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_1_mi.001_0.mn_rrmt_00_1_mi.001.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.tris",
+      "measured": 5586,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture",
+      "measured": "mn_rrmt_00_2_mi.001_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_2_mi.001_0.mn_rrmt_00_2_mi.001.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi.001_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.tris",
+      "measured": 22751,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.tris",
+      "measured": 4888,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.slot[0]",
+      "measured": "mn_rrmt_00_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture",
+      "measured": "mn_rrmt_00_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "Mystic_mo_mn_rrmt_00_mi_0.001.mn_rrmt_00_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_L_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.tris",
+      "measured": 4049,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_1_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_1_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_1_mi_0.mn_rrmt_00_1_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_1_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.tris",
+      "measured": 285,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.slot[0]",
+      "measured": "mn_rrmt_00_2_mi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture",
+      "measured": "mn_rrmt_00_1_mi_emissive",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.001",
+      "measured": "mn_rrmt_00_2_mi_baseColor",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "wing_R_mo_mn_rrmt_00_2_mi_0.mn_rrmt_00_2_mi.Image Texture.002",
+      "measured": "mn_rrmt_00_2_mi_normal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "D:\\xunjie\\shiji\\output\\NifunGarden\\蓬莱骑乘资产\\02_坐骑与武器\\魔龙\\魔龙.blend",
+  "sha256": "8d87f4d5baadf0b4bddd71a52c5776c4fe89f9736dea6a0e887b0131c272ed12",
+  "plan_sha256": "4488c3b9297aed8fc4ba88de646899499b7ac47258d6f6ae201739408ca47542"
+}

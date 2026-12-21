@@ -1,0 +1,997 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "note": "Runtime mesh, material and animation sample",
+    "frames": [
+      1,
+      10,
+      24,
+      47
+    ],
+    "objects": {
+      "刻晴_mesh": {
+        "materials": true,
+        "max_triangles": 300000
+      }
+    }
+  },
+  "frames": {
+    "1": {
+      "刻晴_mesh": {
+        "triangles": 33479,
+        "vertices": 25429,
+        "spans_mm": [
+          687.865674495697,
+          710.6408327817917,
+          1570.7572717219591
+        ],
+        "min_mm": [
+          -359.194815158844,
+          -232.49055445194244,
+          5.180953070521355
+        ],
+        "max_mm": [
+          328.670859336853,
+          478.15027832984924,
+          1575.9382247924805
+        ],
+        "authored_vertices": 25429,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 16119,
+        "materials": [
+          "星目",
+          "新規",
+          "髪s+",
+          "alpha",
+          "腿"
+        ],
+        "images": [
+          {
+            "name": "颜",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "体",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "黑丝",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "10": {
+      "刻晴_mesh": {
+        "triangles": 33479,
+        "vertices": 25429,
+        "spans_mm": [
+          658.7383151054382,
+          717.147022485733,
+          1569.7866640985012
+        ],
+        "min_mm": [
+          -366.19964241981506,
+          -232.18464851379395,
+          4.065517336130142
+        ],
+        "max_mm": [
+          292.53867268562317,
+          484.9623739719391,
+          1573.8521814346313
+        ],
+        "authored_vertices": 25429,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 16119,
+        "materials": [
+          "星目",
+          "新規",
+          "髪s+",
+          "alpha",
+          "腿"
+        ],
+        "images": [
+          {
+            "name": "颜",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "体",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "黑丝",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "24": {
+      "刻晴_mesh": {
+        "triangles": 33479,
+        "vertices": 25429,
+        "spans_mm": [
+          660.1627171039581,
+          733.4173172712326,
+          1567.032765597105
+        ],
+        "min_mm": [
+          -388.1610929965973,
+          -231.94782435894012,
+          3.994155675172806
+        ],
+        "max_mm": [
+          272.00162410736084,
+          501.4694929122925,
+          1571.0269212722778
+        ],
+        "authored_vertices": 25429,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 16119,
+        "materials": [
+          "星目",
+          "新規",
+          "髪s+",
+          "alpha",
+          "腿"
+        ],
+        "images": [
+          {
+            "name": "颜",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "体",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "黑丝",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "47": {
+      "刻晴_mesh": {
+        "triangles": 33479,
+        "vertices": 25429,
+        "spans_mm": [
+          686.1082911491394,
+          728.3543199300766,
+          1570.3201266005635
+        ],
+        "min_mm": [
+          -380.6164264678955,
+          -232.25076496601105,
+          5.057099275290966
+        ],
+        "max_mm": [
+          305.4918646812439,
+          496.10355496406555,
+          1575.3772258758545
+        ],
+        "authored_vertices": 25429,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 16119,
+        "materials": [
+          "星目",
+          "新規",
+          "髪s+",
+          "alpha",
+          "腿"
+        ],
+        "images": [
+          {
+            "name": "颜",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "髪",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "体",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "黑丝",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.tris",
+      "measured": 33479,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.slot[0]",
+      "measured": "星目",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.星目.Image Texture",
+      "measured": "颜",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.slot[1]",
+      "measured": "新規",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.新規.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.slot[2]",
+      "measured": "髪s+",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.髪s+.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.slot[3]",
+      "measured": "alpha",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.alpha.Image Texture",
+      "measured": "体",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.slot[4]",
+      "measured": "腿",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "刻晴_mesh.腿.Image Texture",
+      "measured": "黑丝",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.tris",
+      "measured": 33479,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.slot[0]",
+      "measured": "星目",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.星目.Image Texture",
+      "measured": "颜",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.slot[1]",
+      "measured": "新規",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.新規.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.slot[2]",
+      "measured": "髪s+",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.髪s+.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.slot[3]",
+      "measured": "alpha",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.alpha.Image Texture",
+      "measured": "体",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.slot[4]",
+      "measured": "腿",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "刻晴_mesh.腿.Image Texture",
+      "measured": "黑丝",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.tris",
+      "measured": 33479,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.slot[0]",
+      "measured": "星目",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.星目.Image Texture",
+      "measured": "颜",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.slot[1]",
+      "measured": "新規",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.新規.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.slot[2]",
+      "measured": "髪s+",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.髪s+.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.slot[3]",
+      "measured": "alpha",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.alpha.Image Texture",
+      "measured": "体",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.slot[4]",
+      "measured": "腿",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "刻晴_mesh.腿.Image Texture",
+      "measured": "黑丝",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.tris",
+      "measured": 33479,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.slot[0]",
+      "measured": "星目",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.星目.Image Texture",
+      "measured": "颜",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.slot[1]",
+      "measured": "新規",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.新規.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.slot[2]",
+      "measured": "髪s+",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.髪s+.Image Texture",
+      "measured": "髪",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.slot[3]",
+      "measured": "alpha",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.alpha.Image Texture",
+      "measured": "体",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.slot[4]",
+      "measured": "腿",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "刻晴_mesh.腿.Image Texture",
+      "measured": "黑丝",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "D:\\xunjie\\shiji\\output\\NifunGarden\\蓬莱骑乘资产\\01_角色\\刻晴\\刻晴.blend",
+  "sha256": "559a82dabe30c19a4d1d16496fb010fb123f5167f8323afbd9e0781af88a888f",
+  "plan_sha256": "977b2e41e10c601196406efaa8dda629085a30df7f60030f78b2b8b3751d942a"
+}

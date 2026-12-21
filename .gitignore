@@ -32,6 +32,6 @@ public/Music/
 dist-deploy/
 .codely-cli/
 
-# Runtime assets built locally from the supplied Unity packages
-/public/assets/avatars/*.glb
+# The legacy export is superseded by thunder.glb.
+/public/assets/avatars/keqing.glb
 *.unitypackage
