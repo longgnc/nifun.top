@@ -55,85 +55,134 @@ export const getHitokoto = async () => {
  * 天气
  */
 
-// 获取高德地理位置信息
-export const getAdcode = async (key) => {
-  const res = await fetch(`https://restapi.amap.com/v3/ip?key=${key}`);
-  return await res.json();
-};
-
-// 获取高德地理天气信息
-export const getWeather = async (key, city) => {
-  const res = await fetch(
-    `https://restapi.amap.com/v3/weather/weatherInfo?key=${key}&city=${city}`,
-  );
-  return await res.json();
-};
-
-// 获取备用天气（免费接口链，无需 Key）
-// 方案一：ipwho.is（IP 定位 + 经纬度）→ open-meteo（天气）→ open-meteo 地理编码（中文城市名）
-// 方案二：wttr.in（一步获取，英文地名兜底）
-export const getOtherWeather = async () => {
+async function query(url, ms = 4500) {
+  const abort = new AbortController(),
+    timer = setTimeout(() => abort.abort(), ms);
   try {
-    return await getWeatherByOpenMeteo();
-  } catch (err) {
-    console.warn("open-meteo 天气获取失败，尝试 wttr.in：", err);
-    return await getWeatherByWttr();
+    const res = await fetch(url, {
+      signal: abort.signal,
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+    });
+    if (!res.ok) throw Error("服务暂不可用");
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
   }
-};
-
-// open-meteo 方案（中文）
-const getWeatherByOpenMeteo = async () => {
-  // 1. IP 定位（含经纬度）
-  const geoRes = await fetch("https://ipwho.is/");
-  const geo = await geoRes.json();
-  if (!geo.success) throw new Error("IP 定位失败");
-
-  // 2. 天气数据
-  const weatherRes = await fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}` +
-      `&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&timezone=auto`,
+}
+export async function findCities(name) {
+  const data = await query(
+    "https://geocoding-api.open-meteo.com/v1/search?count=8&language=zh&name=" +
+      encodeURIComponent(name),
   );
-  const weather = await weatherRes.json();
-  if (!weather.current) throw new Error("天气数据异常");
-
-  // 3. 中文城市名（失败则用英文名，不阻塞）
-  let city = geo.city || "未知地区";
-  try {
-    const nameRes = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`,
-    );
-    const nameData = await nameRes.json();
-    if (nameData.results?.[0]?.name) {
-      city = nameData.results[0].name;
-    }
-  } catch (err) {
-    console.warn("中文城市名获取失败：", err);
-  }
-
+  return (data.results || []).map((place) => ({ ...place, city: place.name }));
+}
+function valid(p) {
+  return (
+    Number.isFinite(p?.latitude) &&
+    Math.abs(p.latitude) <= 90 &&
+    Number.isFinite(p.longitude) &&
+    Math.abs(p.longitude) <= 180
+  );
+}
+async function forecast(p) {
+  if (!valid(p)) throw Error("无法确认城市");
+  const lat = p.latitude.toFixed(2),
+    lon = p.longitude.toFixed(2);
+  const [data, location] = await Promise.all([
+    query(
+      "https://api.open-meteo.com/v1/forecast?latitude=" +
+        lat +
+        "&longitude=" +
+        lon +
+        "&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&timezone=auto",
+    ),
+    p.city && /[\u4e00-\u9fff]/.test(p.city)
+      ? null
+      : query(
+          "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
+            lat +
+            "&longitude=" +
+            lon +
+            "&localityLanguage=zh",
+          2900,
+        ).catch(() => null),
+  ]);
+  const cur = data.current,
+    city = location?.city || location?.locality || p.city;
+  if (!city || !Number.isFinite(cur?.temperature_2m)) throw Error("天气不可用");
   return {
     city,
-    weather: wmoCodeToText(weather.current.weather_code),
-    temperature: Math.round(weather.current.temperature_2m),
-    winddirection: windDegToText(weather.current.wind_direction_10m),
-    windpower: kmhToBeaufort(weather.current.wind_speed_10m),
+    temperature: Math.round(cur.temperature_2m),
+    weather: wmoCodeToText(cur.weather_code),
+    winddirection: windDegToText(cur.wind_direction_10m),
+    windpower: kmhToBeaufort(cur.wind_speed_10m),
   };
-};
-
-// wttr.in 方案（兜底）
-const getWeatherByWttr = async () => {
-  const res = await fetch("https://wttr.in/?format=j1");
-  const data = await res.json();
-  const cur = data.current_condition?.[0];
-  const area = data.nearest_area?.[0];
-  if (!cur) throw new Error("wttr.in 数据异常");
+}
+async function byNetwork() {
+  const key = import.meta.env.VITE_WEATHER_KEY;
+  if (key) {
+    try {
+      const place = await query("https://restapi.amap.com/v3/ip?key=" + key);
+      if (typeof place.city === "string" && place.city && /^\d{6}$/.test(place.adcode)) {
+        const weather = await query(
+          "https://restapi.amap.com/v3/weather/weatherInfo?key=" + key + "&city=" + place.adcode,
+        );
+        const live = weather.lives?.[0];
+        if (live?.weather && live.temperature != null) return { ...live, city: place.city };
+      }
+    } catch {
+      /* Continue with coordinate lookup. */
+    }
+  }
+  try {
+    const p = await query("https://api.ipbase.com/v1/json/", 3000);
+    if (p.city && p.latitude != null && p.longitude != null)
+      return await forecast({
+        city: p.city,
+        latitude: Number(p.latitude),
+        longitude: Number(p.longitude),
+      });
+  } catch {
+    /* Fall back to the visitor's network at the weather service. */
+  }
+  const data = await query("https://wttr.in/?format=j1");
+  const cur = data.current_condition?.[0],
+    city = data.nearest_area?.[0]?.areaName?.[0]?.value;
+  if (!city || cur?.temp_C == null || !Number.isFinite(Number(cur.temp_C)))
+    throw Error("城市不可用");
   return {
-    city: area?.areaName?.[0]?.value || "未知地区",
+    city,
     weather: enWeatherToText(cur.weatherDesc?.[0]?.value?.trim()),
     temperature: Number(cur.temp_C),
     winddirection: windEnToText(cur.winddir16Point),
     windpower: kmhToBeaufort(Number(cur.windspeedKmph)),
   };
-};
+}
+export async function cityWeather(place, ask = false) {
+  if (place) return forecast(place);
+  let granted = false;
+  try {
+    granted = (await navigator.permissions?.query({ name: "geolocation" }))?.state === "granted";
+  } catch {
+    /* Older browsers. */
+  }
+  if ((granted || ask) && navigator.geolocation) {
+    try {
+      const pos = await new Promise((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          maximumAge: 300000,
+          timeout: 6000,
+          enableHighAccuracy: false,
+        }),
+      );
+      return { ...(await forecast(pos.coords)), source: "设备定位" };
+    } catch {
+      if (ask) throw Error("定位失败，请检查权限或搜索城市");
+    }
+  }
+  return { ...(await byNetwork()), source: "网络估算" };
+}
 
 // WMO 天气代码 → 中文
 const wmoCodeToText = (code) => {

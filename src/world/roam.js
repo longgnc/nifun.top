@@ -1,3 +1,4 @@
+import { route, seam } from "./pass.js";
 import { extent, stops, crossings, river } from "./atlas.js";
 import * as T from "three";
 import { floor, solid, clearance, landing } from "./valley.js";
@@ -28,11 +29,24 @@ export function pilot(camera, canvas, actor, scene) {
     flightY = 0;
   let note = "",
     timeout = 0;
+  let acoustics;
+  let tour = -1,
+    stickX = 0,
+    stickY = 0;
+  function manual() {
+    if (tour >= 0) {
+      tour = -1;
+      note = "";
+      zoom = 1;
+    }
+  }
   function clear() {
+    stickX = stickY = 0;
     keys.clear();
     velocity.setScalar(0);
   }
   function home() {
+    tour = -1;
     clear();
     pos.set(4.54, floor(4.54, 11.65), 11.65);
     yaw = atan2(pos.x, pos.z);
@@ -44,11 +58,13 @@ export function pilot(camera, canvas, actor, scene) {
     note = "";
   }
   function toggle() {
+    manual();
     if (!started || state === "launch" || state === "land") return;
     const ground = floor(pos.x, pos.z);
     if (state === "sword") {
-      if (pos.y - ground > 2.5 || !landing(pos.x, pos.z)) {
-        note = pos.y - ground > 2.5 ? "请先降到离地 2.5 米以内" : "请移至空地上方";
+      const low = actor.riding ? 4.8 : 2.5;
+      if (pos.y - ground > low || !landing(pos.x, pos.z)) {
+        note = pos.y - ground > low ? "请先降到离地 " + low + " 米以内" : "请移至空地上方";
         timeout = 2.5;
         return;
       }
@@ -62,7 +78,7 @@ export function pilot(camera, canvas, actor, scene) {
         return;
       }
       launchY = pos.y;
-      flightY = launchY + 1.18;
+      flightY = launchY + (actor.riding ? 3.7 : 1.18);
       state = "launch";
     }
     note = "";
@@ -70,28 +86,48 @@ export function pilot(camera, canvas, actor, scene) {
   }
   function advance(t, dt) {
     const axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
-    const forward = axis("KeyW", "KeyS"),
-      right = axis("KeyD", "KeyA");
+    const forward = clamp(axis("KeyW", "KeyS") + stickY, -1, 1),
+      right = clamp(axis("KeyD", "KeyA") + stickX, -1, 1);
+    const sprint = keys.has("KeyE") || Math.hypot(stickX, stickY) > 0.87;
     yaw += axis("ArrowLeft", "ArrowRight") * dt * 1.8;
-    pitch = clamp(pitch + axis("ArrowUp", "ArrowDown") * dt * 1.5, -1.22, 0.39);
+    pitch = clamp(pitch + axis("ArrowUp", "ArrowDown") * dt * 1.5, -1.22, 1.09);
     timeout -= dt;
     if (timeout < 0) note = "";
-    if (state === "launch" || state === "land") {
-      phase = clamp(phase + (state === "launch" ? dt : -dt) / 1.04, 0, 1);
+    if (tour >= 0) {
+      tour = Math.min(42.8, tour + dt);
+      const v = route(tour);
+      wish.set(v.x, Math.max(v.y, clearance(v.x, v.z) + (actor.riding ? 2.65 : 0)), v.z);
+      velocity.subVectors(wish, pos).divideScalar(Math.max(dt, 0.001)).clampLength(0, 38);
+      pos.copy(wish);
+      pitch = v.pitch;
+      bank = v.bank;
+      yaw = v.yaw;
+      zoom = v.zoom;
+      angle = yaw + PI;
+      if (tour >= 42.8) {
+        tour = -1;
+        note = "云海 · 自由飞行";
+        timeout = 2;
+      }
+    } else if (state === "launch" || state === "land") {
+      phase = clamp(phase + (state === "launch" ? dt : -dt) / (actor.riding ? 1.45 : 1.04), 0, 1);
       pos.y = lerp(launchY, flightY, smoothstep(phase, 0.22, 0.91));
       if (phase === 1) state = "sword";
       if (phase === 0) state = "walk";
     } else {
       const flying = state === "sword";
-      const speed = (flying ? 18 : 2.35) * (keys.has("KeyE") ? 1.85 : 1);
+      const speed = (flying ? (actor.riding ? 23 : 18) : 2.35) * (sprint ? 1.85 : 1);
       wish.set(right, 0, -forward).applyAxisAngle(T.Object3D.DEFAULT_UP, yaw);
       wish.clampLength(0, 1).multiplyScalar(speed);
       if (flying) wish.y = axis("Space", "ShiftLeft") * speed * 0.62;
       velocity.lerp(wish, 1 - Math.exp(-(flying ? 4.8 : 13) * dt));
       if (wish.x || wish.z) {
-        const heading = flying
-          ? atan2(wish.x, wish.z)
-          : yaw + PI - (forward > 0 ? right * 0.66 : 0);
+        const heading =
+          flying && actor.riding && forward < 0
+            ? yaw + PI
+            : flying || stickX || stickY
+              ? atan2(wish.x, wish.z)
+              : yaw + PI - (forward > 0 ? right * 0.66 : 0);
         const delta = heading - angle;
         angle += atan2(sin(delta), cos(delta)) * (1 - Math.exp(-dt * 10));
       }
@@ -100,11 +136,11 @@ export function pilot(camera, canvas, actor, scene) {
         point.copy(pos).addScaledVector(velocity, dt / steps);
         if (flying || !solid(point.x, point.z)) {
           pos.x = clamp(point.x, -extent, extent);
-          pos.z = clamp(point.z, -extent, extent);
+          pos.z = clamp(point.z, -seam - 684, extent);
         }
         const h = floor(pos.x, pos.z);
         pos.y = flying
-          ? clamp(point.y, clearance(pos.x, pos.z), 218)
+          ? clamp(point.y, clearance(pos.x, pos.z) + (actor.riding ? 2.7 : 0), 268)
           : damp(pos.y, h, 28, dt / steps);
       }
       bank = damp(bank, flying ? turn - right * 0.21 : 0, 5, dt);
@@ -112,7 +148,7 @@ export function pilot(camera, canvas, actor, scene) {
     }
     const ground = floor(pos.x, pos.z);
     const speed = velocity.length();
-    actor.pose({
+    const cues = actor.pose({
       t,
       dt,
       pos,
@@ -123,13 +159,18 @@ export function pilot(camera, canvas, actor, scene) {
       speed,
       forward,
       right,
-      run: keys.has("KeyE"),
+      run: sprint,
+      state,
       climb: velocity.y,
     });
+    acoustics = { pos, yaw, phase, speed, bank, climb: velocity.y, ground, ...cues };
     return { altitude: Math.max(0, pos.y - ground), wake: phase * Math.min(1, speed / 22) };
   }
   function chase() {
-    const range = (3.68 + phase * 1.38) * zoom;
+    const range =
+      (3.68 + phase * (actor.riding ? 7.65 : 1.38)) *
+      zoom *
+      (1 + phase * (actor.riding ? 0.66 : 0.15) * clamp(1.48 - camera.aspect, 0, 1));
     const rail = crossings.reduce(
       (m, z) =>
         Math.max(
@@ -139,7 +180,12 @@ export function pilot(camera, canvas, actor, scene) {
         ),
       0,
     );
-    const aim = 1.06 + 0.76 * rail * (1 - phase) - 0.34 * phase + Math.max(0, 1 - zoom) * 0.62;
+    const aim =
+      (actor.riding ? 0.16 * phase : 0) +
+      1.06 +
+      0.76 * rail * (1 - phase) -
+      0.34 * phase +
+      Math.max(0, 1 - zoom) * 0.62;
     follow.set(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch));
     camera.position.copy(pos);
     camera.position.y += aim;
@@ -158,7 +204,8 @@ export function pilot(camera, canvas, actor, scene) {
       camera.position.copy(point);
     }
     camera.rotation.set(pitch, yaw, bank * 0.33, "YXZ");
-    camera.fov = 48 + phase * 5 + phase * Math.min(10, velocity.length() * 0.33);
+    camera.fov =
+      48 + phase * (actor.riding ? 2 : 5) + phase * Math.min(10, velocity.length() * 0.33);
     camera.clearViewOffset();
   }
   home();
@@ -166,6 +213,23 @@ export function pilot(camera, canvas, actor, scene) {
     clear,
     home,
     toggle,
+    stick(x, y) {
+      stickX = x;
+      stickY = y;
+      if (x || y) manual();
+    },
+    summon(b) {
+      actor.summon(b);
+    },
+    tour() {
+      if (!started) return;
+      home();
+      state = "sword";
+      phase = 1;
+      tour = 0;
+      const r = route(0);
+      pos.set(r.x, r.y, r.z);
+    },
     visit(index) {
       const spot = stops[index];
       if (!spot || !started) return;
@@ -177,7 +241,7 @@ export function pilot(camera, canvas, actor, scene) {
         phase = 1;
         pos.y = fly;
       }
-      zoom = index === 0 ? 1.54 : 1.34;
+      zoom = index === 0 ? 1.54 : index >= 10 ? 1 : 1.34;
       yaw = heading;
       angle = yaw + PI;
       pitch = tilt;
@@ -192,16 +256,19 @@ export function pilot(camera, canvas, actor, scene) {
       if (state === "walk") actor.perform(name);
     },
     key(k, down) {
+      if (down) manual();
       if (down && k === "Space" && !keys.has(k) && state === "walk") actor.perform("Jump");
       if (down) keys.add(k);
       else keys.delete(k);
     },
     zoom(d) {
+      manual();
       zoom = clamp(zoom * Math.exp(d * 0.001), 0.29, 2.3);
     },
     look(x, y) {
+      manual();
       yaw -= x * 0.0041;
-      pitch = clamp(pitch - y * 0.0041, -1.22, 0.39);
+      pitch = clamp(pitch - y * 0.0041, -1.22, 1.09);
       turn = clamp(turn - x * 0.006, -0.45, 0.45);
     },
     update(t, dt, amount, hover, entering) {
@@ -250,7 +317,14 @@ export function pilot(camera, canvas, actor, scene) {
         scene.userData.sightline.value =
           entering && amount === 1 ? camera.position.distanceTo(pos) : 0;
       }
-      return { state, note, altitude, wake };
+      return {
+        state,
+        note,
+        altitude,
+        wake,
+        touring: tour >= 0,
+        acoustics: entering && amount >= 0.86 ? acoustics : null,
+      };
     },
   };
 }

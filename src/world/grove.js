@@ -397,6 +397,57 @@ export async function grove(
     ground.geometry.setAttribute("uv1", uv);
     ground.material.aoMap = map;
   }
+  const fire = random(7102);
+  for (let i = 0; i < 2550; i++) {
+    let d = 72 + fire() * 573,
+      x = -50 + (fire() - 0.5) * 430;
+    if (i < 390) {
+      d = 237 + fire() * 99;
+      x = -50 + (i % 2 ? -1 : 1) * (10 + fire() * 44);
+    }
+    if (i < 55) {
+      d = 45 + fire() * 22;
+      x = -50 + (i % 2 ? -1 : 1) * (9 + fire() * 26);
+    }
+    if (i === 0) {
+      x = -42.3;
+      d = 61;
+    }
+    const z = -368.27 - d,
+      h = height(x, z);
+    if (
+      h < 21 ||
+      blocked(x, z) ||
+      Math.abs(x + 50) < 9 ||
+      Math.abs(height(x + 1, z) - height(x - 1, z)) > 4.1
+    )
+      continue;
+    groups[fire() < (d > 340 ? 0.63 : 0.13) ? 3 : 2].push([
+      x,
+      z,
+      (i < 390 ? 1.45 : 0.76) + fire() * 0.97,
+    ]);
+  }
+  for (let i = 0; i < 174; i++) {
+    const side = i % 2 ? 1 : -1;
+    const d = 224 + fire() * 112,
+      x = -50 + side * (7.6 + fire() * 8.9),
+      z = -368.27 - d;
+    if (Math.abs(238 - d) < 5 || Math.abs(339 - d) < 5 || height(x, z) < 21) continue;
+    groups[2].push([x, z, 1.98 + fire() * 1.64, height(x, z) - 0.74]);
+  }
+  for (const side of [-1, 1])
+    for (let i = 0; i < 9; i++) {
+      const z = -368.27 - 61 - i * 1.24;
+      const x = -50 + side * (side === 1 ? 8.6 : 15) + side * fire() * 2;
+      groups[2].push([x, z, 1.66 + fire() * 0.67, height(x, z) - 0.9]);
+    }
+  for (let i = 0; i < 280; i++) {
+    const d = 208 + fire() * 137,
+      x = -50 + (i % 2 ? -1 : 1) * (13 + fire() * 38),
+      z = -368.27 - d;
+    if (height(x, z) > 23 && !blocked(x, z)) groups[2].push([x, z, 0.65 + fire() * 1.21]);
+  }
   const sprays = [];
   for (const [index, places] of groups.entries()) {
     await yieldUI();
@@ -499,7 +550,9 @@ export async function grove(
               new T.Color(
                 pine
                   ? [0xffefba, 0xd8ffc8, 0x94d0d1, 0xeaf1ae, 0x8fbdb2][j % 5]
-                  : [0xffcab9, 0xffb268, 0xffdd9e][j % 3],
+                  : z < -368
+                    ? [0xff7429, 0xff992d, 0xffed38, 0xff4b16, 0xffef91][j % 5]
+                    : [0xffcab9, 0xffb268, 0xffdd9e][j % 3],
               ),
             );
           inst.setColorAt(j, tint);

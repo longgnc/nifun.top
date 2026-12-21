@@ -1,15 +1,17 @@
 import * as T from "three";
+import { lance } from "./companions.js";
 import { mount } from "./blades.js";
 import { wardrobe } from "./wardrobe.js";
 import { wake } from "./wake.js";
 
-export function traveller(gltf, scene, id) {
+export function traveller(gltf, scene, id, weapon) {
   const rig = gltf.scene,
     body = new T.Group(),
     root = new T.Group();
-  const sword = mount(id),
+  let beast;
+  const sword = weapon ? lance(weapon) : mount(id),
     trail = wake(id, scene);
-  rig.scale.setScalar(id === "riko" ? 14 : 1.06);
+  rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, cord: 0.94, yu: 0.93 }[id]);
   body.add(rig);
   root.add(body, sword.root);
   const updateCloth = wardrobe(rig, id);
@@ -37,11 +39,30 @@ export function traveller(gltf, scene, id) {
     lean = 0;
   const { damp, smoothstep } = T.MathUtils;
   function play(name, rate, dt) {
-    const next = actions[name];
+    const next = actions[name] || actions[name.split("_")[0]] || actions.IdleC;
     if (next !== current) {
       const sync =
         current && /^(Walk|Run)/.test(name) && /^(Walk|Run)/.test(current.getClip().name);
-      const once = ["Jump", "Cutepose", "Angpose", "Damage", "DieA", "DieB"].includes(name);
+      const once = [
+        "Jump",
+        "Cutepose",
+        "Angpose",
+        "Damage",
+        "DieA",
+        "DieB",
+        "DanceA",
+        "DanceB",
+        "Pray",
+        "AttackA",
+        "SkillA",
+        "SkillG",
+        "Laugh",
+        "Yawn",
+        "Shy",
+        "SitA",
+        "Cast",
+        "Talk",
+      ].includes(name);
       next.clampWhenFinished = once;
       next
         .reset()
@@ -83,6 +104,10 @@ export function traveller(gltf, scene, id) {
           : (fast ? "Run" : "Walk") + (!forward && right ? (right > 0 ? "_R" : "_L") : "");
       rate = clip === "Walk_back" ? 1.5 : fast ? 1.18 : 1.25;
     }
+    if (beast && phase > 0.22) {
+      clip = "Ride";
+      rate = 1;
+    }
     play(clip, rate, dt);
     const lift = smoothstep(phase, 0.08, 0.78),
       hop = Math.sin(Math.PI * smoothstep(phase, 0.13, 0.94));
@@ -97,7 +122,15 @@ export function traveller(gltf, scene, id) {
     shadow.material.uniforms.opacity.value =
       (0.52 / (1 + Math.abs(pos.y - ground))) * (gesture === "Jump" ? 0.38 : 1);
     const draw = smoothstep(phase, 0, 0.61);
-    sword.root.visible = phase > 0.001;
+    if (beast) {
+      if (beast.root.parent !== root) root.add(beast.root);
+      const y = beast.step(frame);
+      const sit = smoothstep(phase, 0.16, 0.78);
+      body.position.y += sit * (y - 0.72);
+      body.rotation.z = bank * 0.5 * sit;
+      body.rotation.x = beast.root.rotation.x * sit;
+    }
+    sword.root.visible = !beast && (phase > 0.001 || !!weapon);
     if (sword.root.visible) {
       sword.root.scale.setScalar(draw);
       sword.root.position.set(
@@ -110,12 +143,27 @@ export function traveller(gltf, scene, id) {
         (1 - draw) * Math.PI,
         Math.sin(t * 3) * 0.008 * draw,
       );
-      sword.flow(t, glide, bank);
+      sword.flow(t, glide, bank, phase);
     }
-    trail.update(frame);
+    if (!beast) trail.update(frame);
+    const cycle = current.time / current.getClip().duration;
+    return {
+      stride: /^(Walk|Run)/.test(clip) ? Math.floor(cycle * 2) : -1,
+      jumping: gesture === "Jump",
+      mount: beast?.kind || id,
+      wing: beast && phase > 0.35 ? beast.wing : -1,
+    };
   }
   return {
     id,
+    get riding() {
+      return !!beast;
+    },
+    summon(b) {
+      if (beast?.root.parent === root) root.remove(beast.root);
+      beast = b;
+      trail.reset();
+    },
     pose,
     perform,
     hide() {

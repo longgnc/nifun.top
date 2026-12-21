@@ -1,3 +1,4 @@
+import { farm } from "./pass.js";
 import { MathUtils } from "three";
 const { sin, cos, abs, max, min, PI } = Math;
 const { smoothstep: s, lerp } = MathUtils;
@@ -76,7 +77,7 @@ for (const [i, [x, z]] of districts.entries()) {
 }
 // The cliff pagoda occupies a small walkable plateau above the gorge.
 export const shrine = [-87, -174, 0, 4];
-ward.push(shrine);
+ward.push(shrine, ...farm);
 export const outcrops = Array.from({ length: 48 }, (_, i) => {
   const outer = i >= 21,
     j = outer ? i - 21 : i;

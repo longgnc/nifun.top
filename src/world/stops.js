@@ -1,3 +1,4 @@
+import { passStops } from "./pass.js";
 // Name, X, Z, camera yaw and pitch, optional sword-flight elevation in metres.
 export const stops = [
   ["飞瀑潭", -50, -134, 0.195, 0.038],
@@ -10,4 +11,5 @@ export const stops = [
   ["花见坂", 194, 185, 0, -0.08],
   ["望海阁", -236, 45, 0, 0.06],
   ["枫桥街", -116, 148, Math.PI / 2, -0.09],
+  ...passStops,
 ];

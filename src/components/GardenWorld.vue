@@ -1,4 +1,6 @@
 <script setup>
+import { soundscape } from "../world/soundscape.js";
+import { names, dragons, isRider } from "../world/companions.js";
 import { qualityModes } from "../world/resolution.js";
 import { stops } from "../world/stops.js";
 import { watch, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
@@ -22,8 +24,43 @@ const expanded = ref(false),
   altitude = ref(0),
   pixels = ref(""),
   quality = ref("auto");
+const soundKey = "nifun-garden-volume",
+  volume = ref("0.46");
+const levels = { 0: "静音", 0.21: "轻柔", 0.46: "适中", 0.8: "响亮" };
+let sound;
+function enableAudio() {
+  if (!sound && Number(volume.value) > 0) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) {
+      let ctx;
+      try {
+        ctx = new Audio();
+        sound = soundscape(ctx);
+      } catch {
+        ctx?.close().catch(() => {});
+        volume.value = "0";
+      }
+    } else volume.value = "0";
+  }
+}
+function syncAudio() {
+  sound?.volume(expanded.value && !document.hidden ? Number(volume.value) : 0);
+}
+function setVolume(e) {
+  volume.value = e.target.value;
+  try {
+    localStorage.setItem(soundKey, volume.value);
+  } catch {
+    /* Session only */
+  }
+  enableAudio();
+  syncAudio();
+  panel.value?.focus({ preventScroll: true });
+}
 const qualityKey = "nifun-garden-quality";
 try {
+  const level = localStorage.getItem(soundKey);
+  if (Object.hasOwn(levels, level)) volume.value = level;
   const saved = localStorage.getItem(qualityKey);
   if (Object.hasOwn(qualityModes, saved)) quality.value = saved;
 } catch {
@@ -52,9 +89,33 @@ const gestures = {
   DieA: "倒地一",
   DieB: "倒地二",
 };
-async function changeRider() {
+const beast = ref("mystic"),
+  touring = ref(false);
+const list = Object.keys(names);
+async function choose(e) {
+  const id = e.target.value;
+  e.target.value = rider.value;
+  await changeRider(id);
+}
+async function swap(e) {
   if (switching.value) return;
-  const id = rider.value === "riko" ? "keqing" : "riko";
+  const id = e.target.value;
+  e.target.value = beast.value;
+  switching.value = true;
+  switchError.value = "";
+  try {
+    await world.switchDragon(id);
+    beast.value = id;
+  } catch {
+    switchError.value = "坐骑加载失败，请重试";
+  } finally {
+    switching.value = false;
+    panel.value.focus({ preventScroll: true });
+  }
+}
+async function changeRider(choice) {
+  if (switching.value) return;
+  const id = choice || list[(list.indexOf(rider.value) + 1) % list.length];
   switchError.value = "";
   switching.value = true;
   panel.value.focus({ preventScroll: true });
@@ -68,7 +129,8 @@ async function changeRider() {
   }
 }
 function visit(e) {
-  world.controls.visit(Number(e.target.value));
+  if (e.target.value === "tour") world.controls.tour();
+  else world.controls.visit(Number(e.target.value));
   e.target.value = "";
   panel.value.focus({ preventScroll: true });
 }
@@ -77,6 +139,7 @@ function act(e) {
   e.target.value = "";
   panel.value.focus({ preventScroll: true });
 }
+const dragonModes = { walk: "乘龙", launch: "跃上龙背", sword: "降落", land: "落地中" };
 const modes = { walk: "御剑", launch: "踏剑中", sword: "落地收剑", land: "收剑中" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = [
@@ -118,7 +181,33 @@ function switchRide() {
   world.controls.toggle();
   panel.value.focus({ preventScroll: true });
 }
+const knob = ref();
+let joystick;
+function steer(e) {
+  if (joystick !== e.pointerId) return;
+  const box = e.currentTarget.getBoundingClientRect();
+  const x = e.clientX - box.left - box.width / 2,
+    y = e.clientY - box.top - box.height / 2;
+  const distance = Math.hypot(x, y),
+    r = box.width * 0.34;
+  const gain = Math.min(1, Math.max(0, (distance / r - 0.1) / 0.9)) / Math.max(1, distance);
+  knob.value.style.transform = "translate(" + x * gain * r + "px," + y * gain * r + "px)";
+  world.controls.stick(x * gain, -y * gain);
+}
+function grab(e) {
+  if (joystick != null) return;
+  joystick = e.pointerId;
+  e.currentTarget.setPointerCapture(joystick);
+  steer(e);
+}
+function drop(e) {
+  if (e && e.pointerId != null && e.pointerId !== joystick) return;
+  joystick = null;
+  if (knob.value) knob.value.style.transform = "";
+  world?.controls.stick(0, 0);
+}
 function release() {
+  drop();
   drag = null;
   world?.controls.clear();
 }
@@ -126,6 +215,7 @@ function enter() {
   if (lifted.value || !ready.value) return;
   rect = anchor.value.getBoundingClientRect();
   lifted.value = expanded.value = true;
+  syncAudio();
   world.target.set(0, 0);
   mode.value = "walk";
   last = performance.now();
@@ -150,6 +240,7 @@ function exit() {
   if (!expanded.value) return;
   release();
   expanded.value = false;
+  syncAudio();
   leaveFullscreen();
 }
 function position(p) {
@@ -194,8 +285,10 @@ function tick(now) {
     light: props.light,
     quality: quality.value,
   });
+  if (expanded.value) sound?.update(status, props.light);
   pixels.value = status.resolution;
   mode.value = status.state;
+  touring.value = status.touring;
   note.value = status.note;
   altitude.value = status.altitude.toFixed(1);
   ready.value = true;
@@ -235,7 +328,7 @@ function move(e) {
   drag.y = e.clientY;
 }
 function start(e) {
-  if (!expanded.value) return;
+  if (!expanded.value || drag) return;
   panel.value.focus({ preventScroll: true });
   canvas.value.setPointerCapture(e.pointerId);
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -274,6 +367,7 @@ onMounted(async () => {
   listen(window, "keydown", key);
   listen(window, "keyup", (e) => world?.controls.key(e.code, false));
   listen(window, "blur", release);
+  listen(document, "visibilitychange", syncAudio);
   listen(window, "resize", () => {
     dirty = true;
     if (lifted.value && progress === 1) position(1);
@@ -298,6 +392,7 @@ async function prepare() {
       return;
     }
     rider.value = world.initial;
+    beast.value = world.dragon;
     tick(performance.now());
   } catch (e) {
     fail(e);
@@ -307,8 +402,10 @@ async function prepare() {
 }
 async function openGarden() {
   if (loading.value) return;
+  enableAudio();
   if (!world) await prepare();
   if (!disposed && world && !failed.value) enter();
+  else if (!disposed) syncAudio();
 }
 watch(
   () => [props.light, props.motion],
@@ -322,6 +419,7 @@ onBeforeUnmount(() => {
   signalController.abort();
   observer?.disconnect();
   cancelAnimationFrame(frame);
+  sound?.dispose();
   world?.dispose();
 });
 </script>
@@ -351,7 +449,7 @@ onBeforeUnmount(() => {
           ref="canvas"
           @pointerdown="start"
           @pointermove="move"
-          @lostpointercapture="drag = null"
+          @lostpointercapture="drag?.id === $event.pointerId && (drag = null)"
         />
         <button
           v-if="!lifted && !failed"
@@ -380,30 +478,84 @@ onBeforeUnmount(() => {
           <div class="valley-bar">
             <nav aria-label="漫游模式">
               <button :disabled="mode === 'launch' || mode === 'land'" @click="switchRide">
-                F · {{ modes[mode] }}
+                F · {{ (isRider(rider) ? dragonModes : modes)[mode] }}
               </button>
-              <button
+              <select
                 class="change-rider"
+                aria-label="角色"
+                title="C · 切换角色"
                 :disabled="switching"
-                :title="'C · 切换至' + (rider === 'riko' ? '刻晴' : 'Riko')"
-                @click="changeRider"
+                :value="rider"
+                @change="choose"
               >
-                {{ switching ? "切换中…" : rider === "riko" ? "Riko ⇄" : "刻晴 ⇄" }}
-              </button>
+                <option v-for="(label, k) in names" :key="k" :value="k">{{ label }}</option>
+              </select>
+              <select
+                v-if="isRider(rider)"
+                aria-label="坐骑"
+                :disabled="switching"
+                :value="beast"
+                @change="swap"
+              >
+                <option v-for="(label, k) in dragons" :key="k" :value="k">{{ label }}</option>
+              </select>
               <select v-if="mode === 'walk'" aria-label="角色动作" @change="act">
                 <option value="" disabled selected>动作</option>
+                <template v-if="rider !== 'riko'"
+                  ><option
+                    v-for="(label, k) in {
+                      DanceA: '舞一',
+                      DanceB: '舞二',
+                      Pray: '祈愿',
+                      Laugh: '欢笑',
+                      Shy: '害羞',
+                      Talk: '谈话',
+                      Yawn: '哈欠',
+                      SitA: '坐下',
+                      AttackA: '出招',
+                      SkillA: '施法',
+                      SkillG: '绝技',
+                      Cast: '吟唱',
+                    }"
+                    :value="k"
+                    :key="k"
+                  >
+                    {{ label }}
+                  </option></template
+                >
                 <option v-for="(label, k) in gestures" :key="k" :value="k">{{ label }}</option>
               </select>
               <span v-if="mode === 'sword'" class="height">{{ altitude }} m</span>
             </nav>
-            <div v-if="note || switchError" class="ride-note" role="status">
-              {{ switchError || note }}
+            <div v-if="note || switchError || switching || touring" class="ride-note" role="status">
+              {{ switchError || (switching ? "加载中…" : touring ? "巡游中 · 移动接管" : note) }}
             </div>
             <nav aria-label="漫游控制">
               <select aria-label="游览地点" class="visit-spot" @change="visit">
                 <option value="" disabled selected>游览</option>
+                <option value="tour">循风巡游 · 43 秒</option>
                 <option v-for="(spot, i) in stops" :value="i" :key="spot[0]">{{ spot[0] }}</option>
               </select>
+              <label class="garden-audio" :title="'漫游音效 · ' + levels[volume]">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <path d="M3 9h4l5-4v14l-5-4H3Z" />
+                  <path v-if="volume === '0'" d="m16 10 5 5m0-5-5 5" />
+                  <path v-else d="M16 8q4 4 0 8m3-11q6 7 0 14" />
+                </svg>
+                <select aria-label="漫游音效" :value="volume" @change="setVolume">
+                  <option v-for="(name, k) in levels" :key="k" :value="k">{{ name }}</option>
+                </select></label
+              >
               <label class="render-mode" :title="'画质 · 当前渲染 ' + pixels">
                 <span>画质</span>
                 <select aria-label="画质" :value="quality" @change="changeQuality">
@@ -428,16 +580,42 @@ onBeforeUnmount(() => {
             {{ mode === "walk" ? "E 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} · Esc
             返回
           </div>
+          <a
+            v-if="isRider(rider) && beast === 'mystic' && mode !== 'walk'"
+            class="dragon-credit"
+            href="/assets/avatars/mystic-license.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+            >魔龙 · An0n23 ↗</a
+          >
           <div class="valley-touch">
+            <div
+              class="thumbstick"
+              role="group"
+              aria-label="方向摇杆"
+              @pointerdown.prevent="grab"
+              @pointermove.prevent="steer"
+              @pointercancel="drop"
+              @pointerup="drop"
+              @lostpointercapture="drop"
+            >
+              <i ref="knob"></i>
+            </div>
+            <button class="mount-toggle" @click="switchRide">
+              {{
+                mode === "sword"
+                  ? "降落"
+                  : mode === "walk"
+                    ? isRider(rider)
+                      ? "乘龙"
+                      : "御剑"
+                    : "起降"
+              }}
+            </button>
             <button
               v-for="(symbol, k) in {
-                KeyA: '←',
-                KeyW: '↑',
-                KeyS: '↓',
-                KeyD: '→',
                 Space: mode === 'walk' ? '跳' : '升',
                 ShiftLeft: '降',
-                KeyE: mode === 'walk' ? '跑' : '快',
               }"
               :key="k"
               @pointerdown.prevent="press($event, k)"
@@ -454,6 +632,25 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style lang="scss">
+.dragon-credit {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(4px + env(safe-area-inset-bottom));
+  right: 16px;
+  color: #fff;
+  text-shadow:
+    0 1px 3px #20130c,
+    0 0 5px #20130c;
+  font-size: 11px;
+  line-height: 18px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .dragon-credit {
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
+  }
+}
 .valley-bar .height {
   align-self: center;
   padding-right: 9px;
@@ -717,6 +914,25 @@ onBeforeUnmount(() => {
     top: 98px;
   }
 }
+.garden-audio {
+  position: relative;
+  display: flex;
+  width: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+.garden-audio:focus-within,
+.garden-audio:hover {
+  background: #fff2;
+}
+.valley-bar .garden-audio select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
 .valley-bar .render-mode {
   display: flex;
   align-items: center;
@@ -749,6 +965,84 @@ onBeforeUnmount(() => {
   }
   .valley-bar .render-mode select {
     width: 62px;
+  }
+}
+.valley-bar .change-rider {
+  width: 99px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .valley-bar {
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+  .valley-bar nav {
+    pointer-events: auto;
+  }
+  .valley-bar .change-rider {
+    width: 86px;
+  }
+  .valley-bar nav:first-child button:first-child {
+    display: none;
+  }
+  .valley-touch {
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    left: calc(26px + env(safe-area-inset-left));
+    right: calc(26px + env(safe-area-inset-right));
+    transform: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 12px;
+    pointer-events: none;
+    background: none;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .valley-touch .thumbstick,
+  .valley-touch button {
+    border: 1px solid #fff9;
+    pointer-events: auto;
+    background: #25190e61;
+    box-shadow:
+      0 2px 16px #20150b26,
+      inset 0 0 14px #fff1;
+    border-radius: 50%;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    color: white;
+  }
+  .valley-touch button {
+    height: 54px;
+    min-width: 54px;
+    font-size: 15px;
+    padding: 4px;
+  }
+  .valley-touch .mount-toggle {
+    position: absolute;
+    bottom: 66px;
+    right: 0;
+    font-size: 13px;
+    max-width: 60px;
+    white-space: normal;
+  }
+  .thumbstick {
+    display: grid;
+    place-items: center;
+    width: clamp(98px, 26vw, 136px);
+    aspect-ratio: 1;
+    margin-right: auto;
+  }
+  .thumbstick i {
+    width: 39%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff4e1df;
+    box-shadow: 0 1px 7px #21140565;
+    pointer-events: none;
   }
 }
 </style>

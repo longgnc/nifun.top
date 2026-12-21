@@ -3,6 +3,7 @@ import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { random, leafMap } from "./grove";
 export function atmosphere(scene, time, soft = false) {
+  const targetColor = new T.Color();
   const light = { value: 1 };
   scene.userData.daylight = light;
   const sky = new T.Mesh(
@@ -50,11 +51,16 @@ export function atmosphere(scene, time, soft = false) {
     col=mix(col,cloud,.54*smoothstep(.44,.75,b)*layer);
     vec3 shade=mix(vec3(.045,.052,.096),vec3(.55,.71,.82),light);
     col=mix(col,mix(cloud,shade,smoothstep(.58,.83,a)),.97*smoothstep(.464,.522,a)*layer);
-    vec3 sun=normalize(vec3(-.76,.246,-.57));
+    float autumn=smoothstep(346.,426.,-cameraPosition.z);
+    vec3 sun=normalize(mix(vec3(-.76,.246,-.57),vec3(mix(.38,-.28,smoothstep(93.,199.,cameraPosition.y)),.205,-1.),autumn));
+    float alpine=smoothstep(148.,212.,cameraPosition.y);
+    vec3 highSky=mix(vec3(.81,.72,.64),vec3(.135,.34,.58),smoothstep(.0,.36,h));
+    highSky=mix(highSky,vec3(1.,.915,.81),smoothstep(.38,.65,b+.22*(a-.5)));
+    col=mix(col,mix(col*vec3(1.19,.94,.71),highSky,alpine),autumn*light);
     float s=distance(d,sun);
     vec3 tint=mix(vec3(.69,.79,1.),vec3(1.,.59,.214),light);
-    col+=tint*(.39*exp(-6.*s)+.88*exp(-32.*s));
-    col=mix(col,mix(vec3(.91,.94,1.),vec3(1.,1.,.876),light),1.-smoothstep(.030,.032,s));
+    col+=tint*((.39+.8*autumn)*exp(-6.*s)+(.88+1.7*autumn)*exp(-32.*s));
+    col=mix(col,mix(vec3(.91,.94,1.),vec3(2.6,2.2,1.56),light),1.-smoothstep(.030,.032,s));
     vec2 stars=vec2(atan(d.z,d.x),asin(h))*148.;
     vec2 cell=floor(stars);
     float sparkle=hash(cell);
@@ -234,6 +240,31 @@ export function atmosphere(scene, time, soft = false) {
       lamps.forEach((l, i) => (l.intensity = (i < 2 ? 7 : 2) * (day ? 1 : 2)));
     },
     update(camera, speed, full, renderer) {
+      const eye = camera.position,
+        d = -eye.z - 368.27;
+      const { smoothstep: s, lerp } = T.MathUtils;
+      const region = s(d, -46, 42),
+        blue = s(d, 320, 365) * (1 - s(eye.y, 58, 144));
+      const through = s(eye.y, 125, 156) * (1 - s(eye.y, 166, 201));
+      scene.fog.density = lerp(
+        0.00273,
+        0.0029 +
+          0.006 * s(d, 220, 270) * (1 - s(d, 300, 355)) +
+          0.015 * blue +
+          0.036 * through -
+          0.00123 * s(eye.y, 179, 212),
+        region,
+      );
+      if (light.value)
+        scene.fog.color
+          .set(0x9ecbdb)
+          .lerp(targetColor.set(0xd6c6ae), region)
+          .lerp(targetColor.set(0x497f91), blue)
+          .lerp(targetColor.set(0xfff6e7), through * region);
+      sun.color
+        .set(light.value ? 0xffe4bc : 0xa8bcff)
+        .lerp(targetColor.set(0xffce85), region * light.value)
+        .lerp(targetColor.set(0x8bd9ff), blue);
       if (full && Math.hypot(camera.position.x, camera.position.z) > 36) {
         camera.getWorldDirection(target).multiplyScalar(13).add(camera.position);
       } else target.setScalar(0);

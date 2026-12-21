@@ -42,3 +42,14 @@ sample_motion.py 从 Riko 的 18 组动作提取骨骼姿态。avatars.py 根据
 - masonry.js 生成有厚度的错缝路板和圆角桥板。joinery.js 生成桥栏透雕、花心、灯座和窗楣。riparian.js 沿水面和地形的交线布置水岸石与花灌木。山塔、周围崖柱的高度与碰撞取自 atlas.js。
 - goldsmith.js 按材质合并两把剑的缠柄、丝线、护翼、坠饰与镶座。以 5e14cb1 为基准，不计四条动态飘带，铃月刚性网格从 7412 增至 74532 个三角形，霆霓从 1788 增至 56396。每把剑合并成 6 个不透明网格。
 - node --test tests/craft.test.mjs 检查近远景几何、桥板高度、悬崖通行净空和座驾顶点。统计对象是单件近景网格，不能据此推断整体观感或帧率。
+
+### 北境与骑乘
+
+从首页庭院进入，选「沈绯衣」或「玉玲珑」后可选择白龙或魔龙。「游览 → 循风巡游」沿北境航线飞行约 43 秒。移动、拖动视角或滚轮缩放可随时接管。F 起降，空格上升，Shift 下降，E 加速，C 切换角色。接近地面的空地才能降落。手机用左摇杆移动，推到底加速，右侧拖动环视，右下控制起降。
+
+- pass.js 统一航线、地形接口与游览点。autumn.js 创建秋原、枫林和峡谷。weather.js 处理北境水面、光束、云雾与落叶。首页城市天气在 src/api/index.js 和 Weather.vue 中，和场景特效分开。
+- 角色动作由 traveller.js 和 wardrobe.js 控制，companions.js 驱动坐骑。角色资源由本地授权素材转换，按需放在 public/assets/avatars。梨子使用 riko.glb，刻晴使用 thunder.glb，柯黛莉娅使用 cord.glb 和 lance.glb，沈绯衣使用 tang.glb，玉玲珑使用 yu.glb。龙为 cloud.glb 和 mystic.glb。keqing.glb 保留为旧版资源。Git 不包含这些二进制，部署前须从本地归档补齐，注意原素材的使用权限。
+- soundscape.js 使用 Web Audio 实时合成双声道环境音，依据相机朝向、角色位置、动画相位和速度调整。首次点进漫游才创建音频上下文。音效选择保存在当前浏览器的 nifun-garden-volume，和音乐播放器独立。
+- 可运行 node --test tests/autumn.test.mjs tests/soundscape.test.mjs tests/world.test.mjs。浏览器验收还需检查实际音频、切后台、触屏双指与画质档位。
+
+This work is based on "Dragon - Mystic (The Lost Ark)" (https://sketchfab.com/3d-models/dragon-mystic-the-lost-ark-99269fe832b348b29d942a3551d83473) by An0n23 (https://sketchfab.com/an0n23) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Web preparation, rigging, wing and tail animation, rider attachment and colour changes by the site project.

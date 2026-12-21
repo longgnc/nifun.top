@@ -71,8 +71,9 @@ export function wardrobe(model, id) {
     const braid = /^辫髮_(\d+)_1_([LR])/.exec(o.name);
     const sleeve = /^Sleeve_(\d+)_1_([LR])/.exec(o.name);
     const skirt = /^裙_(\d+)_(\d+)/.exec(o.name);
-    const lock = /^joint\d+$/.test(o.name);
-    const hem = /^Skirt/.test(o.name);
+    const lock =
+      /^(joint\d+$|CloudLock|Bone_Hair|Bone00[1-8])/.test(o.name) && !o.name.endsWith("_end");
+    const hem = /^(Skirt|[A-Z]+_skirt_|Bone_Skirt)/.test(o.name);
     if (!braid && !sleeve && !skirt && !lock && !hem) return;
     const kind = sleeve ? "sleeve" : braid || lock ? "hair" : "hem";
     const parent = strands.find((x) => x.b === o.parent);
@@ -104,7 +105,12 @@ export function wardrobe(model, id) {
     lookup.get("Left_arm") || lookup.get("Shoulder_L"),
     lookup.get("Right_arm") || lookup.get("Shoulder_R"),
   ];
-  const spine = lookup.get("Spine") || lookup.get("Spine1_M");
+  const spine =
+    lookup.get("Spine") ||
+    lookup.get("Spine1_M") ||
+    lookup.get("Bip01_Spine1") ||
+    lookup.get("Bip001Spine1") ||
+    lookup.get("gMan_Spine1");
   const wind = channel(),
     turn = channel(),
     vertical = channel(),

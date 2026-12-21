@@ -1,0 +1,4 @@
+This work is based on "Dragon - Mystic (The Lost Ark)" (https://sketchfab.com/3d-models/dragon-mystic-the-lost-ark-99269fe832b348b29d942a3551d83473) by An0n23 (https://sketchfab.com/an0n23) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Modifications for Nifun Garden include mesh preparation for the web, rigging, wing and tail animation, a rider attachment and runtime recolouring.
+青柠庭院对原模型进行了网页适配、骨骼绑定、翼与尾运动制作、骑乘适配及运行时调色。

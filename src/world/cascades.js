@@ -1,3 +1,4 @@
+import { stream, seam } from "./pass.js";
 import { outcrops } from "./atlas.js";
 import { karst } from "./relief.js";
 import * as T from "three";
@@ -305,6 +306,35 @@ export function cascades(scene, time, put, spires, field) {
         z,
       );
     }
+  }
+  // Clustered shelves follow the stream, leaving an open flight corridor.
+  const ridge = random(51);
+  for (let d = 349; d < 527; d += 5.5)
+    for (const side of [-1, 1]) {
+      const z = -seam - d,
+        x = stream(d) + side * (20 + ridge() * 5);
+      const h = 46 + ridge() * 56;
+      pillar(x, z, h, 6 + ridge() * 3, 15);
+      for (let n = 0; n < 4; n++) {
+        const y = 23 + n * 9 + ridge() * 7,
+          r = 2 + ridge() * 2.7;
+        put(moss, "stone", 0x53664d, x - 6 * side, y, z, r, 0.9, r * 0.87, d);
+        put(vine, "petals", 0xb8ea8c, x - 8 * side, y + 0.5, z, 2, 4 + ridge() * 6, 2, side * 1.6);
+      }
+    }
+  for (const d of [355, 390, 433, 461]) {
+    for (let i = -4; i <= 4; i++) {
+      const x = stream(d) + i * 4,
+        z = -seam - d;
+      const h = 61 - Math.abs(i) * 2 + ridge() * 3;
+      put(moss, "cliff", 0x627773, x, h, z, 6, 7 + ridge() * 3, 8, d);
+      put(vine, "petals", 0xa4be6d, x, h - 5, z + 4, 3, 4 + ridge() * 4, 2, 0);
+    }
+  }
+  for (let i = 0; i < 67; i++) {
+    const d = 119 + ridge() * 213,
+      side = i % 2 ? 1 : -1;
+    pillar(-50 + side * (126 + ridge() * 38), -seam - d, 59 + ridge() * 73, 7 + ridge() * 12, 26);
   }
   for (const [j, { x, z, top: h, angle: a, width: r, outer }] of outcrops.entries()) {
     put(

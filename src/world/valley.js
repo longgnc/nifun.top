@@ -1,3 +1,5 @@
+import { passHeight, seam, gates, stream } from "./pass.js";
+import { autumn } from "./autumn.js";
 import { bankGarden } from "./riparian.js";
 import { burnish } from "./goldsmith.js";
 import { planks } from "./masonry.js";
@@ -27,6 +29,7 @@ const smooth = T.MathUtils.smoothstep;
 export const pool = (x, z) =>
   hypot((x - 1) / 6.4, (z - 8.45) / 3.49) + 0.038 * sin(x * 2 + z) + 0.03 * sin(z * 3);
 export function height(x, z) {
+  if (z < -seam) return passHeight(x, z, z > -seam - 36 ? height(x, -seam) : 0);
   const r = hypot(x, z);
   const bank = abs(x - river(z));
   const hills =
@@ -78,6 +81,7 @@ const blocked = (x, z) =>
   abs(z - 54) < 2 ||
   abs(abs(x - river(z)) - 11) < 1.8;
 export function floor(x, z) {
+  if (z < -seam) return Math.max(20, height(x, z));
   if (bridge(x, z)) return deck(x, z);
   if (z > 4.8 && z < 11.7 && stones.some(([a, b]) => hypot(x - a, z - b) < 0.51)) return 0.08;
   if (abs(x) < 5 && abs(z) < 3.8) return 0.53;
@@ -93,6 +97,14 @@ const courtFixtures = districts
     ),
   );
 export function solid(x, z) {
+  if (z < -seam) {
+    const d = -z - seam;
+    return (
+      height(x, z) < 20 ||
+      footprint(x, z) ||
+      gates.some((k) => abs(k - d) < 1 && abs(abs(x - stream(k)) - 9) < 1)
+    );
+  }
   if (bridge(x, z)) return false;
   if (z < -190 && z > -285 && abs(x + 50) < 18) return true;
   if (z < -165 && spires.some(([a, b, , r]) => hypot(x - a, z - b) < r)) return true;
@@ -138,9 +150,10 @@ function ground(scene, rock, soft, field) {
   const n = grid.length,
     geo = new T.PlaneGeometry(1, 1, n - 1, n - 1);
   const colors = [];
-  grid.forEach((z, j) =>
+  grid.forEach((raw, j) =>
     grid.forEach((x, i) => {
-      const y = height(x, z),
+      const z = Math.max(-seam, raw),
+        y = height(x, z),
         k = j * n + i;
       geo.attributes.position.setXYZ(k, x, y, z);
       geo.attributes.uv.setXY(k, x / 8, z / 8);
@@ -513,6 +526,7 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
     put(blade, "grass", 0x8b953e, x, height(x, z), z, 0.56, 0.67, 0.56, i);
   }
   await yieldUI();
+  await autumn(scene, time, put, box, round, stone, height, rock, soft, yieldUI);
   buildTowns(put, box, round, height, scene);
   bankGarden(put, stone, height);
   await yieldUI();

@@ -1,3 +1,4 @@
+import { names, dragons, isRider, dragon } from "./companions.js";
 import { optics } from "./optics.js";
 import { gardenContext } from "./context";
 import branchUrl from "../assets/garden/branches.glb?url";
@@ -26,8 +27,30 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
     map.needsUpdate = true;
     return map;
   }
-  const initial = localStorage.getItem("nifun-rider") === "keqing" ? "keqing" : "riko";
-  const getRider = (id) => new GLTFLoader().loadAsync("/assets/avatars/" + id + ".glb?v=1");
+  const last = localStorage.getItem("nifun-rider");
+  const initial = Object.hasOwn(names, last) ? last : "riko";
+  const beasts = new Map();
+  let kind = localStorage.getItem("nifun-dragon") === "cloud" ? "cloud" : "mystic";
+  async function fetchDragon(k) {
+    if (!beasts.has(k)) {
+      const data = await getRider(k);
+      const b = dragon(data, k);
+      beasts.set(k, b);
+      b.root.visible = false;
+      scene.add(b.root);
+    }
+    return beasts.get(k);
+  }
+  async function equipRig(actor, id) {
+    const special = id === "cord" ? await getRider("lance") : null;
+    const a = traveller(actor, scene, id, special);
+    if (isRider(id)) a.summon(await fetchDragon(kind));
+    return a;
+  }
+  const getRider = (id) =>
+    new GLTFLoader().loadAsync(
+      "/assets/avatars/" + (id === "keqing" ? "thunder" : id) + ".glb?v=autumn1",
+    );
   const [house, rock, wood, trees, relief, actor, branches] = await Promise.all([
     new GLTFLoader().loadAsync(studyUrl),
     loadMap(mineralUrl),
@@ -73,23 +96,24 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   const lens = soft ? null : optics(renderer);
   const select = visibility(scene, soft);
   await yieldUI();
-  const riders = new Map([[initial, traveller(actor, scene, initial)]]);
+  const riders = new Map([[initial, await equipRig(actor, initial)]]);
   const controls = pilot(camera, canvas, riders.get(initial), scene);
   let disposed = false;
   async function switchRider(id) {
-    if (!["riko", "keqing"].includes(id) || disposed) return;
+    if (!Object.hasOwn(names, id) || disposed) return;
     if (!riders.has(id)) {
       const gltf = await getRider(id);
       if (disposed) {
         gltf.scene.traverse((m) => m.material?.map?.image?.close?.());
         return;
       }
-      const next = traveller(gltf, scene, id);
+      const next = await equipRig(gltf, id);
       next.hide();
       riders.set(id, next);
       await renderer.compileAsync(gltf.scene, camera, scene);
     }
     if (disposed) return;
+    if (isRider(id)) riders.get(id).summon(await fetchDragon(kind));
     controls.equip(riders.get(id));
     localStorage.setItem("nifun-rider", id);
   }
@@ -128,6 +152,17 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   return {
     initial,
     switchRider,
+    get dragon() {
+      return kind;
+    },
+    async switchDragon(k) {
+      if (!Object.hasOwn(dragons, k) || disposed) return;
+      const b = await fetchDragon(k);
+      if (disposed) return;
+      kind = k;
+      controls.summon(b);
+      localStorage.setItem("nifun-dragon", kind);
+    },
     controls,
     target,
     draw({ dt, elapsed, amount, motion, expanded, light, quality }) {
@@ -155,6 +190,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
       if (canvas.width !== width || canvas.height !== height)
         renderer.setSize(width, height, false);
       const frame = controls.update(time.value, dt, amount, hover, expanded);
+      scene.userData.autumn(camera.position);
       sky.update(camera, frame.wake, amount > 0, renderer);
       select(
         camera,
@@ -175,6 +211,9 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
         o.geometry?.dispose();
         o.material?.aoMap?.dispose();
         o.material?.map?.dispose();
+        o.material?.normalMap?.dispose();
+        o.material?.emissiveMap?.dispose();
+        o.skeleton?.dispose();
         o.material?.dispose();
         if (o.isInstancedMesh) o.dispose();
       });
