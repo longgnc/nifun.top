@@ -1,0 +1,1 @@
+{"note": "Runtime mesh, material and animation sample", "frames": [1, 10, 24, 47], "objects": {"a1_1": {"materials": true, "max_triangles": 300000}, "a1_2": {"materials": true, "max_triangles": 300000}}}

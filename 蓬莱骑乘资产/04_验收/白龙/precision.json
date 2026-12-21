@@ -1,0 +1,1297 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "note": "Runtime mesh, material and animation sample",
+    "frames": [
+      1,
+      10,
+      24,
+      47
+    ],
+    "objects": {
+      "a1_1": {
+        "materials": true,
+        "max_triangles": 300000
+      },
+      "a1_2": {
+        "materials": true,
+        "max_triangles": 300000
+      }
+    }
+  },
+  "frames": {
+    "1": {
+      "a1_1": {
+        "triangles": 6378,
+        "vertices": 5084,
+        "spans_mm": [
+          932.2898983955383,
+          5076.035261154175,
+          1319.3015158176422
+        ],
+        "min_mm": [
+          -652.4945497512817,
+          -4714.8871421813965,
+          -1003.6240816116333
+        ],
+        "max_mm": [
+          279.7953486442566,
+          361.1481189727783,
+          315.6774342060089
+        ],
+        "authored_vertices": 5084,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3466,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "a1_2": {
+        "triangles": 8556,
+        "vertices": 5948,
+        "spans_mm": [
+          936.045378446579,
+          1450.5032300949097,
+          1391.0296559333801
+        ],
+        "min_mm": [
+          -385.16965508461,
+          -702.4859189987183,
+          -1022.0474004745483
+        ],
+        "max_mm": [
+          550.875723361969,
+          748.0173110961914,
+          368.9822554588318
+        ],
+        "authored_vertices": 5948,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3140,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "10": {
+      "a1_1": {
+        "triangles": 6378,
+        "vertices": 5084,
+        "spans_mm": [
+          942.708432674408,
+          5166.269540786743,
+          1579.4451832771301
+        ],
+        "min_mm": [
+          -308.9402914047241,
+          -4798.421382904053,
+          -1302.9415607452393
+        ],
+        "max_mm": [
+          633.7681412696838,
+          367.84815788269043,
+          276.50362253189087
+        ],
+        "authored_vertices": 5084,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3466,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "a1_2": {
+        "triangles": 8556,
+        "vertices": 5948,
+        "spans_mm": [
+          1075.7542848587036,
+          1379.3113231658936,
+          817.5995945930481
+        ],
+        "min_mm": [
+          -363.95734548568726,
+          -737.8140687942505,
+          -613.3241057395935
+        ],
+        "max_mm": [
+          711.7969393730164,
+          641.4972543716431,
+          204.2754888534546
+        ],
+        "authored_vertices": 5948,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3140,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "24": {
+      "a1_1": {
+        "triangles": 6378,
+        "vertices": 5084,
+        "spans_mm": [
+          1147.4226713180542,
+          5034.654378890991,
+          1131.6969990730286
+        ],
+        "min_mm": [
+          -393.10145378112793,
+          -4675.772666931152,
+          -383.9418888092041
+        ],
+        "max_mm": [
+          754.3212175369263,
+          358.88171195983887,
+          747.7551102638245
+        ],
+        "authored_vertices": 5084,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3466,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "a1_2": {
+        "triangles": 8556,
+        "vertices": 5948,
+        "spans_mm": [
+          1297.058343887329,
+          1540.4577851295471,
+          692.2365427017212
+        ],
+        "min_mm": [
+          -641.6758298873901,
+          -984.3046069145203,
+          -273.6959159374237
+        ],
+        "max_mm": [
+          655.382513999939,
+          556.1531782150269,
+          418.5406267642975
+        ],
+        "authored_vertices": 5948,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3140,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "47": {
+      "a1_1": {
+        "triangles": 6378,
+        "vertices": 5084,
+        "spans_mm": [
+          1046.8962788581848,
+          5073.2351541519165,
+          1246.8302249908447
+        ],
+        "min_mm": [
+          -799.3455529212952,
+          -4724.530220031738,
+          -906.0647487640381
+        ],
+        "max_mm": [
+          247.55072593688965,
+          348.7049341201782,
+          340.76547622680664
+        ],
+        "authored_vertices": 5084,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3466,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "a1_2": {
+        "triangles": 8556,
+        "vertices": 5948,
+        "spans_mm": [
+          866.1851584911346,
+          1512.0670795440674,
+          1467.4445986747742
+        ],
+        "min_mm": [
+          -374.8803734779358,
+          -761.237382888794,
+          -1061.4370107650757
+        ],
+        "max_mm": [
+          491.30478501319885,
+          750.8296966552734,
+          406.0075879096985
+        ],
+        "authored_vertices": 5948,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "boundary_edges": 3140,
+        "materials": [
+          "Porcelain"
+        ],
+        "images": [
+          {
+            "name": "2001_001_d.bmp.001",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "2001_001_n.bmp",
+            "size": [
+              2048,
+              2048
+            ],
+            "space": "Non-Color",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "a1_1.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.tris",
+      "measured": 6378,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_1.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.tris",
+      "measured": 8556,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "a1_2.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.tris",
+      "measured": 6378,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_1.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.tris",
+      "measured": 8556,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 10,
+      "check": "a1_2.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.tris",
+      "measured": 6378,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_1.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.tris",
+      "measured": 8556,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 24,
+      "check": "a1_2.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.tris",
+      "measured": 6378,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_1.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.tris",
+      "measured": 8556,
+      "expected": [
+        0,
+        300000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.nonmanifold",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.winding",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.loose_vertices",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.loose_edges",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.slot[0]",
+      "measured": "Porcelain",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.Porcelain.Image Texture",
+      "measured": "2001_001_d.bmp.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 47,
+      "check": "a1_2.Porcelain.Image Texture.001",
+      "measured": "2001_001_n.bmp",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "D:\\xunjie\\shiji\\output\\NifunGarden\\蓬莱骑乘资产\\02_坐骑与武器\\白龙\\白龙.blend",
+  "sha256": "79dc16c371de374deda9bce3d1c2e4be18029b5abe493a48f0fe09be5d2acf0f",
+  "plan_sha256": "965df3334e1d6c1457022f5872959bc6b16cd45293e2fec0eadee606a694d4e7"
+}
