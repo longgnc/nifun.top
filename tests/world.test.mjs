@@ -1,3 +1,4 @@
+import { jumpMotion, apex, touchdown } from "../src/world/jump.js";
 import { directorRoute, directorTime, previewTime } from "../src/world/pass.js";
 import { movesFor, boundAction } from "../src/world/moves.js";
 import { meter } from "../src/world/streaming.js";
@@ -367,3 +368,79 @@ test(
     }
   },
 );
+test("各帧率下跳跃保持弧线，落地时按实际地面收脚，屋檐下限制高度", () => {
+  for (const hz of [15, 30, 60, 144]) {
+    for (const [height, roof] of [
+      [0, false],
+      [0.32, false],
+      [-1, false],
+      [0, true],
+    ]) {
+      const j = jumpMotion();
+      j.start();
+      let top = 0,
+        landTime = 0;
+      for (let i = 1; i <= hz * 2 && j.active; i++) {
+        const h = i / hz > apex ? height : 0;
+        const y = j.step(h, 1 / hz, roof);
+        assert.ok(y >= h && Number.isFinite(j.time));
+        top = Math.max(top, y);
+        if (!landTime && j.time >= touchdown) landTime = i / hz;
+      }
+      assert.ok(Math.abs(top - (roof ? 0.477 : 1.404)) < 0.02);
+      assert.ok(Math.abs(landTime - touchdown) < 0.19);
+      assert.equal(j.active, false);
+      assert.equal(j.rise, 0);
+      assert.equal(j.climb, 0);
+    }
+  }
+});
+test("五位角色均蓄力、离地再缓冲，长按和空中连按不能重复起跳", readyFor(roster), async () => {
+  const boneNames = {
+    riko: ["Head_M", "Ankle_L", "Ankle_R"],
+    thunder: ["Head", "Left_ankle", "Right_ankle"],
+    yu: ["gMan_Head", "gMan_L_Foot", "gMan_R_Foot"],
+    tang: ["Bip001Head", "Bip001LFoot", "Bip001RFoot"],
+    cord: ["Bip01_Head", "Bip01_L_Foot", "Bip01_R_Foot"],
+  };
+  for (const file of roster) {
+    const scene = new T.Scene(),
+      data = await loadModel(rigFile(file));
+    const actor = traveller(data, scene, file === "thunder" ? "keqing" : file);
+    const { controls, tick } = walker(actor, scene);
+    const [head, ...feet] = boneNames[file].map((n) => data.scene.getObjectByName(n));
+    const y = (b) => b.getWorldPosition(new T.Vector3()).y;
+    tick(12);
+    const rest = y(head),
+      ground = controls.position.y;
+    controls.key("Space", true);
+    assert.equal(tick(4).acoustics.clip, "Jump");
+    assert.ok(y(head) < rest - 0.055, file);
+    const peak = tick(26);
+    assert.ok(peak.altitude > 1.37 && peak.altitude < 1.42);
+    assert.ok(peak.acoustics.jumping);
+    assert.ok(y(head) > rest + 1.22 && y(head) < rest + 1.55, file);
+    assert.ok(
+      feet.every((b) => y(b) > ground + 1.3),
+      file,
+    );
+    controls.key("Space", false);
+    controls.key("Space", true);
+    controls.toggle();
+    const contact = tick(26);
+    assert.equal(contact.state, "walk");
+    assert.equal(contact.acoustics.jumping, false);
+    assert.ok(y(head) < rest - 0.07, file);
+    assert.equal(controls.position.y, ground);
+    assert.equal(tick(30).acoustics.clip, "IdleC");
+    controls.key("Space", true);
+    assert.equal(tick().altitude, 0);
+    controls.key("Space", false);
+    controls.key("KeyW", true);
+    controls.key("ShiftLeft", true);
+    controls.key("Space", true);
+    controls.key("Space", false);
+    assert.equal(tick(24).acoustics.clip, "Jump");
+    assert.match(tick(66).acoustics.clip, /^Run/);
+  }
+});

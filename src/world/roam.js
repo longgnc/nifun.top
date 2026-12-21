@@ -1,3 +1,4 @@
+import { jumpMotion, takeoff, touchdown } from "./jump.js";
 import { directorRoute, directorTime, previewTime, seam } from "./pass.js";
 import { extent, stops, crossings, river } from "./atlas.js";
 import * as T from "three";
@@ -6,6 +7,7 @@ import { floor, solid, clearance, landing } from "./valley.js";
 const { clamp, damp, lerp, smoothstep } = T.MathUtils;
 const { sin, cos, atan2, PI } = Math;
 export function pilot(camera, canvas, actor, scene) {
+  const jump = jumpMotion();
   const keys = new Set(),
     velocity = new T.Vector3(),
     wish = new T.Vector3();
@@ -59,6 +61,7 @@ export function pilot(camera, canvas, actor, scene) {
     return false;
   }
   function home() {
+    jump.reset();
     tour = -1;
     clear();
     const x = 4.54 - (spot % 7) * 1.42,
@@ -74,7 +77,7 @@ export function pilot(camera, canvas, actor, scene) {
   }
   function toggle() {
     manual();
-    if (!started || state === "launch" || state === "land") return;
+    if (!started || state === "launch" || state === "land" || jump.active) return;
     const ground = floor(pos.x, pos.z);
     if (state === "sword") {
       const low = actor.riding ? 4.8 : 2.5;
@@ -175,14 +178,17 @@ export function pilot(camera, canvas, actor, scene) {
       const steps = Math.ceil((dt * velocity.length()) / 0.14) || 1;
       for (let n = 0; n < steps; n++) {
         point.copy(pos).addScaledVector(velocity, dt / steps);
-        if (flying || (!solid(point.x, point.z) && !occupied(point.x, point.z))) {
+        const underEave = jump.rise > 0.48 && Math.abs(point.x) < 5.35 && Math.abs(point.z) < 4.1;
+        if (flying || (!underEave && !solid(point.x, point.z) && !occupied(point.x, point.z))) {
           pos.x = clamp(point.x, -extent, extent);
           pos.z = clamp(point.z, -seam - 684, extent);
         }
         const h = floor(pos.x, pos.z);
         pos.y = flying
           ? clamp(point.y, clearance(pos.x, pos.z) + (actor.riding ? 2.7 : 0), 268)
-          : damp(pos.y, h, 28, dt / steps);
+          : jump.active
+            ? jump.step(h, dt / steps, Math.abs(pos.x) < 5.35 && Math.abs(pos.z) < 4.1)
+            : damp(pos.y, h, 28, dt / steps);
       }
       const roll = onDragon
         ? clamp(-turnSpeed * 0.34 + steering * 0.09, -0.62, 0.62)
@@ -194,7 +200,10 @@ export function pilot(camera, canvas, actor, scene) {
     }
     const ground = floor(pos.x, pos.z);
     const speed = velocity.length();
+    const climb = jump.active ? jump.climb : velocity.y,
+      jumpTime = jump.time;
     const cues = actor.pose({
+      jumpTime,
       t,
       dt,
       pos,
@@ -207,7 +216,7 @@ export function pilot(camera, canvas, actor, scene) {
       right,
       run: sprint,
       state,
-      climb: velocity.y,
+      climb,
     });
     acoustics = {
       pos,
@@ -219,9 +228,10 @@ export function pilot(camera, canvas, actor, scene) {
       phase,
       speed,
       bank,
-      climb: velocity.y,
+      climb,
       ground,
       ...cues,
+      jumping: jumpTime >= takeoff && jumpTime < touchdown,
     };
     return { altitude: Math.max(0, pos.y - ground), wake: phase * Math.min(1, speed / 22) };
   }
@@ -229,6 +239,7 @@ export function pilot(camera, canvas, actor, scene) {
     const range =
       (3.68 + phase * (actor.riding ? 7.65 : 1.38)) *
       zoom *
+      (1 + 0.14 * Math.min(1.4, jump.rise)) *
       (1 + phase * (actor.riding ? 0.66 : 0.15) * clamp(1.48 - camera.aspect, 0, 1));
     const rail = crossings.reduce(
       (m, z) =>
@@ -247,7 +258,8 @@ export function pilot(camera, canvas, actor, scene) {
       Math.max(0, 1 - zoom) * (actor.riding && phase > 0 ? -0.73 : 0.62);
     follow.set(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch));
     camera.position.copy(pos);
-    camera.position.y += aim;
+    // Keep the takeoff point in view. At close zoom follow more of the arc.
+    camera.position.y += aim - Math.min(0.81, jump.rise * 0.58) * smoothstep(zoom, 0.58, 1);
     // Stop the camera before solid walls, instead of following through the building.
     for (let i = 1; i <= 22; i++) {
       point.copy(camera.position).addScaledVector(follow, range / 22);
@@ -327,11 +339,11 @@ export function pilot(camera, canvas, actor, scene) {
       actor = next;
     },
     perform(name) {
-      if (state === "walk") actor.perform(name);
+      if (state === "walk" && !jump.active) actor.perform(name);
     },
     key(k, down) {
       if (down) manual();
-      if (down && k === "Space" && !keys.has(k) && state === "walk") actor.perform("Jump");
+      if (down && k === "Space" && !keys.has(k) && state === "walk" && started) jump.start();
       if (down) keys.add(k);
       else keys.delete(k);
     },

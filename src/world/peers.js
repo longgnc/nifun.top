@@ -1,3 +1,4 @@
+import { gravity, touchdown } from "./jump.js";
 import * as T from "three";
 import { dragon, isRider } from "./companions.js";
 import { traveller } from "./traveller.js";
@@ -118,13 +119,21 @@ export function visitors(scene, files, soft) {
               ? 1.18
               : 1;
       if (v.actor) {
+        // Keep the short takeoff and landing poses aligned to the transmitted arc.
+        if (pose.clip === "Jump") {
+          const lead = Math.min(0.095, lag);
+          v.pos.y =
+            pose.time >= touchdown
+              ? pose.ground
+              : Math.max(pose.ground, pose.y + pose.climb * lead - 0.5 * gravity * lead * lead);
+        }
         v.actor.pose({
           ...pose,
           dt,
           t,
           pos: v.pos,
           angle: v.angle,
-          remoteTime: pose.time + Math.min(lag, 1.2) * rate,
+          remoteTime: pose.time + Math.min(lag, pose.clip === "Jump" ? 0.095 : 1.2) * rate,
         });
         if (!p.npc) v.trail.trace(p.path, now);
       }

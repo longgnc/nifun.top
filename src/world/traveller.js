@@ -1,3 +1,4 @@
+import { jumpSample, jumpPose } from "./jump.js";
 import { ridingPose } from "./riding.js";
 import { gait } from "./moves.js";
 import * as T from "three";
@@ -20,6 +21,7 @@ export function traveller(gltf, scene, id, weapon) {
     grip = new T.Vector3();
   const ride = ["yu", "tang"].includes(id) ? ridingPose(body, rig, id) : null;
   const updateCloth = wardrobe(rig, id);
+  const bend = jumpPose(rig, body, id);
   const mixer = new T.AnimationMixer(rig);
   const actions = Object.fromEntries(
     gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]),
@@ -57,8 +59,9 @@ export function traveller(gltf, scene, id, weapon) {
         .play();
       if (sync) next.time = (current.time / current.getClip().duration) * next.getClip().duration;
       if (current) {
-        current.fadeOut(0.17);
-        next.fadeIn(0.17);
+        const fade = name === "Jump" ? 0.069 : current.getClip().name === "Jump" ? 0.095 : 0.17;
+        current.fadeOut(fade);
+        next.fadeIn(fade);
       }
       current = next;
     }
@@ -76,20 +79,20 @@ export function traveller(gltf, scene, id, weapon) {
     mixer.update(dt);
   }
   function perform(name) {
-    if (!actions[name] || gesture === "Jump") return;
+    if (!actions[name]) return;
     if (current === actions[name]) current.reset();
     gesture = name;
-    left = name === "Jump" ? 1.02 : Math.max(0.35, actions[name].getClip().duration);
+    left = Math.max(0.35, actions[name].getClip().duration);
   }
   function pose(frame) {
     const { dt, t, pos, angle, phase, speed, ground, bank, forward, right, run } = frame;
     root.visible = shadow.visible = true;
     left -= dt;
-    if (left <= 0 || phase > 0 || ((forward || right) && gesture !== "Jump")) gesture = "";
+    const jumpTime = frame.clip === "Jump" ? frame.remoteTime : (frame.jumpTime ?? -1);
+    if (left <= 0 || phase > 0 || forward || right || jumpTime >= 0) gesture = "";
     let clip = gesture || "IdleC",
       rate = 1;
-    if (gesture === "Jump") rate = actions.Jump.getClip().duration / 1.03;
-    else if (!gesture && !phase && (forward || right)) {
+    if (!gesture && !phase && (forward || right)) {
       clip = gait(id, forward, right, run);
       rate = clip === "Walk_back" ? 1.5 : run ? 1.18 : 1.25;
     }
@@ -101,7 +104,20 @@ export function traveller(gltf, scene, id, weapon) {
       clip = frame.clip;
       gesture = /^(IdleC|Walk|Run|Ride)/.test(clip) ? "" : clip;
     }
-    play(clip, rate, dt, frame.remoteTime, frame.npc);
+    bend.restore?.();
+    if (jumpTime >= 0) clip = "Jump";
+    play(
+      clip,
+      rate,
+      dt,
+      jumpTime >= 0
+        ? Math.min(
+            actions.Jump.getClip().duration - 0.0001,
+            jumpSample(id, jumpTime) * actions.Jump.getClip().duration,
+          )
+        : frame.remoteTime,
+      frame.npc,
+    );
     const lift = smoothstep(phase, 0.08, 0.78),
       hop = Math.sin(Math.PI * smoothstep(phase, 0.13, 0.94));
     const glide = phase * Math.min(1, speed / 24);
@@ -110,10 +126,12 @@ export function traveller(gltf, scene, id, weapon) {
     root.rotation.set(0, angle, bank * 0.38, "YXZ");
     body.position.set(0.024 * lift, hop * 0.35 + 0.014 * lift, 0);
     body.rotation.set(hop * 0.09, 0, 0);
+    bend(jumpTime);
     updateCloth({ ...frame, gesture, lean: beast ? 0 : lean });
     shadow.position.set(pos.x, ground + 0.019, pos.z);
     shadow.material.uniforms.opacity.value =
-      (0.52 / (1 + Math.abs(pos.y - ground))) * (gesture === "Jump" ? 0.38 : 1);
+      0.52 / (1 + Math.abs(pos.y - ground) * (jumpTime >= 0 ? 0.61 : 1));
+    shadow.scale.setScalar(jumpTime >= 0 ? 1 + 0.17 * smoothstep(pos.y - ground, 0, 1.5) : 1);
     const draw = smoothstep(phase, 0, 0.61);
     if (beast) {
       if (beast.root.parent !== root) root.add(beast.root);
@@ -147,9 +165,8 @@ export function traveller(gltf, scene, id, weapon) {
     const cycle = current.time / current.getClip().duration;
     return {
       clip: current.getClip().name,
-      time: current.time,
+      time: jumpTime >= 0 ? jumpTime : current.time,
       stride: /^(Walk|Run)/.test(clip) ? Math.floor(cycle * 2) : -1,
-      jumping: gesture === "Jump",
       mount: beast?.kind || id,
       wing: beast && phase > 0.35 ? beast.wing : -1,
     };

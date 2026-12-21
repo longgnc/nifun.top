@@ -233,6 +233,7 @@ export function joinWorld(report, spawn, message) {
         if (
           !old ||
           pose.speed > 0.01 ||
+          pose.clip === "Jump" ||
           pose.phase ||
           now - lastSent > 1000 ||
           ["clip", "x", "y", "z", "angle", "state", "rider", "beast", "run", "touring"].some(
