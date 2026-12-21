@@ -46,12 +46,13 @@ export function visitors(scene, files, soft) {
   function clear() {
     for (const pair of visible) release(...pair);
   }
-  async function load(id, entry, { rider, beast }) {
+  let loading = false;
+  async function load(id, entry, { rider, beast, npc, phase }) {
     try {
       const [rig, weapon, animal] = await Promise.all([
         files.get(rider),
         rider === "cord" ? files.get("lance") : null,
-        isRider(rider) ? files.get(beast) : null,
+        isRider(rider) && (!npc || phase) ? files.get(beast) : null,
       ]);
       if (visible.get(id) !== entry) return;
       const a = traveller(rig, entry.group, rider, weapon);
@@ -62,22 +63,26 @@ export function visitors(scene, files, soft) {
       entry.retry = performance.now() + 6000;
     }
   }
-  function draw(peers, camera, t, dt) {
-    if (!peers?.size) {
+  function draw(peers, camera, t, dt, crowd) {
+    const now = performance.now();
+    if (!peers?.size && !crowd.length) {
       if (visible.size) clear();
       return [];
     }
-    const now = performance.now(),
-      tags = [],
+    const tags = [],
       near = [];
     camera.updateMatrixWorld();
-    for (const p of peers.values()) {
+    for (const p of [...(peers?.values() ?? []), ...crowd]) {
       if (!p.pose) continue;
       const { x, y, z } = p.pose,
         d = camera.position.distanceTo(target.set(x, y, z));
-      if (d < 130) near.push({ p, d });
+      if (d < (p.npc ? (p.pose.phase ? 98 : 52) : 130)) near.push({ p, d });
     }
-    near.sort((a, b) => a.d - b.d);
+    near.sort(
+      (a, b) =>
+        Number(!!a.p.npc) - Number(!!b.p.npc) ||
+        a.d - (visible.has(a.p.id) ? 2 : 0) - (b.d - (visible.has(b.p.id) ? 2 : 0)),
+    );
     const ids = new Set(near.slice(0, capacity).map(({ p }) => p.id));
     for (const [id, v] of visible) if (!ids.has(id)) release(id, v);
     for (const { p, d } of near) {
@@ -87,17 +92,23 @@ export function visitors(scene, files, soft) {
       target.set(pose.x, pose.y, pose.z);
       let v = visible.get(id);
       if (!v || v.kind !== kind || now > v.retry) {
+        if (p.npc && loading) continue;
         if (v) release(id, v);
         v = { group: new T.Group(), kind, pos: target.clone(), angle: pose.angle, trail: ribbon() };
         v.group.add(v.trail.line);
         visible.set(id, v);
-        load(id, v, pose);
+        if (p.npc) {
+          loading = true;
+          load(id, v, pose).finally(() => {
+            loading = false;
+          });
+        } else load(id, v, pose);
       }
-      const mix = 1 - Math.exp(-dt * 17);
+      const mix = p.npc ? 1 : 1 - Math.exp(-dt * 17);
       v.pos.lerp(target, v.pos.distanceToSquared(target) > 196 ? 1 : mix);
       const a = pose.angle - v.angle;
       v.angle += Math.atan2(Math.sin(a), Math.cos(a)) * mix;
-      const lag = Math.max(0, now - p.at) / 1000;
+      const lag = p.npc ? 0 : Math.max(0, now - p.at) / 1000;
       const rate =
         pose.clip === "Walk_back"
           ? 1.5
@@ -115,8 +126,9 @@ export function visitors(scene, files, soft) {
           angle: v.angle,
           remoteTime: pose.time + Math.min(lag, 1.2) * rate,
         });
-        v.trail.trace(p.path, now);
+        if (!p.npc) v.trail.trace(p.path, now);
       }
+      if (p.npc && (!v.actor || d > 22 || d < 1.2)) continue;
       screen.copy(v.pos);
       screen.y += 2.03 + pose.phase * (isRider(pose.rider) ? 0.32 : 0.1);
       screen.project(camera);

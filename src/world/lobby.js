@@ -1,3 +1,4 @@
+import { defaultCrowd, lifetime, validCrowd } from "./population.js";
 import { movesFor } from "./moves.js";
 const labels = new Map(
   Object.values(movesFor("cord"))
@@ -29,6 +30,21 @@ function local(k, fallback) {
   } catch {
     return fallback;
   }
+}
+export function expireBrowser(storage, now) {
+  const stale = Number(storage.getItem("nifun-garden-seen") ?? now) <= now - lifetime;
+  if (stale) storage.removeItem("nifun-garden-key");
+  for (let i = storage.length - 1; i >= 0; i--) {
+    const k = storage.key(i);
+    const id = /^nifun-(?:name|seen)-([0-9a-f]{10})$/.exec(k)?.[1];
+    if (!id) continue;
+    const seen = "nifun-seen-" + id;
+    if (stale || Number(storage.getItem(seen) ?? now) <= now - lifetime) {
+      storage.removeItem("nifun-name-" + id);
+      storage.removeItem(seen);
+    } else if (!storage.getItem(seen)) storage.setItem(seen, String(now));
+  }
+  storage.setItem("nifun-garden-seen", String(now));
 }
 const round = (n) => Math.round(n * 1000) / 1000;
 function packet({ acoustics: a, state, touring }, rider, beast) {
@@ -79,9 +95,27 @@ export function joinWorld(report, spawn, message) {
     lastSent = -Infinity,
     lastHUD = -Infinity,
     first = true;
-  let status = "连接中";
+  let status = "连接中",
+    lastSeen = 0;
+  const residents = {
+    prefs: defaultCrowd,
+    shared: 0,
+    seed: 0,
+    offset: Date.now() - performance.now(),
+    ready: false,
+  };
+  function touch() {
+    lastSeen = Date.now();
+    try {
+      localStorage.setItem("nifun-garden-seen", String(lastSeen));
+      localStorage.setItem("nifun-seen-" + me.id, String(lastSeen));
+    } catch {
+      /* private session */
+    }
+  }
   const offline = { id: "local", path: [], name: "我" };
-  const refresh = (tags = []) => report({ status, me, offline, others: [...peers.values()], tags });
+  const refresh = (tags = []) =>
+    report({ status, me, offline, residents, others: [...peers.values()], tags });
   const send = (m) => {
     if (ws?.readyState === 1 && ws.bufferedAmount < 32768) {
       ws.send(JSON.stringify(m));
@@ -93,16 +127,24 @@ export function joinWorld(report, spawn, message) {
     const m = JSON.parse(data);
     if (m.op === "welcome") {
       slot = m.slot;
+      residents.prefs = m.prefs ?? defaultCrowd;
+      residents.shared = m.shared ?? 0;
+      residents.offset = (m.clock ?? Date.now()) - performance.now();
+      residents.seed = parseInt(m.id.slice(-6), 16) % 997;
+      residents.ready = true;
       status = "在线";
       delay = 750;
       me = { id: m.id, name: local("nifun-name-" + m.id, ""), path: [] };
+      touch();
       if (me.name) send({ op: "name", name: me.name });
       if (first) {
         spawn(m.spot);
         first = false;
       }
       lastSent = -Infinity;
-    } else if (m.op === "chat" || m.op === "notice") {
+    } else if (m.op === "settings") residents.prefs = m.prefs;
+    else if (m.op === "population") residents.shared = m.shared;
+    else if (m.op === "chat" || m.op === "notice") {
       message(m);
       return;
     } else if (m.op === "leave") peers.delete(m.id);
@@ -129,6 +171,8 @@ export function joinWorld(report, spawn, message) {
     ws.onclose = (e) => {
       peers.clear();
       me = null;
+      residents.shared = 0;
+      residents.ready = true;
       if (finished) return;
       status = e.code === 1013 ? "已满 · 重试中" : "断线重连中";
       refresh();
@@ -137,6 +181,11 @@ export function joinWorld(report, spawn, message) {
     };
   }
   const start = () => {
+    try {
+      expireBrowser(localStorage, Date.now());
+    } catch {
+      /* private session */
+    }
     key = local("nifun-garden-key", token());
     connect();
   };
@@ -148,6 +197,10 @@ export function joinWorld(report, spawn, message) {
   refresh();
   return {
     peers,
+    residents,
+    settings(p) {
+      return !!me && validCrowd(p) && send({ op: "settings", ...p });
+    },
     rename(name) {
       if (!me || !send({ op: "name", name })) return false;
       me.name = name;
@@ -168,10 +221,11 @@ export function joinWorld(report, spawn, message) {
         if (now - lastHUD > 100) {
           lastHUD = now;
           update(offline, packet(frame, rider, beast), now);
-          refresh();
+          refresh(frame.tags);
         }
         return;
       }
+      if (Date.now() - lastSeen > 3600000) touch();
       if (now - lastSent >= 66) {
         const pose = packet(frame, rider, beast);
         const old = me.pose;

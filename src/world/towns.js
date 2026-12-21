@@ -2,7 +2,17 @@ import { lattice, bridgeLantern } from "./joinery.js";
 import { flagstones, planks } from "./masonry.js";
 import { plant } from "./understory.js";
 import * as T from "three";
-import { districts, ward, streets, river, crossings, deck, bridge } from "./atlas.js";
+import {
+  districts,
+  ward,
+  streets,
+  river,
+  crossings,
+  deck,
+  bridge,
+  road,
+  footprint,
+} from "./atlas.js";
 import { random } from "./grove.js";
 const { sin, cos, abs, PI } = Math;
 // One curved hip roof shared by all shops, pavilions and gatehouses.
@@ -157,7 +167,7 @@ export function eaveCaps() {
   g.userData = { range: 46 };
   return g;
 }
-export function buildTowns(put, box, round, height, scene) {
+export function buildTowns(put, box, round, height, scene, register) {
   const rng = random(9322);
   const roof = tiles(36),
     caps = eaveCaps(),
@@ -727,6 +737,7 @@ export function buildTowns(put, box, round, height, scene) {
     for (let j = -2; j <= 2; j++) {
       const a = x + 22 * j;
       for (const side of [-1, 1]) {
+        register(a, z + 5 * side, 0.42);
         put(round, "wood", 0x7a4129, a, y + 2.88, z + 5 * side, 0.091, 5.92, 0.091);
         put(round, "plain", 0xc9964d, a, y + 5.97, z + 5 * side, 0.17, 0.25, 0.17);
       }
@@ -811,6 +822,7 @@ export function buildTowns(put, box, round, height, scene) {
         const a = x + i * 9.1,
           b = z + 4.12 * side;
         if ((i + n + side) % 3 === 0) {
+          for (let k = -2; k <= 2; k++) register(a + k * 0.71, b, 0.9);
           put(box, "wood", 0x994e2b, a, y + 0.59, b, 3.54, 0.17, 1.1);
           for (const k of [-1, 1]) {
             put(box, "wood", 0x71432a, a + k * 1.45, y + 1.24, b, 0.116, 2.45, 0.14);
@@ -896,6 +908,7 @@ export function buildTowns(put, box, round, height, scene) {
         } else {
           for (let j = -1; j <= 1; j++) {
             const u = a + j * 0.82;
+            register(u, b, 0.68);
             put(basket, "plain", 0x935039, u, y + 0.295, b, 0.382, 0.61, 0.382);
             put(basket, "plain", 0xae6449, u, y + 0.58, b, 0.402, 0.078, 0.402);
             put(basket, "plain", 0x442c1f, u, y + 0.613, b, 0.353, 0.018, 0.353);
@@ -1020,11 +1033,13 @@ export function buildTowns(put, box, round, height, scene) {
             for (let j = -3; j <= 3; j++)
               strip(grate, "plain", 0x39352d, 2.415, 0.055, 0.244, 0.044, 0.032, 0.055 * j);
         }
-      if (i % 8 === 3)
+      if (!crossing && i % 8 === 3)
         for (const b of [-1, 1]) {
           const px = p + b * sin(a) * 2.88,
             pz = q + b * cos(a) * 2.88,
             py = height(px, pz);
+          if (road(px, pz) < 2.7 || footprint(px, pz, 0.65)) continue;
+          register(px, pz, 0.54);
           put(round, "wood", 0x6b412b, px, py + 1.44, pz, 0.087, 3.08, 0.087);
           put(lamp, "lantern", 0xff9242, px, py + 2.75, pz, 0.315, 0.46, 0.315);
           for (const h of [-0.4, -0.23, 0, 0.23, 0.4])

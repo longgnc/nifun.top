@@ -308,6 +308,7 @@ function tick(now) {
     switching: switching.value,
     mapOpen: lobby.value?.mapOpen(),
     peers: lobby.value?.peers(),
+    residents: lobby.value?.residents(),
   });
   if (expanded.value) lobby.value?.tick(status, rider.value, beast.value, now);
   if (expanded.value) sound?.update(status, props.light);

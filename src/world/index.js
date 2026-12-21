@@ -15,6 +15,7 @@ import cedarUrl from "../assets/garden/cedar.webp";
 import mineralUrl from "../assets/garden/mineral.webp";
 import { atmosphere } from "./atmosphere";
 import { valley } from "./valley";
+import { residentsAt } from "./npcs.js";
 import { visitors } from "./peers.js";
 import { pilot } from "./roam";
 
@@ -192,13 +193,33 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
     },
     controls,
     target,
-    draw({ dt, elapsed, amount, motion, expanded, light, quality, switching, peers, mapOpen }) {
+    draw({
+      dt,
+      elapsed,
+      amount,
+      motion,
+      expanded,
+      light,
+      quality,
+      switching,
+      peers,
+      residents,
+      mapOpen,
+    }) {
       if (day !== light) {
         sky.theme(light);
         day = light;
       }
       if (motion || expanded) time.value += dt;
       hover.lerp(target, 1 - Math.exp(-4 * dt));
+      const crowd =
+        expanded && residents?.ready
+          ? residentsAt(residents, (performance.now() + residents.offset) / 1000, [
+              controls.position,
+              ...Array.from(peers?.values() ?? [], (p) => p.pose),
+            ])
+          : [];
+      controls.setResidents(crowd);
       // Keep one backing store throughout the CSS transition.
       // Keep motion and network events alive while the opaque map covers WebGL.
       if (mapOpen && expanded && amount === 1) {
@@ -224,7 +245,13 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
       if (canvas.width !== width || canvas.height !== height)
         renderer.setSize(width, height, false);
       const frame = controls.update(time.value, dt, amount, hover, expanded);
-      frame.tags = guests.draw(frame.acoustics ? peers : null, camera, time.value, dt);
+      frame.tags = guests.draw(
+        frame.acoustics ? peers : null,
+        camera,
+        time.value,
+        dt,
+        frame.acoustics ? crowd : [],
+      );
       scene.userData.autumn(camera.position);
       sky.update(camera, frame.wake, amount > 0, renderer);
       select(

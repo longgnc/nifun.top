@@ -48,12 +48,21 @@ export function pilot(camera, canvas, actor, scene) {
     velocity.setScalar(0);
     steering = turnSpeed = 0;
   }
-  let spot = 0;
+  let spot = 0,
+    residents = [];
+  function occupied(x, z) {
+    for (const { pose: p } of residents) {
+      if (p.phase || Math.abs(p.x - x) > 0.76 || Math.abs(p.z - z) > 0.76) continue;
+      const d = (x - p.x) ** 2 + (z - p.z) ** 2;
+      if (d < 0.76 ** 2 && d < (pos.x - p.x) ** 2 + (pos.z - p.z) ** 2) return true;
+    }
+    return false;
+  }
   function home() {
     tour = -1;
     clear();
     const x = 4.54 - (spot % 7) * 1.42,
-      z = 11.65 + Math.floor(spot / 7) * 1.65 + (spot % 2) * 0.65;
+      z = spot === 0 ? 11.65 : 12.5 + Math.floor(spot / 7) * 1.65 + (spot % 2) * 0.45;
     pos.set(x, floor(x, z), z);
     yaw = atan2(pos.x, pos.z);
     angle = yaw + PI;
@@ -166,7 +175,7 @@ export function pilot(camera, canvas, actor, scene) {
       const steps = Math.ceil((dt * velocity.length()) / 0.14) || 1;
       for (let n = 0; n < steps; n++) {
         point.copy(pos).addScaledVector(velocity, dt / steps);
-        if (flying || !solid(point.x, point.z)) {
+        if (flying || (!solid(point.x, point.z) && !occupied(point.x, point.z))) {
           pos.x = clamp(point.x, -extent, extent);
           pos.z = clamp(point.z, -seam - 684, extent);
         }
@@ -260,6 +269,10 @@ export function pilot(camera, canvas, actor, scene) {
   }
   home();
   return {
+    position: pos,
+    setResidents(next) {
+      residents = next;
+    },
     clear,
     spawn(index) {
       spot = index;

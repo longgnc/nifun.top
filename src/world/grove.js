@@ -389,6 +389,7 @@ export async function grove(
   branches,
   yieldUI,
   spires,
+  register,
 ) {
   const rand = random(8881);
   const bark = new T.MeshStandardMaterial({
@@ -456,6 +457,7 @@ export async function grove(
     ground.material.aoMap = map;
   }
   northernTrees(groups, height, blocked);
+  for (const group of groups) for (const [x, z, k] of group) register(x, z, 0.34 + 0.24 * k);
   const sprays = [];
   for (const [index, places] of groups.entries()) {
     await yieldUI();

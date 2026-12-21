@@ -32,14 +32,19 @@ export const streets = [
   [-240, 148, 252, 148],
   [12, 86, 12, 270],
   [176, -245, 176, -134],
-  [-236, -134, -236, 148],
+  [-236, -134, -236, -16],
+  [-236, -16, -218, -16],
+  [-218, -16, -218, 0],
+  [-223, 0, -223, 20],
+  [-236, 20, -223, 20],
+  [-236, 20, -236, 148],
   [194, 0, 194, 192],
   [12, 0, 194, 0],
-  [-236, 0, -71, 0],
+  [-223, 0, -71, 0],
   ...districts.slice(0, 4).flatMap(([x, z]) => [
     [x - 32, z - 42, x - 32, z + 42],
     [x + 32, z - 42, x + 32, z + 42],
-    [x, z - 42, x, z + 42],
+    [x, z - 31, x, z + 42],
     [x - 48, z - 31, x + 48, z - 31],
     [x - 48, z + 31, x + 48, z + 31],
   ]),
@@ -62,9 +67,9 @@ for (const [i, [x, z]] of districts.entries()) {
           ]);
           if (abs(j) < 3) ward.push([x + dx, z + side * 22, side === 1 ? 0 : PI, (i + j + 5) % 4]);
         }
-    ward.push([x, z - 40, 0, 4]);
+    ward.push([x + (i === 2 ? 16 : 0), z - 40, 0, 4]);
   } else if (i === 4) {
-    for (let j = -3; j <= 3; j++) ward.push([x + 10, z + j * 11, -PI / 2, j % 2 ? 1 : 2]);
+    for (let j = -3; j <= 3; j++) ward.push([x + 10, z + j * 12, -PI / 2, j % 2 ? 1 : 2]);
   } else {
     ward.push([x, z - 14, 0, 5]);
     for (const side of [-1, 1]) {
@@ -154,9 +159,22 @@ export function terrain(x, z, r, hills) {
   }
   return y;
 }
+// Rotate local wall and stair bounds with each house (including angled farms).
+const walls = ward.map(([a, b, angle, type]) => ({
+  a,
+  b,
+  c: cos(angle),
+  s: sin(angle),
+  w: type === 5 ? 10 : 4.9,
+  d: type === 5 ? 6.85 : 4.3,
+}));
 export function footprint(x, z, pad = 0) {
-  return ward.some(
-    ([a, b, , type]) =>
-      abs(a - x) < (type === 5 ? 10 : 4.9) + pad && abs(b - z) < (type === 5 ? 7 : 4.6) + pad,
-  );
+  return walls.some(({ a, b, c, s, w, d }) => {
+    const dx = x - a,
+      dz = z - b;
+    if (abs(dx) > 13 + pad || abs(dz) > 13 + pad) return false;
+    const u = abs(dx * c - dz * s),
+      v = dx * s + dz * c;
+    return u < w + pad && v > -d - pad && v < d + pad + (u < w * 0.52 + pad ? 1.1 : 0);
+  });
 }

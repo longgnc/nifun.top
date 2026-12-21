@@ -43,12 +43,12 @@ export function traveller(gltf, scene, id, weapon) {
     left = 0,
     lean = 0;
   const { damp, smoothstep } = T.MathUtils;
-  function play(name, rate, dt, remoteTime) {
+  function play(name, rate, dt, remoteTime, loop) {
     const next = actions[name] || actions[name.split("_")[0]] || actions.IdleC;
     if (next !== current) {
       const sync =
         current && /^(Walk|Run)/.test(name) && /^(Walk|Run)/.test(current.getClip().name);
-      const once = !!gesture;
+      const once = !!gesture && !loop;
       next.clampWhenFinished = once;
       next
         .reset()
@@ -68,7 +68,8 @@ export function traveller(gltf, scene, id, weapon) {
     }
     if (remoteTime !== undefined) {
       const duration = current.getClip().duration;
-      current.time = gesture ? Math.min(remoteTime, duration - 0.0001) : remoteTime % duration;
+      current.time =
+        gesture && !loop ? Math.min(remoteTime, duration - 0.0001) : remoteTime % duration;
       current.paused = false;
     }
     current.setEffectiveTimeScale(remoteTime === undefined ? rate : 0);
@@ -100,7 +101,7 @@ export function traveller(gltf, scene, id, weapon) {
       clip = frame.clip;
       gesture = /^(IdleC|Walk|Run|Ride)/.test(clip) ? "" : clip;
     }
-    play(clip, rate, dt, frame.remoteTime);
+    play(clip, rate, dt, frame.remoteTime, frame.npc);
     const lift = smoothstep(phase, 0.08, 0.78),
       hop = Math.sin(Math.PI * smoothstep(phase, 0.13, 0.94));
     const glide = phase * Math.min(1, speed / 24);

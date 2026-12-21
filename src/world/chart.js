@@ -1,6 +1,5 @@
 import { places, towers } from "./valley.js";
 import { extent, streets, stops, ward } from "./atlas.js";
-import { farm } from "./pass.js";
 import { north as top, length as span, labels } from "./mapView.js";
 const sites = [
   ["庭院", 0, 0],
@@ -10,7 +9,7 @@ import relief from "../assets/garden/chart.webp";
 
 const paper = new Image();
 paper.src = relief;
-const buildings = [...ward, ...farm, ...places, ...towers];
+const buildings = [...ward, ...places, ...towers];
 export function chart(canvas, players, focus, mini = false, map = null) {
   const c = canvas.getContext("2d");
   let w = canvas.width,

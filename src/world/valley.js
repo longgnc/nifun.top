@@ -28,7 +28,7 @@ const { abs, sin, cos, hypot, PI } = Math;
 const smooth = T.MathUtils.smoothstep;
 export const pool = (x, z) =>
   hypot((x - 1) / 6.4, (z - 8.45) / 3.49) + 0.038 * sin(x * 2 + z) + 0.03 * sin(z * 3);
-export function height(x, z) {
+function natural(x, z) {
   if (z < -seam) return passHeight(x, z, z > -seam - 36 ? height(x, -seam) : 0);
   const r = hypot(x, z);
   const bank = abs(x - river(z));
@@ -57,26 +57,61 @@ export const trunks = [
   [-5, 11],
   [9, 1],
 ];
+export const towers = [
+  [42, -32],
+  [-84, 17],
+  [42, 64],
+];
+// Reserve the entire eave, not just the origin. The bank falls away over six metres.
+const sites = towers.map(([x, z]) => [x, z, 6.41]);
+function house(x, z, a, k) {
+  const r = 5.25 * k;
+  for (let v = z - r; v <= z + r + 0.25; v += 0.25)
+    if (abs(x - river(v)) < breadth(v) + 6 + r + 0.35) return;
+  if (sites.some(([u, v, w]) => Math.max(abs(x - u), abs(z - v)) < w + r + 0.5)) return;
+  sites.push([x, z, r]);
+  places.push([x, z, a, k]);
+}
 for (let i = -5; i <= 5; i++) {
   if (i === 0) continue;
   for (let side of [-1, 1]) {
     const z = i * 13;
-    places.push([river(z) + side * 17, z, (side * PI) / 2, 0.75 + ((i + 5) % 3) * 0.09]);
+    house(river(z) + side * 19, z, (-side * PI) / 2, 0.75 + ((i + 5) % 3) * 0.09);
   }
 }
-for (let i = -3; i <= 3; i++)
-  for (let s of [-1, 1]) places.push([i * 14, 54 + s * 10, s > 0 ? PI : 0, 0.9]);
-export const towers = [
-  [42, -32],
-  [-84, 17],
-  [38, 61],
-];
+for (const x of [-90, -76, -42, -28, -10, 3, 16, 29, 42])
+  for (const s of [-1, 1]) house(x, 54 + s * 10, s > 0 ? PI : 0, 0.9);
+// Blend short terraces into the hillside. Index by row for terrain and map sampling.
+const rows = new Map();
+for (const [x, z, r] of sites) {
+  const pad = { x, z, r, h: Math.max(-13.95, natural(x, z)) };
+  for (let j = Math.floor(z - r - 3); j <= z + r + 3; j++) {
+    if (!rows.has(j)) rows.set(j, []);
+    rows.get(j).push(pad);
+  }
+}
+export function height(x, z) {
+  const h = natural(x, z);
+  if (x < -101 || x > 53) return h;
+  const row = rows.get(Math.floor(z));
+  if (!row) return h;
+  let nearest = 3,
+    base = h;
+  for (const site of row) {
+    const gap = Math.max(abs(x - site.x), abs(z - site.z)) - site.r;
+    if (gap < nearest) {
+      nearest = gap;
+      base = site.h;
+    }
+  }
+  return T.MathUtils.lerp(base, h, smooth(nearest, 0, 3));
+}
 export const blocked = (x, z) =>
+  (z > 10 && z < 25 && abs(x) < 6) ||
   road(x, z) < 3.3 ||
   footprint(x, z, 2.5) ||
   (z < -151 && abs(x + 50) < 25) ||
-  places.some(([a, b]) => abs(x - a) < 6 && abs(z - b) < 6) ||
-  towers.some(([a, b]) => hypot(x - a, z - b) < 7) ||
+  sites.some(([a, b, r]) => Math.max(abs(x - a), abs(z - b)) < r + 2.5) ||
   abs(z) < 2 ||
   abs(z - 54) < 2 ||
   abs(abs(x - river(z)) - 11) < 1.8;
@@ -96,7 +131,25 @@ const courtFixtures = districts
       Array.from({ length: 4 }, (_, i) => [x + side * 3.49, z + 1.61 + i * 8.03]),
     ),
   );
+// Neighbourhood buckets keep collision queries independent of total forest size.
+const props = new Map();
+const cell = (i, j) => i + 1024 * j;
+function register(x, z, r) {
+  const item = { x, z, r2: r * r };
+  for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++)
+    for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) {
+      const key = cell(i, j);
+      if (!props.has(key)) props.set(key, []);
+      props.get(key).push(item);
+    }
+}
 export function solid(x, z) {
+  if (
+    props
+      .get(cell(Math.floor(x / 4), Math.floor(z / 4)))
+      ?.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < p.r2)
+  )
+    return true;
   if (z < -seam) {
     const d = -z - seam;
     return (
@@ -105,7 +158,13 @@ export function solid(x, z) {
       gates.some((k) => abs(k - d) < 1 && abs(abs(x - stream(k)) - 9) < 1)
     );
   }
-  if (bridge(x, z)) return false;
+  if (bridge(x, z)) {
+    const center = z < 0 ? -134 : 148,
+      dx = abs(x - river(center)),
+      dz = z - center;
+    return abs(dz) > 2.03 && !(dz > 0 && dz < 7 && dx < 2.58);
+  }
+  if (abs(x + 48) < 13 && abs(abs(z) - 1.41) < 0.41) return true;
   if (z < -190 && z > -285 && abs(x + 50) < 18) return true;
   if (z < -165 && spires.some(([a, b, , r]) => hypot(x - a, z - b) < r)) return true;
   if (
@@ -126,10 +185,7 @@ export function solid(x, z) {
       (z > 2.67 && ((x < 0.2 && (x > -3.35 || x < -4.55)) || x > 2.98)))
   )
     return true;
-  return (
-    places.some(([a, b]) => abs(x - a) < 4.5 && abs(z - b) < 4.5) ||
-    towers.some(([a, b]) => hypot(x - a, z - b) < 5)
-  );
+  return sites.some(([a, b, r]) => Math.max(abs(x - a), abs(z - b)) < r * 0.86 + 0.32);
 }
 
 function ground(scene, rock, soft, field) {
@@ -211,7 +267,8 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
   await yieldUI();
   understory(scene, time, height, pool, blocked);
   await yieldUI();
-  await grove(scene, time, height, blocked, trees, relief, branches, yieldUI, spires);
+  props.clear();
+  await grove(scene, time, height, blocked, trees, relief, branches, yieldUI, spires, register);
   await yieldUI();
   const box = new T.BoxGeometry(),
     round = new T.CylinderGeometry(1, 1, 1, 12);
@@ -313,6 +370,7 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
     put(blade, "grass", i % 3 ? 0xa69b39 : 0xe3c476, x, y - 0.05, z, h, h, h, rand() * 6);
   }
   function boulder(x, z, r) {
+    register(x, z, r * 0.89 + 0.24);
     const y = height(x, z);
     put(
       stone,
@@ -351,11 +409,12 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
   for (let i = 0; i < 78; i++) {
     const x = rand() * 42 - 21,
       z = rand() * 42 - 21;
-    if (hypot(x, z) < 13 || (z > 6 && z < 26 && x > -1 && x < 18) || blocked(x, z)) continue;
+    if (hypot(x, z) < 13 || (z > 6 && z < 26 && x > -7 && x < 18) || blocked(x, z)) continue;
     boulder(x, z, 0.4 + rand() * 1.69);
   }
   for (const [x, z] of stones) put(stone, "stone", 0xa28973, x, -0.06, z, 0.38, 0.17, 0.32, z);
   function lantern(x, z, s) {
+    register(x, z, 0.4 * s + 0.26);
     const y = height(x, z);
     for (const [a, r, h] of [
       [0.09, 0.41, 0.22],
@@ -505,6 +564,7 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
   // Gate to the river walk. Twin lintels, finials and stone footings.
   for (const x of [-35, -61]) {
     for (const s of [-1, 1]) {
+      register(x, s * 2.12, 0.6);
       put(round, "plain", 0xae3117, x, -10.24, s * 2.12, 0.213, 5.4, 0.213);
       put(round, "stone", 0x454146, x, -12.31, s * 2.12, 0.27, 1.34, 0.27);
       put(box, "wood", 0x552818, x, -7.63, s * 2.12, 0.62, 0.24, 0.66);
@@ -522,12 +582,13 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
       x = river(z) + (i % 2 ? 1 : -1) * (7.65 + rand() * 0.86);
     if (abs(z) < 1.8) continue;
     const r = rand() * 0.63 + 0.28;
+    register(x, z, r + 0.22);
     put(stone, "stone", 0x958979, x, height(x, z) - 0.07, z, r, r * 0.66, r * 0.74, z);
     put(blade, "grass", 0x8b953e, x, height(x, z), z, 0.56, 0.67, 0.56, i);
   }
   await yieldUI();
   await autumn(scene, time, put, box, round, stone, height, rock, soft, yieldUI);
-  buildTowns(put, box, round, height, scene);
+  buildTowns(put, box, round, height, scene, register);
   bankGarden(put, stone, height);
   await yieldUI();
   cascades(scene, time, put, spires, field);
@@ -576,12 +637,18 @@ export function clearance(x, z) {
     if (d < 5) obstacle(d, height(u, v) + 9.3, 5);
   }
   for (const [u, v] of towers) {
-    const d = hypot(x - u, z - v) - 6;
+    const d = Math.max(abs(x - u), abs(z - v)) - 6.9;
     if (d < 10) obstacle(d, height(u, v) + 26, 10);
   }
-  for (const [u, v, , type] of ward) {
-    const d = Math.max(abs(x - u) - (type === 5 ? 12 : 6), abs(z - v) - (type === 5 ? 9 : 6));
-    if (d < 6) obstacle(d, height(u, v) + [7, 11, 8, 12, 25, 22][type], 6);
+  for (const [u, v, a, type] of ward) {
+    const dx = x - u,
+      dz = z - v;
+    if (abs(dx) > 21 || abs(dz) > 21) continue;
+    const d = Math.max(
+      abs(dx * cos(a) - dz * sin(a)) - (type === 5 ? 12 : 6),
+      abs(dx * sin(a) + dz * cos(a)) - (type === 5 ? 9 : 5.5),
+    );
+    if (d < 6) obstacle(d, height(u, v) + [7, 11, 8, 12, 27, 22][type], 6);
   }
   if (z < -170) for (const [a, b, y, r] of spires) obstacle(hypot(x - a, z - b) - r, y + 2, 10);
   if (abs(x + 50) < 21 && z < -167 && z > -281) {

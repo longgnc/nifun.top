@@ -7,9 +7,11 @@ import { WebSocket } from "ws";
 import { attachWorld } from "./world.mjs";
 const origin = "http://localhost";
 const nonce = () => randomBytes(16).toString("hex");
-async function room(t) {
+import { DatabaseSync } from "node:sqlite";
+import { defaultCrowd, lifetime } from "../src/world/population.js";
+async function room(t, db) {
   const server = createServer();
-  attachWorld(server, origin);
+  attachWorld(server, origin, db);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const url = "ws://127.0.0.1:" + server.address().port + "/api/garden/world";
@@ -108,4 +110,49 @@ test("拒绝跨站连接", async (t) => {
   const ws = new WebSocket(url, { origin: "https://other.example" });
   const [err] = await once(ws, "error");
   assert.match(err.message, /403/);
+});
+test("NPC 按窗口 ID 保存和校验，公开人数不累加，退出时回收", async (t) => {
+  const { join } = await room(t),
+    key = nonce(),
+    a = await join(key),
+    b = await join(key);
+  assert.deepEqual(a.prefs, defaultCrowd);
+  const set = (socket, count, shared, enabled = true) =>
+    socket.send({ op: "settings", enabled, shared, count });
+  set(a, 100, true);
+  await a.next("notice");
+  set(a, 4, false);
+  assert.equal((await a.next("settings")).prefs.count, 4);
+  assert.equal(b.queue.length, 0);
+  set(a, 6, true);
+  assert.equal((await b.next("population")).shared, 6);
+  set(b, 3, true);
+  await b.next("settings");
+  const c = await join();
+  assert.equal(c.shared, 6);
+  a.ws.close();
+  assert.equal((await c.next("population")).shared, 3);
+  const d = await join(key);
+  assert.equal(d.id, a.id);
+  assert.equal(d.prefs.count, 6);
+  assert.equal((await c.next("population")).shared, 6);
+  set(d, 6, true, false);
+  assert.equal((await c.next("population")).shared, 3);
+  assert.ok(c.queue.every((m) => !m.prefs));
+});
+test("清理已过期的身份记录，保留未过期配置", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  await room(t, db);
+  const put = db.prepare("INSERT INTO world_profiles VALUES(?,1,0,10,?)");
+  put.run("old", Date.now() - lifetime);
+  put.run("new", Date.now());
+  await room(t, db);
+  assert.deepEqual(
+    db
+      .prepare("SELECT id FROM world_profiles")
+      .all()
+      .map((r) => r.id),
+    ["new"],
+  );
+  db.close();
 });

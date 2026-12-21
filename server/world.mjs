@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
 import { movesFor } from "../src/world/moves.js";
 
+import { DatabaseSync } from "node:sqlite";
+import { defaultCrowd, validCrowd, lifetime } from "../src/world/population.js";
 const limit = 48;
 const motions = new Set([
   "IdleC",
@@ -61,7 +63,27 @@ const idFor = (key, slot) =>
     .update(key + ":" + slot)
     .digest("hex")
     .slice(0, 10);
-export function attachWorld(server, origin) {
+export function attachWorld(server, origin, database) {
+  const db = database ?? new DatabaseSync(":memory:");
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS world_profiles(id TEXT PRIMARY KEY,enabled INTEGER,shared INTEGER,count INTEGER,seen INTEGER);CREATE INDEX IF NOT EXISTS world_seen ON world_profiles(seen)",
+  );
+  const read = db.prepare("SELECT enabled,shared,count FROM world_profiles WHERE id=? AND seen>?");
+  const save = db.prepare(
+    "INSERT OR REPLACE INTO world_profiles(id,enabled,shared,count,seen) VALUES (?,?,?,?,?)",
+  );
+  const purge = db.prepare("DELETE FROM world_profiles WHERE seen<=?");
+  function persist(id, p) {
+    save.run(id, +p.enabled, +p.shared, p.count, Date.now());
+  }
+  function restore(id) {
+    const row = read.get(id, Date.now() - lifetime);
+    const prefs = row
+      ? { enabled: !!row.enabled, shared: !!row.shared, count: row.count }
+      : defaultCrowd;
+    persist(id, prefs);
+    return prefs;
+  }
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   const players = new Map(),
     dirty = new Map();
@@ -74,6 +96,23 @@ export function attachWorld(server, origin) {
     const data = JSON.stringify(packet);
     for (const { ws } of players.values()) if (ws !== except) send(ws, data);
   }
+  // Public residents occupy shared route slots. A new visitor never multiplies the crowd.
+  let shared = 0;
+  function sync() {
+    const n = Math.max(
+      0,
+      ...Array.from(players.values(), ({ prefs: p }) => (p.enabled && p.shared ? p.count : 0)),
+    );
+    if (n === shared) return;
+    shared = n;
+    broadcast({ op: "population", shared });
+  }
+  function sweep() {
+    for (const [id, p] of players) persist(id, p.prefs);
+    purge.run(Date.now() - lifetime);
+  }
+  sweep();
+  const cleanup = setInterval(sweep, 3600000);
   const frames = setInterval(() => {
     if (!dirty.size) return;
     broadcast({ op: "frames", rows: [...dirty.values()] });
@@ -90,6 +129,8 @@ export function attachWorld(server, origin) {
     }
   }, 15000);
   server.on("close", () => {
+    clearInterval(cleanup);
+    if (!database) db.close();
     clearInterval(ping);
     clearInterval(frames);
     wss.close();
@@ -119,7 +160,9 @@ export function attachWorld(server, origin) {
     ws.on("close", () => {
       clearTimeout(hello);
       if (!player || players.get(player.id)?.ws !== ws) return;
+      if (db.isOpen) persist(player.id, players.get(player.id).prefs);
       players.delete(player.id);
+      sync();
       dirty.delete(player.id);
       broadcast({ op: "leave", id: player.id });
     });
@@ -154,10 +197,14 @@ export function attachWorld(server, origin) {
         let spot = 0;
         while (spots.has(spot)) spot++;
         player = { id: idFor(m.key, slot), name: "", pose: null };
+        const prefs = restore(player.id);
         send(
           ws,
           JSON.stringify({
             op: "welcome",
+            prefs,
+            shared,
+            clock: Date.now(),
             slot,
             spot,
             id: player.id,
@@ -165,10 +212,21 @@ export function attachWorld(server, origin) {
           }),
         );
         broadcast({ op: "enter", data: player });
-        players.set(player.id, { ws, page: m.page, spot, data: player });
+        players.set(player.id, { ws, page: m.page, spot, data: player, prefs });
+        sync();
         return;
       }
       if (players.get(player.id)?.ws !== ws) return;
+      if (m?.op === "settings") {
+        if (!validCrowd(m)) return send(ws, JSON.stringify({ op: "notice", text: "NPC 设置无效" }));
+        const { enabled, shared, count } = m,
+          prefs = { enabled, shared, count };
+        persist(player.id, prefs);
+        players.get(player.id).prefs = prefs;
+        sync();
+        send(ws, JSON.stringify({ op: "settings", prefs }));
+        return;
+      }
       if (m?.op === "chat") {
         const text =
           typeof m.text === "string"

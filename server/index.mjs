@@ -179,7 +179,7 @@ export function gardenServer({ file, account, origin }) {
     }
   });
   server.on("close", () => db.close());
-  attachWorld(server,origin);
+  attachWorld(server,origin,db);
   return server;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

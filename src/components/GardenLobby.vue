@@ -1,10 +1,17 @@
 <script setup>
 import { ref, shallowRef, computed, nextTick, watch, onBeforeUnmount, onMounted } from "vue";
 import { joinWorld, nickname, activity } from "../world/lobby.js";
+import { defaultCrowd, maxCrowd, population } from "../world/population.js";
 import GardenMap from "./GardenMap.vue";
 const emit = defineEmits(["release", "focus", "spawn"]);
 const hud = shallowRef({ tags: [], others: [], status: "连接中" });
 const mini = ref();
+const prefs = ref({ ...defaultCrowd });
+const publicCount = computed(() => hud.value.residents?.shared ?? 0);
+function saveCrowd() {
+  if (lobby?.settings(prefs.value)) return close();
+  error.value = "正在重连，请稍后再保存";
+}
 const panel = ref(""),
   input = ref(),
   draft = ref(""),
@@ -58,6 +65,27 @@ onBeforeUnmount(() => {
   window.removeEventListener("pageshow", resume);
   disconnect();
 });
+// Only show one name when two heads project to the same spot. Give the speaker priority.
+const labels = computed(() => {
+  const tags = hud.value.tags,
+    placed = tags.filter((t) => !t.player.npc);
+  const crowd = tags
+    .filter((t) => t.player.npc)
+    .sort((a, b) => Number(!!b.player.speech) - Number(!!a.player.speech));
+  for (const t of crowd) {
+    const width = window.innerWidth / 100,
+      height = window.innerHeight / 100;
+    const margin = (t.player.speech ? 88 : 45) / width;
+    const x = Math.min(100 - margin, Math.max(margin, t.x));
+    if (
+      t.y * height < 60 ||
+      placed.some((k) => Math.abs(k.x - x) * width < 87 && Math.abs(k.y - t.y) * height < 32)
+    )
+      continue;
+    placed.push({ ...t, x });
+  }
+  return placed;
+});
 const players = computed(() => {
   const { me, others } = hud.value;
   if (!me) return hud.value.offline ? [{ ...hud.value.offline, color: "#ffcc67" }] : [];
@@ -84,6 +112,7 @@ async function show(type) {
   panel.value = type;
   draft.value = type === "name" ? hud.value.me?.name || "" : "";
   error.value = "";
+  if (type === "settings") prefs.value = { ...hud.value.residents.prefs };
   if (type === "chat") {
     folded.value = false;
     unread.value = 0;
@@ -126,6 +155,7 @@ function key(e) {
     close();
     return true;
   }
+  if (panel.value === "settings") return true;
   if (e.target.tagName === "INPUT") return true;
   if (e.code === "KeyM") {
     e.preventDefault();
@@ -144,17 +174,26 @@ defineExpose({
   key,
   mapOpen: () => panel.value === "map",
   peers: () => lobby?.peers,
+  residents: () => lobby?.residents,
   tick: (...args) => lobby?.tick(...args),
 });
 </script>
 <template>
   <div
-    v-for="tag in hud.tags"
+    v-for="tag in labels"
     :key="tag.player.id"
     class="peer-tag"
+    :class="{ resident: tag.player.npc }"
     :style="{ left: tag.x + '%', top: tag.y + '%' }"
   >
-    {{ nickname(tag.player) }} <small>{{ tag.ready ? activity(tag.player.pose) : "加载中" }}</small>
+    <template v-if="tag.player.npc">
+      <span v-if="tag.player.speech" class="speech">{{ tag.player.speech }}</span>
+      <small>NPC</small> {{ tag.player.name }}
+    </template>
+    <template v-else
+      >{{ nickname(tag.player) }}
+      <small>{{ tag.ready ? activity(tag.player.pose) : "加载中" }}</small></template
+    >
   </div>
   <button
     v-show="panel !== 'map'"
@@ -205,9 +244,28 @@ defineExpose({
       <button class="atlas-btn" @click="show('map')" aria-label="在线玩家">
         <i :class="{ live: hud.me }"></i>{{ hud.me ? players.length + " 人在线" : hud.status }}
       </button>
+      <button class="gear" title="漫游设置 · NPC" aria-label="漫游设置" @click="show('settings')">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
+          <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+          <circle cx="9.5" cy="7" r="2.5" />
+          <circle cx="14.5" cy="17" r="2.5" />
+        </svg>
+      </button>
     </div>
   </section>
-  <div v-if="panel === 'name' || panel === 'map'" class="curtain" @click.self="close">
+  <div
+    v-if="panel === 'name' || panel === 'map' || panel === 'settings'"
+    class="curtain"
+    @click.self="close"
+  >
     <form v-if="panel === 'name'" class="identity" @submit.prevent="submit">
       <header>漫游名号<button type="button" @click="close">×</button></header>
       <p>ID {{ hud.me?.id }} · 本浏览器保存</p>
@@ -221,6 +279,51 @@ defineExpose({
       />
       <p>{{ error || "最多 12 字，所有在线玩家可见" }}</p>
       <button class="save">保存</button>
+    </form>
+    <form
+      v-else-if="panel === 'settings'"
+      class="identity preferences"
+      @submit.prevent="saveCrowd"
+      role="dialog"
+      aria-label="漫游设置"
+    >
+      <header>漫游设置<button type="button" @click="close" aria-label="关闭设置">×</button></header>
+      <p>{{ hud.me ? "ID " + hud.me.id + " · 按当前身份保存" : hud.status }}</p>
+      <div class="row">
+        场景 NPC<button
+          type="button"
+          class="switch"
+          role="switch"
+          aria-label="启用 NPC"
+          :aria-checked="prefs.enabled"
+          @click="prefs.enabled = !prefs.enabled"
+        >
+          <span />
+        </button>
+      </div>
+      <fieldset :disabled="!prefs.enabled">
+        <div class="visibility">
+          <button type="button" :aria-pressed="!prefs.shared" @click="prefs.shared = false">
+            仅自己可见
+          </button>
+          <button type="button" :aria-pressed="prefs.shared" @click="prefs.shared = true">
+            全局可见
+          </button>
+        </div>
+        <label class="row" for="npc-count"
+          >NPC 数量 <strong>{{ prefs.count }} 位</strong></label
+        >
+        <input id="npc-count" type="range" min="1" :max="maxCrowd" v-model.number="prefs.count" />
+      </fieldset>
+      <p v-if="error">{{ error }}</p>
+      <p v-else-if="!prefs.enabled">关闭后隐藏所有 NPC，仍能看见在线玩家。</p>
+      <p v-else>
+        {{
+          prefs.shared ? "在线时与其他玩家共享，多人开启取最高数量。" : "自己添加的 NPC 仅你可见。"
+        }}<br />当前全局 {{ publicCount }} 位 · 本地共
+        {{ population(hud.residents.prefs, publicCount) }} 位
+      </p>
+      <button class="save" :disabled="!hud.me">保存设置</button>
     </form>
     <GardenMap v-else :players="players" :paint="paint" :status="hud.status" @close="close" />
   </div>
@@ -245,6 +348,100 @@ defineExpose({
   padding: 3px 10px;
   text-shadow: 0 1px 3px #331c12;
   box-shadow: 0 1px 6px #1c18152b;
+}
+.peer-tag.resident {
+  background: #223029bb;
+  color: #fff5dc;
+  font-size: 12px;
+  padding: 2px 8px;
+}
+.peer-tag.resident small {
+  color: #bbdbc2;
+  margin: 0 3px 0 0;
+  font: 10px system-ui;
+}
+.speech {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  background: #ffefd7f5;
+  color: #362415;
+  padding: 6px 11px;
+  border-radius: 10px;
+  text-shadow: none;
+}
+.gear {
+  display: grid;
+  place-items: center;
+  color: #f7dbaf;
+}
+.preferences {
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.preferences .row,
+.visibility {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.preferences .row {
+  font-size: 14px;
+}
+.preferences fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.preferences fieldset:disabled,
+.preferences .save:disabled {
+  opacity: 0.45;
+}
+.visibility {
+  margin: 14px 0;
+  background: #160e0999;
+  padding: 3px;
+  border-radius: 10px;
+}
+.visibility button {
+  flex: 1;
+}
+.visibility [aria-pressed="true"] {
+  color: #ffe3b8;
+  background: #73523b;
+}
+.preferences strong {
+  color: #ffdcac;
+}
+.preferences input[type="range"] {
+  cursor: pointer;
+  height: 26px;
+  padding: 0;
+  accent-color: #ecbb85;
+  margin: 5px 0 0;
+}
+.preferences .switch {
+  background: #675d55;
+  padding: 3px;
+  border-radius: 16px;
+  width: 42px;
+}
+.switch span {
+  display: block;
+  border-radius: 50%;
+  background: #fff9e9;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.18s;
+}
+.preferences .switch[aria-checked="true"] {
+  background: #a45331;
+}
+.switch[aria-checked="true"] span {
+  transform: translateX(18px);
 }
 .peer-tag small,
 header small {
@@ -499,6 +696,13 @@ canvas {
     font-size: 10px;
     top: 3px;
     left: 3px;
+  }
+  .strip {
+    gap: 0;
+    font-size: 12px;
+  }
+  .strip button {
+    padding-inline: 6px;
   }
   .world-dock:not(.writing) {
     max-width: calc(94vw - clamp(94px, 24vw, 135px));
