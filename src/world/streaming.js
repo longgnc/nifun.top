@@ -1,3 +1,4 @@
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 // Each task reports a weighted share of actual downloads, then shader setup.
 // Some CDNs strip Content-Length. Complete those jobs at decode, not on a timer.
 export function meter(report = () => {}) {
@@ -64,20 +65,48 @@ export function avatarCache(loader) {
     }
     return requests.get(id);
   }
+  // Keep the parsed source pristine. Each visitor owns a skeleton, mixer and
+  // materials while textures and vertex buffers are shared across instances.
+  const templates = new Map(),
+    shared = new WeakSet();
   async function get(id, notify = () => {}) {
-    const job = bytes(id, "high");
-    job.notify = notify;
-    notify(job.progress);
-    try {
-      const payload = await job.promise;
-      if (closed) throw new Error("World disposed");
-      const data = await loader.parseAsync(payload, "/assets/avatars/");
-      consumed.add(id);
-      notify(1);
-      return data;
-    } finally {
-      requests.delete(id);
+    if (!templates.has(id)) {
+      const job = bytes(id, "high");
+      templates.set(
+        id,
+        job.promise
+          .then(async (payload) => {
+            if (closed) throw new Error("World disposed");
+            const data = await loader.parseAsync(payload, "/assets/avatars/");
+            data.scene.traverse((o) => {
+              if (o.geometry) shared.add(o.geometry);
+            });
+            consumed.add(id);
+            return data;
+          })
+          .catch((error) => {
+            templates.delete(id);
+            throw error;
+          })
+          .finally(() => requests.delete(id)),
+      );
     }
+    const job = requests.get(id);
+    if (job) {
+      job.notify = notify;
+      notify(job.progress);
+    }
+    const data = await templates.get(id);
+    if (closed) throw new Error("World disposed");
+    const scene = clone(data.scene);
+    scene.traverse((o) => {
+      if (o.material)
+        o.material = Array.isArray(o.material)
+          ? o.material.map((m) => m.clone())
+          : o.material.clone();
+    });
+    notify(1);
+    return { scene, animations: data.animations };
   }
   // Speculation only retains compressed GLBs. Skinning, image decoding and GPU
   // allocation stay out of the flight loop. Limit to one low priority request.
@@ -119,6 +148,7 @@ export function avatarCache(loader) {
     if (idle) (window.cancelIdleCallback || window.clearTimeout)(idle);
     for (const job of requests.values()) job.abort.abort();
     requests.clear();
+    templates.clear();
   }
-  return { get, warm, dispose };
+  return { get, warm, dispose, shared };
 }

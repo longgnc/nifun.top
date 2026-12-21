@@ -1,4 +1,5 @@
 <script setup>
+import GardenLobby from "./GardenLobby.vue";
 import { movesFor, boundAction } from "../world/moves.js";
 import { computed } from "vue";
 import { soundscape } from "../world/soundscape.js";
@@ -170,6 +171,10 @@ const keys = [
   "ArrowLeft",
   "ArrowRight",
 ];
+const lobby = ref();
+function focusPanel() {
+  panel.value?.focus({ preventScroll: true });
+}
 let world,
   observer,
   frame,
@@ -229,6 +234,7 @@ function release() {
 function enter() {
   if (lifted.value || !ready.value) return;
   rect = anchor.value.getBoundingClientRect();
+  world.controls.spawn(0);
   lifted.value = expanded.value = true;
   syncAudio();
   world.target.set(0, 0);
@@ -300,7 +306,9 @@ function tick(now) {
     light: props.light,
     quality: quality.value,
     switching: switching.value,
+    peers: lobby.value?.peers(),
   });
+  if (expanded.value) lobby.value?.tick(status, rider.value, beast.value, now);
   if (expanded.value) sound?.update(status, props.light);
   pixels.value = status.resolution;
   mode.value = status.state;
@@ -312,7 +320,9 @@ function tick(now) {
 }
 function key(e) {
   if (!expanded.value) return;
-  if (e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.tagName === "SELECT" && e.code !== "KeyM") return;
+  if (lobby.value?.key(e)) return;
   if (e.key === "Escape" && touring.value) {
     e.preventDefault();
     world.controls.manual();
@@ -531,6 +541,12 @@ onBeforeUnmount(() => {
           </svg>
         </button>
         <template v-if="expanded">
+          <GardenLobby
+            ref="lobby"
+            @release="release"
+            @focus="focusPanel"
+            @spawn="world.controls.spawn($event)"
+          />
           <div class="valley-bar">
             <nav aria-label="漫游模式">
               <button :disabled="mode === 'launch' || mode === 'land'" @click="switchRide">
@@ -639,8 +655,8 @@ onBeforeUnmount(() => {
           <div class="valley-help" :class="{ aloft: mode === 'sword' }">
             拖动环视 · 滚轮缩放 · C 切换角色 ·
             {{ mode === "walk" ? "WASD / 方向键移动" : "WASD 移动" }} ·
-            {{ mode === "walk" ? "Shift 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} ·
-            Esc 返回
+            {{ mode === "walk" ? "Shift 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} · M
+            地图 · Esc 返回
           </div>
           <a
             v-if="isRider(rider) && beast === 'mystic' && mode !== 'walk'"

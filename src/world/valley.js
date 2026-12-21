@@ -49,7 +49,7 @@ const stones = Array.from({ length: 11 }, (_, i) => [
   2.42 + i * 0.228 + sin(i * 1.8) * 0.174,
   5.37 + i * 0.57,
 ]);
-const trunks = [
+export const trunks = [
   [6.99, 4.21],
   [-6, -1],
   [7, -7],

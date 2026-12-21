@@ -93,7 +93,7 @@ export default ({ mode }) =>
     ],
     server: {
       port: 3000,
-      proxy: { "/api/garden/": "http://127.0.0.1:17836" },
+      proxy: { "/api/garden/": { target:"http://127.0.0.1:17836", ws:true } },
       open: true,
     },
     resolve: {
