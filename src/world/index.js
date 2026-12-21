@@ -15,6 +15,7 @@ import cedarUrl from "../assets/garden/cedar.webp";
 import mineralUrl from "../assets/garden/mineral.webp";
 import { atmosphere } from "./atmosphere";
 import { valley } from "./valley";
+import { visitors } from "./peers.js";
 import { pilot } from "./roam";
 
 export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), report, signal) {
@@ -120,6 +121,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
   const select = visibility(scene, soft);
   await yieldUI();
   const riders = new Map([[initial, equipped.a]]);
+  const guests = visitors(scene, files, soft);
   const controls = pilot(camera, canvas, riders.get(initial), scene);
   let disposed = false;
   async function switchRider(id, progress) {
@@ -190,7 +192,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
     },
     controls,
     target,
-    draw({ dt, elapsed, amount, motion, expanded, light, quality, switching }) {
+    draw({ dt, elapsed, amount, motion, expanded, light, quality, switching, peers }) {
       if (day !== light) {
         sky.theme(light);
         day = light;
@@ -215,6 +217,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
       if (canvas.width !== width || canvas.height !== height)
         renderer.setSize(width, height, false);
       const frame = controls.update(time.value, dt, amount, hover, expanded);
+      frame.tags = guests.draw(frame.acoustics ? peers : null, camera, time.value, dt);
       scene.userData.autumn(camera.position);
       sky.update(camera, frame.wake, amount > 0, renderer);
       select(
@@ -230,6 +233,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
     },
     dispose() {
       disposed = true;
+      guests.clear();
       files.dispose();
       scene.userData.mineralField.dispose();
       lens?.dispose();

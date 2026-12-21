@@ -48,10 +48,13 @@ export function pilot(camera, canvas, actor, scene) {
     velocity.setScalar(0);
     steering = turnSpeed = 0;
   }
+  let spot = 0;
   function home() {
     tour = -1;
     clear();
-    pos.set(4.54, floor(4.54, 11.65), 11.65);
+    const x = 4.54 - (spot % 7) * 1.42,
+      z = 11.65 + Math.floor(spot / 7) * 1.65 + (spot % 2) * 0.65;
+    pos.set(x, floor(x, z), z);
     yaw = atan2(pos.x, pos.z);
     angle = yaw + PI;
     pitch = -0.145;
@@ -197,7 +200,20 @@ export function pilot(camera, canvas, actor, scene) {
       state,
       climb: velocity.y,
     });
-    acoustics = { pos, yaw, phase, speed, bank, climb: velocity.y, ground, ...cues };
+    acoustics = {
+      pos,
+      yaw,
+      angle,
+      forward,
+      right,
+      run: sprint,
+      phase,
+      speed,
+      bank,
+      climb: velocity.y,
+      ground,
+      ...cues,
+    };
     return { altitude: Math.max(0, pos.y - ground), wake: phase * Math.min(1, speed / 22) };
   }
   function chase() {
@@ -245,6 +261,10 @@ export function pilot(camera, canvas, actor, scene) {
   home();
   return {
     clear,
+    spawn(index) {
+      spot = index;
+      if (started && state === "walk" && Math.hypot(pos.x - 4.54, pos.z - 11.65) < 0.02) home();
+    },
     manual,
     home,
     toggle,

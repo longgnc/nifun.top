@@ -43,7 +43,7 @@ export function traveller(gltf, scene, id, weapon) {
     left = 0,
     lean = 0;
   const { damp, smoothstep } = T.MathUtils;
-  function play(name, rate, dt) {
+  function play(name, rate, dt, remoteTime) {
     const next = actions[name] || actions[name.split("_")[0]] || actions.IdleC;
     if (next !== current) {
       const sync =
@@ -66,7 +66,12 @@ export function traveller(gltf, scene, id, weapon) {
       if (action === current) continue;
       if (!action.enabled && action.isScheduled()) action.stop();
     }
-    current.setEffectiveTimeScale(rate);
+    if (remoteTime !== undefined) {
+      const duration = current.getClip().duration;
+      current.time = gesture ? Math.min(remoteTime, duration - 0.0001) : remoteTime % duration;
+      current.paused = false;
+    }
+    current.setEffectiveTimeScale(remoteTime === undefined ? rate : 0);
     mixer.update(dt);
   }
   function perform(name) {
@@ -91,7 +96,11 @@ export function traveller(gltf, scene, id, weapon) {
       clip = "Ride";
       rate = 1;
     }
-    play(clip, rate, dt);
+    if (frame.clip && Object.hasOwn(actions, frame.clip)) {
+      clip = frame.clip;
+      gesture = /^(IdleC|Walk|Run|Ride)/.test(clip) ? "" : clip;
+    }
+    play(clip, rate, dt, frame.remoteTime);
     const lift = smoothstep(phase, 0.08, 0.78),
       hop = Math.sin(Math.PI * smoothstep(phase, 0.13, 0.94));
     const glide = phase * Math.min(1, speed / 24);
@@ -137,6 +146,7 @@ export function traveller(gltf, scene, id, weapon) {
     const cycle = current.time / current.getClip().duration;
     return {
       clip: current.getClip().name,
+      time: current.time,
       stride: /^(Walk|Run)/.test(clip) ? Math.floor(cycle * 2) : -1,
       jumping: gesture === "Jump",
       mount: beast?.kind || id,

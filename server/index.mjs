@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import process from "node:process";
+import {attachWorld} from "./world.mjs";
 import { createServer } from "node:http";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -178,6 +179,7 @@ export function gardenServer({ file, account, origin }) {
     }
   });
   server.on("close", () => db.close());
+  attachWorld(server,origin);
   return server;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

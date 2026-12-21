@@ -2,7 +2,15 @@
 
 服务使用 Node.js 24 内置的 node:sqlite。管理入口在关于页。不要把数据库、管理密钥或密钥摘要放进前端、Git 或静态站目录。
 
+## 联机漫游
+
+点击进入庭院后，浏览器通过同源 `/api/garden/world` 建立 WebSocket 连接。实例内存中最多同时容纳 48 位玩家，首页预览不占名额。请将两处 Nginx 入口的 Upgrade 请求转发到同一个 Node 进程。多人状态、轨迹和发言不写数据库，客户端本次会话最多显示 60 条消息。新玩家不接收历史发言。每条限 120 字，发言间隔至少 0.9 秒。
+
+浏览器保留随机密钥和各窗口名号。服务器根据密钥和空闲序号分配公开 ID。新的独立浏览器配置、隐私窗口或清空站点数据会得到新 ID。公开名号可以重复，数字和字母组成的 ID 用于区分同名玩家。匿名漫游不提供账号认证。
+
 ## 本地运行
+
+先在仓库根目录运行 `npm ci --prefix server --omit=dev --ignore-scripts` 安装 WebSocket 依赖。运行 `node --test server/world.test.mjs tests/garden.test.mjs` 检查联机和后台。
 
 
 在仓库外建立私有目录并将 GARDEN_DATA 指向它，另设 GARDEN_ORIGIN 为实际前端地址。首次配置使用以下命令生成 admin 账号和随机密码，仅在私有终端显示一次。
@@ -15,7 +23,7 @@ node server/index.mjs
 
 ## 生产运行
 
-本目录的 systemd 和 Nginx 示例适用于当前本机隧道架构。前端 dist、server/index.mjs、package.json 和 src/assets/publicCollections.js 放在同一版目录下，current 软链接指向该版本。服务通过 LoadCredential 读取摘要，使用受保护的 StateDirectory 存放 garden.sqlite。沿用 admin.sha256 文件名以兼容现有服务配置，内容已变为包含账号、随机盐和 scrypt 摘要的 JSON。升级或换密时用上面的 credentials 函数生成新文件并原子替换 /etc/nifun-garden/admin.sha256，权限 0600，重启服务。服务重启会清空会话。备份收藏可使用 SQLite 在线备份或在停止写入后备份数据库。
+本目录的 systemd 和 Nginx 示例适用于当前本机隧道架构。前端 dist、server 目录及其生产依赖、package.json、src/world/moves.js 和 src/assets/publicCollections.js 放在同一版目录下，current 软链接指向该版本。服务通过 LoadCredential 读取摘要，使用受保护的 StateDirectory 存放 garden.sqlite。沿用 admin.sha256 文件名以兼容现有服务配置，内容已变为包含账号、随机盐和 scrypt 摘要的 JSON。升级或换密时用上面的 credentials 函数生成新文件并原子替换 /etc/nifun-garden/admin.sha256，权限 0600，重启服务。服务重启会清空会话。备份收藏可使用 SQLite 在线备份或在停止写入后备份数据库。
 
 Nginx 为主域名增加独立路由，音乐和旧资源沿用原服务。原隧道配置中的 `.nifun.top` 同时包含主域名和子域名。独立主域名启用时，原规则只匹配 `*.nifun.top`。变更前后执行 nginx -t 并核对主站、子域名、/api/garden/library 与音乐分段请求。
 
