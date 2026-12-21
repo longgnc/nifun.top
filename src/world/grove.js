@@ -1,5 +1,5 @@
 import { orchardTree } from "./branches.js";
-import { ward } from "./atlas.js";
+import { shrine, ward } from "./atlas.js";
 import * as T from "three";
 const { sin, cos, PI } = Math;
 const v = (...xyz) => new T.Vector3(...xyz);
@@ -311,6 +311,10 @@ export async function grove(
         z = -245 + cluster() * 61;
       const r = 2.4 + cluster() * 6.6;
       const top = Math.max(-4, height(x, z) + 8 + cluster() * 17);
+      if (Math.hypot(x - shrine[0], z - shrine[1]) < r + 8.7) {
+        for (let k = 0; k < 7; k++) cluster();
+        continue;
+      }
       spires.push([x, z, top, r]);
       for (let j = 0; j < 6; j++) {
         const a = j * 2.4;

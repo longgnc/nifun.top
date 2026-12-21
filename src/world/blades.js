@@ -1,3 +1,4 @@
+import { burnish, inlay } from "./goldsmith.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -272,6 +273,11 @@ export function mount(id) {
     pin(0, -1.396, 0.071, 0.047, accent);
     put(new T.TorusGeometry(0.083, 0.012, 8, 28).rotateX(Math.PI / 2), rim, 0, 0, -1.53);
   }
+  lacquer.side = enamel.side = T.DoubleSide;
+  burnish(rim, 0.96);
+  burnish(enamel, 0.44);
+  burnish(lacquer, 0.245);
+  inlay({ put, pin, thunder, rim, core, enamel, lacquer, accent });
   for (const [material, geos] of parts) {
     const mesh = new T.Mesh(mergeGeometries(geos), material);
     root.add(mesh);
@@ -293,15 +299,21 @@ export function mount(id) {
     trails.push(ribbon);
   }
   function flow(t, speed, turn) {
+    core.color
+      .setHex(thunder ? 0xf5deff : 0xfff6dd)
+      .multiplyScalar(1.42 + 0.29 * Math.sin(3.8 * t) + 0.41 * speed);
+    accent.color
+      .setHex(thunder ? 0xb77aff : 0xff816b)
+      .multiplyScalar(1.21 + 0.25 * Math.sin(5 * t));
     trails.forEach(({ geometry, material }, j) => {
       const attr = geometry.attributes.position;
-      material.opacity = j === 0 ? 0.9 : 0.25 + speed * 0.47;
+      material.opacity = j === 0 ? 0.84 : 0.27 + speed * 0.43;
       for (let i = 0; i <= 26; i++) {
         const f = i / 26;
-        const swing = t * 5 - f * 5 + j * 0.83,
+        const swing = t * 5 - f * 6.6 + j * 0.83,
           r = (1 - f) * (0.015 + j * 0.006);
         const x =
-          (j < 2 ? 0 : (j === 2 ? -1 : 1) * 0.34) + f * (Math.sin(swing) * 0.08 - turn * f * 1.2);
+          (j < 2 ? 0 : (j === 2 ? -1 : 1) * 0.34) + f * (Math.sin(swing) * 0.122 - turn * f * 1.2);
         const y = -0.035 + f * (Math.cos(swing) * 0.069 - 0.31 * (1 - speed));
         const z = (j < 2 ? -1.52 : -0.67) - f * (0.5 + speed * (1.9 + j * 0.2));
         for (let s = 0; s < 2; s++) attr.setXYZ(i * 2 + s, x + (s ? 1 : -1) * r, y, z);

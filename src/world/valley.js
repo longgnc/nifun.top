@@ -1,7 +1,12 @@
+import { bankGarden } from "./riparian.js";
+import { burnish } from "./goldsmith.js";
+import { planks } from "./masonry.js";
 import { bakeHorizon } from "./relief.js";
 import { mineralField, rockSurface, paving, townFinishes } from "./surfaces.js";
 import {
   districts,
+  shrine,
+  outcrops,
   river,
   breadth,
   terrain,
@@ -91,6 +96,11 @@ export function solid(x, z) {
   if (bridge(x, z)) return false;
   if (z < -190 && z > -285 && abs(x + 50) < 18) return true;
   if (z < -165 && spires.some(([a, b, , r]) => hypot(x - a, z - b) < r)) return true;
+  if (
+    hypot(x - shrine[0], z - shrine[1]) < 23 &&
+    outcrops.some((p) => hypot(x - p.x, z - p.z) < p.width * 1.12 && height(x, z) < p.top + 0.25)
+  )
+    return true;
   if (footprint(x, z)) return true;
   if (courtFixtures.some(([u, v]) => hypot(x - u, z - v) < 0.59)) return true;
   if (pool(x, z) < 0.99 && floor(x, z) < 0) return true;
@@ -180,7 +190,7 @@ function ground(scene, rock, soft, field) {
   scene.add(mesh);
 }
 
-export async function valley(scene, time, rock, wood, trees, relief, branches, yieldUI, soft) {
+export async function valley(scene, time, rock, trees, relief, branches, yieldUI, soft) {
   const rand = random(55);
   const field = mineralField();
   scene.userData.mineralField = field;
@@ -227,10 +237,9 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       bumpScale: 0.28,
       roughness: 0.88,
     }),
-    wood: new T.MeshLambertMaterial({ map: wood }),
     ...townFinishes(field, scene.userData.daylight, time),
     ceramic: new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
-    metal: new T.MeshStandardMaterial({ metalness: 0.22, roughness: 0.34 }),
+    metal: burnish(new T.MeshStandardMaterial({ metalness: 0.41, roughness: 0.29 }), 0.41),
     rim: new T.MeshLambertMaterial({ side: T.DoubleSide }),
     plain: new T.MeshLambertMaterial(),
     glow: new T.MeshBasicMaterial(),
@@ -383,12 +392,13 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
     );
   }
   const red = 0xa63516;
+  const smallBoard = planks();
   for (let i = -32; i <= 32; i++) {
     const u = i * 0.4,
       x = u - 48,
       y = floor(x, 0);
     const angle = Math.atan((floor(x + 0.1, 0) - floor(x - 0.1, 0)) * 5);
-    put(box, "wood", 0xbe8052, x, y - 0.14, 0, 0.398, 0.28, 3, 0, angle);
+    put(smallBoard, "timber", 0xbe8052, x, y - 0.14, 0, 0.398, 0.28, 3, 0, angle);
     for (const s of [-1, 1]) {
       for (const h of [-0.26, 0.41, 0.89])
         put(box, "plain", red, x, y + h, s * 1.41, 0.44, 0.1, 0.1, 0, angle);
@@ -504,6 +514,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
   }
   await yieldUI();
   buildTowns(put, box, round, height, scene);
+  bankGarden(put, stone, height);
   await yieldUI();
   cascades(scene, time, put, spires, field);
   for (const { g, m, items } of batches.values()) {
@@ -543,6 +554,8 @@ export function clearance(x, z) {
   function obstacle(d, top, ramp) {
     if (d < ramp) result = Math.max(result, T.MathUtils.lerp(top, h, smooth(d, 0, ramp)));
   }
+  if (hypot(x - shrine[0], z - shrine[1]) < 32)
+    for (const p of outcrops) obstacle(hypot(x - p.x, z - p.z) - p.width * 1.22, p.top + 1.5, 8);
   obstacle(Math.max(abs(x) - 5.8, abs(z) - 4.4), 6.32, 5);
   for (const [u, v] of places) {
     const d = Math.max(abs(x - u), abs(z - v)) - 5.4;

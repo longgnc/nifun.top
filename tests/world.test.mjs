@@ -165,7 +165,9 @@ test("实例分块剔除、近远替换与返回原位置保留颜色和变换",
 });
 test("蓬莱地图的面积、游览点、两条跨河主街和瀑布落差", () => {
   assert.ok(Math.abs((extent * 2) ** 2 - 310 * 310 * 5) < 0.001);
-  assert.equal(ward.length, 101);
+  assert.equal(ward.length, 102);
+  assert.equal(height(-87, -174), 26);
+  assert.ok(solid(-87, -174) && landing(-87, -167));
   const pilotView = pilot(
     new T.PerspectiveCamera(),
     { clientWidth: 1440, clientHeight: 900 },

@@ -1,3 +1,4 @@
+import { outcrops } from "./atlas.js";
 import { karst } from "./relief.js";
 import * as T from "three";
 import { random } from "./grove.js";
@@ -15,6 +16,8 @@ export function cascades(scene, time, put, spires, field) {
         "#include <begin_vertex>",
         `#include <begin_vertex>
   stream=uv; bank=margin;
+  float spread=smoothstep(.33,.98,uv.y);
+  transformed.x+=spread*(.218*sin(uv.y*12.-flow*4.+uv.x*1.1)+.11*cos(uv.y*29.-flow*6.3+uv.x*1.47));
   float t=uv.y;
   transformed.z+=smoothstep(.31,.62,t)*(.13*sin(t*41.+uv.x*6.-flow*11.)+.14*cos(t*16.-flow*6.+uv.x));
   `,
@@ -26,7 +29,9 @@ export function cascades(scene, time, put, spires, field) {
         `
   float t=stream.y;
   float timeOfFall=t-.246*flow;
-  vec2 u=vec2(stream.x*.13,timeOfFall*.78);
+  vec3 boil=texture2D(field,vec2(stream.x*.027,timeOfFall*.902)).rgb;
+  float billow=(boil.r-.5)*.096+(boil.g-.5)*.021;
+  vec2 u=vec2(stream.x*.092+billow*smoothstep(.31,.86,t),timeOfFall*1.55);
   vec3 warp=texture2D(field,u*vec2(.42,1.25)).rgb;
   vec3 sheetA=texture2D(field,u*vec2(.82,.63)+warp.rg*.024).rgb;
   vec3 sheetB=texture2D(field,u*vec2(2.1,2.7)+vec2(.063*warp.r,-.17*flow)).rgb;
@@ -47,10 +52,12 @@ export function cascades(scene, time, put, spires, field) {
   vec2 sprayP=vec2(stream.x*.076,timeOfFall*2.53);
   vec3 wisps=texture2D(field,sprayP+vec2(.007*sheetB.g,.3*warp.r)).rgb;
   float turbulence=smoothstep(.4,.86, .51*wisps.g+.39*wisps.r+.26*sheetB.g);
-  white=clamp(white*.76+.31*turbulence+.07*lace,0.,1.);
+  float burst=smoothstep(.39,.72,.54*boil.r+.28*boil.g+.19*wisps.r+.064*wisps.g);
+  white=clamp(.66*white+.17*turbulence+.12*lace+burst*.227,0.,1.);
   vec3 liquid=mix(deep,vec3(.72,.96,1.),white);
-  float glisten=smoothstep(.67,.84,.72*sheetB.g+.28*sheetB.b)*(.34+.58*lip);
-  diffuseColor.rgb=liquid*(.74+.23*laceEdge+.19*flowBody)+glisten*vec3(.63,.82,.94);
+  float glisten=smoothstep(.71,.89,.57*sheetB.g+.32*sheetB.b+.18*boil.g)*(.34+.58*lip);
+  diffuseColor.rgb=liquid*(.70+.17*laceEdge+.17*flowBody)+glisten*vec3(.5,.63,.74);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.59,.91,.94),.26*burst+.24*spray);
   `,
       );
   };
@@ -174,6 +181,18 @@ export function cascades(scene, time, put, spires, field) {
   curtain.setAttribute("margin", new T.Float32BufferAttribute(margin, 1));
   curtain.setIndex(indices);
   curtain.computeVertexNormals();
+  // A falling spray diffuses direct light. Blend the micro-facets with the
+  // mean stream direction so a single ridge cannot read as a rigid white rod.
+  const normals = curtain.attributes.normal;
+  const normal = new T.Vector3();
+  for (let i = 0; i < normals.count; i++) {
+    const tilt = (T.MathUtils.smoothstep(uv[2 * i + 1], 0.28, 0.45) * Math.PI) / 2;
+    normal.fromBufferAttribute(normals, i).multiplyScalar(0.48);
+    normal.y -= Math.cos(tilt) * 0.59;
+    normal.z -= Math.sin(tilt) * 0.59;
+    normal.normalize();
+    normals.setXYZ(i, normal.x, normal.y, normal.z);
+  }
   const ribbon = new T.Mesh(curtain, sheet);
   ribbon.name = "Twin falls";
   scene.add(ribbon);
@@ -286,6 +305,33 @@ export function cascades(scene, time, put, spires, field) {
         z,
       );
     }
+  }
+  for (const [j, { x, z, top: h, angle: a, width: r, outer }] of outcrops.entries()) {
+    put(
+      cliffs[j % 3],
+      "cliff",
+      outer ? 0x8eada3 : 0x72928e,
+      x,
+      (h - 16) * 0.5,
+      z,
+      r,
+      h + 16,
+      r * 1.13,
+      a,
+    );
+    if (outer) put(moss, "stone", 0x627a3f, x, h - 0.18, z, r * 0.87, 0.67, r * 0.86, a);
+    put(
+      vine,
+      "petals",
+      0xd2fcd6,
+      x + r * 0.42 * cos(a),
+      h + 0.17,
+      z + r * 0.42 * sin(a),
+      r,
+      4.21 + 2.47 * lush(),
+      r,
+      PI / 2 - a,
+    );
   }
   for (const [x, z, top, r] of spires) {
     pillar(x, z, top + 20, r, -20);

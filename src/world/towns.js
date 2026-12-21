@@ -1,3 +1,5 @@
+import { lattice, bridgeLantern } from "./joinery.js";
+import { flagstones, planks } from "./masonry.js";
 import { plant } from "./understory.js";
 import * as T from "three";
 import { districts, ward, streets, river, crossings, deck, bridge } from "./atlas.js";
@@ -182,6 +184,7 @@ export function buildTowns(put, box, round, height, scene) {
   fine.userData = { range: 84 };
   lamp.userData = { range: 145 };
   courtyard(put, fine, round);
+  const lintel = lattice(1);
   const frame = box.clone();
   frame.userData = { range: 325 };
   const plaster = [0xfaf0cd, 0xe6b987, 0xdfede5, 0xe8a087, 0xcb5232, 0xc34327];
@@ -250,8 +253,45 @@ export function buildTowns(put, box, round, height, scene) {
         d = D * (1 - i * 0.085),
         y = i * (type === 5 ? 5 : 3.94) + 0.33,
         h = type === 5 ? 5 : 3.94;
-      part(frame, "facade", plaster[type], 0, y + h * 0.47, 0, w * 2, h * 0.94, d * 2);
+      part(
+        frame,
+        "facade",
+        plaster[type],
+        0,
+        y + h * 0.47,
+        0,
+        w * 2 - 0.014,
+        h * 0.94,
+        d * 2 - 0.014,
+      );
+      if (!i) {
+        for (const sign of [-1, 1]) {
+          for (let ix = -4; ix <= 4; ix++) {
+            const cx = ix * w * 0.209;
+            part(fine, "wood", dark, cx, y + 0.568, sign * (d + 0.081), w * 0.203, 0.425, 0.132);
+            part(fine, "wood", wood, cx, y + 0.569, sign * (d + 0.159), w * 0.179, 0.324, 0.043);
+            part(
+              fine,
+              "metal",
+              brass,
+              cx,
+              y + 0.56,
+              sign * (d + 0.202),
+              0.054,
+              0.054,
+              0.035,
+              PI / 4,
+            );
+          }
+          for (let iz = -3; iz <= 3; iz++) {
+            const cz = iz * d * 0.259;
+            part(fine, "wood", dark, sign * (w + 0.075), y + 0.6, cz, 0.134, 0.54, d * 0.252);
+            part(fine, "wood", wood, sign * (w + 0.145), y + 0.598, cz, 0.052, 0.385, d * 0.225);
+          }
+        }
+      }
       part(box, "wood", wood, 0, y + 0.17, 0, w * 2 + 0.92, 0.32, d * 2 + 0.86);
+      part(box, "wood", dark, 0, y + 0.344, 0, w * 2 + 0.795, 0.067, d * 2 + 0.765);
       for (let side of [-1, 1]) {
         part(box, "wood", wood, side * (w - 0.06), y + h * 0.5, 0, 0.21, h, 2 * d + 0.3);
         part(box, "screen", 0xd2995c, side * (w + 0.06), y + h * 0.49, 0, 0.12, h * 0.45, d * 1.72);
@@ -339,6 +379,19 @@ export function buildTowns(put, box, round, height, scene) {
             0.39,
             0.22,
             0.56,
+          );
+        }
+        for (let j = -2; j <= 2; j++) {
+          part(
+            lintel,
+            "ceramic",
+            0xffffff,
+            j * w * 0.355,
+            y + h * 0.772,
+            side * (d + 0.157),
+            w * 0.351,
+            h * 0.307,
+            1,
           );
         }
         if (i || temple) {
@@ -550,29 +603,32 @@ export function buildTowns(put, box, round, height, scene) {
   signMesh.layers.set(1);
   scene.add(signMesh);
   // Arched timber bridges with stepped balustrades.
+  const board = planks(),
+    parapet = lattice(0),
+    beacon = bridgeLantern(put, round, fine);
   for (const z of crossings) {
     const center = river(z);
     for (let i = -32; i <= 32; i++) {
       const x = center + i * 0.5,
         y = deck(x, z),
         a = Math.atan(deck(x + 0.5, z) - deck(x - 0.5, z));
-      put(box, "timber", 0x965c3d, x, y - 0.21, z, 0.52, 0.42, 5.1, 0, a);
+      put(board, "timber", 0x99684c, x, y - 0.21, z, 0.509, 0.42, 5.1, 0, a);
       for (const side of [-1, 1]) {
         const terrace = side === 1 && abs(i) <= 6;
         const edge = terrace ? 7.44 : side * 2.44;
         if (terrace) {
-          put(box, "timber", 0x965c3d, x, y - 0.21, z + 5.05, 0.52, 0.42, 5.01, 0, a);
+          put(board, "timber", 0x99684c, x, y - 0.21, z + 5.05, 0.509, 0.42, 5.01, 0, a);
           if (abs(i) === 6) {
             for (const h of [-0.42, 0.48, 0.96])
-              put(box, "plain", 0xb43822, x, y + h, z + 4.94, 0.165, 0.155, 5.13);
-            put(box, "plain", 0xb83825, x, y + 0.32, z + 2.44, 0.182, 1.71, 0.182);
+              put(box, "wood", 0xa43421, x, y + h, z + 4.94, 0.165, 0.155, 5.13);
+            put(box, "wood", 0xa9311e, x, y + 0.32, z + 2.44, 0.182, 1.71, 0.182);
             put(round, "wood", 0x613d2a, x, y - 3, z + 6.96, 0.35, 5.8, 0.35);
           }
         }
         for (const h of [-0.42, 0.48, 0.96])
-          put(box, "plain", 0xb43822, x, y + h, z + edge, 0.54, 0.155, 0.165, 0, a);
+          put(box, "wood", 0xa43421, x, y + h, z + edge, 0.54, 0.155, 0.165, 0, a);
         if (i % 3 === 0) {
-          put(box, "plain", 0xb83825, x, y + 0.32, z + edge, 0.182, 1.71, 0.182);
+          put(box, "wood", 0xa9311e, x, y + 0.32, z + edge, 0.182, 1.71, 0.182);
           for (const [dy, r, h, c] of [
             [0.05, 0.186, 0.174, 0x473132],
             [0.205, 0.158, 0.057, 0xc68d3c],
@@ -581,7 +637,7 @@ export function buildTowns(put, box, round, height, scene) {
             [1.176, 0.151, 0.084, 0xd39f48],
             [1.36, 0.066, 0.12, 0xe3ac57],
           ])
-            put(round, "plain", c, x, y + dy, z + edge, r, h, r);
+            put(round, "metal", c, x, y + dy, z + edge, r, h, r);
           put(lamp, "metal", 0xe9b459, x, y + 1.262, z + edge, 0.119, 0.11, 0.119);
           for (let k = 0; k < 8; k++) {
             const theta = (k * PI) / 4;
@@ -614,21 +670,43 @@ export function buildTowns(put, box, round, height, scene) {
               PI / 4,
             );
         }
-        if (i % 3 !== 0)
-          for (const d of [-1, 1])
+        if (i % 3 === 0 && Math.abs(i) <= 30) {
+          if (Math.abs(i) === 6 || Math.abs(i) === 18 || Math.abs(i) === 30)
+            beacon(x, y + 1.363, z + edge);
+          if (i < 30 && !(side === 1 && (i === -9 || i === 6))) {
+            const mid = x + 0.75;
+            const rise = deck(x + 1.5, z) - y;
             put(
-              fine,
-              "wood",
-              0xa83720,
-              x + d * 0.109,
-              y + 0.687,
+              parapet,
+              "ceramic",
+              0xffffff,
+              mid,
+              y + 0.713 + rise * 0.5,
               z + edge,
-              0.063,
-              0.46,
-              0.066,
+              Math.hypot(1.5, rise) - 0.141,
+              0.97,
+              1,
               0,
-              d * 0.63,
+              Math.atan2(rise, 1.5),
             );
+          }
+        }
+        for (const h of [0.236, 0.362])
+          put(fine, "wood", 0x8f3222, x, y + h, z + edge, 0.53, 0.052, 0.08, 0, a);
+        for (const sign of [-1, 1])
+          put(
+            fine,
+            "metal",
+            0xbd8834,
+            x + sign * 0.111,
+            y + 0.296,
+            z + edge,
+            0.045,
+            0.118,
+            0.069,
+            0,
+            sign * 0.51,
+          );
         put(fine, "metal", 0xcb965b, x, y + 1.042, z + edge, 0.525, 0.058, 0.191, 0, a);
         if (i % 15 === 0 && i !== 0)
           put(round, "wood", 0x613d2a, x, y - 3, z + side * 1.98, 0.36, 5.8, 0.36);
@@ -683,7 +761,20 @@ export function buildTowns(put, box, round, height, scene) {
           );
           for (const t of [-1, 1])
             put(fine, "plain", 0x603026, a, high - 0.39 + t * h, z + b, 0.16, 0.055, 0.16);
-          put(fine, "plain", 0xe59c4b, a, high - 0.88, z + b, 0.04, 0.28, 0.04);
+          put(fine, "metal", 0xf1b349, a, high - 0.441 - h, z + b, 0.056, 0.112, 0.056);
+          put(fine, "wood", 0x5c3025, a, high - 0.052, z + b, 0.036, 0.166, 0.036);
+          for (let k = -1; k <= 1; k++)
+            put(
+              fine,
+              "plain",
+              k ? 0xa82f16 : 0xfac66e,
+              a,
+              high - 0.591 - h,
+              z + b + k * 0.028,
+              0.026,
+              0.224 + 0.054 * cos(PI * k),
+              0.026,
+            );
         } else {
           put(
             fine,
@@ -825,12 +916,47 @@ export function buildTowns(put, box, round, height, scene) {
         }
       }
   }
-  const slabs = box.clone(),
+  const slabs = flagstones(),
     kerb = box.clone(),
     grate = box.clone();
   kerb.userData = { range: 87 };
   grate.userData = { range: 40 };
-  slabs.userData = { range: 150 };
+
+  const socket = new T.LatheGeometry(
+    [
+      [0.244, 0],
+      [0.244, 0.083],
+      [0.211, 0.121],
+      [0.194, 0.21],
+      [0.165, 0.24],
+      [0.133, 0.348],
+      [0.163, 0.374],
+      [0.16, 0.41],
+      [0.105, 0.47],
+      [0.093, 0.76],
+      [0.128, 0.782],
+      [0.118, 0.824],
+      [0.045, 0.84],
+    ].map((v) => new T.Vector2(...v)),
+    12,
+  );
+  const shade = new T.LatheGeometry(
+    [
+      [0.01, 0],
+      [0.39, 0.068],
+      [0.475, 0.092],
+      [0.42, 0.118],
+      [0.266, 0.173],
+      [0.163, 0.26],
+      [0.108, 0.317],
+      [0.057, 0.328],
+      [0.064, 0.39],
+      [0.008, 0.48],
+    ].map((v) => new T.Vector2(...v)),
+    8,
+  );
+  socket.userData = { range: 46 };
+  shade.userData = { range: 93 };
   for (const [x, z, u, v] of streets) {
     const length = u - x + (v - z),
       n = Math.ceil(length / 1.6),
@@ -861,7 +987,7 @@ export function buildTowns(put, box, round, height, scene) {
         p + offset * cos(a),
         y - 0.21 * cos(angle) + 0.046 + (east ? 0.002 : 0),
         q - offset * sin(a),
-        span + 0.006,
+        span + 0.002,
         0.42,
         4.59,
         a,
@@ -914,7 +1040,16 @@ export function buildTowns(put, box, round, height, scene) {
               Math.sqrt(0.47 ** 2 - h * h) * 0.692,
             );
           put(round, "plain", 0x51231a, px, py + 2.25, pz, 0.21, 0.12, 0.21);
-          put(box, "plain", 0x303344, px, py + 3.29, pz, 0.73, 0.11, 0.73);
+          put(shade, "metal", 0x344755, px, py + 3.158, pz, 1, 1, 1);
+          put(socket, "stone", 0x675b52, px, py - 0.032, pz, 1, 1, 1);
+          for (const [h, r] of [
+            [0.36, 0.169],
+            [0.774, 0.135],
+            [2.103, 0.114],
+            [2.211, 0.217],
+            [3.224, 0.409],
+          ])
+            put(round, "metal", 0xba7e35, px, py + h, pz, r, 0.036, r);
         }
     }
   }

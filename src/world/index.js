@@ -69,7 +69,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   });
   scene.add(house.scene);
   const sky = atmosphere(scene, time, soft);
-  await valley(scene, time, rock, wood, trees.scene, relief, branches.scene, yieldUI, soft);
+  await valley(scene, time, rock, trees.scene, relief, branches.scene, yieldUI, soft);
   const lens = soft ? null : optics(renderer);
   const select = visibility(scene, soft);
   await yieldUI();

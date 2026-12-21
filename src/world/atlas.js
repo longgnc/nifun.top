@@ -74,6 +74,24 @@ for (const [i, [x, z]] of districts.entries()) {
     }
   }
 }
+// The cliff pagoda occupies a small walkable plateau above the gorge.
+export const shrine = [-87, -174, 0, 4];
+ward.push(shrine);
+export const outcrops = Array.from({ length: 48 }, (_, i) => {
+  const outer = i >= 21,
+    j = outer ? i - 21 : i;
+  const angle = outer ? -0.83 + j * 0.103 : i * 2.39996;
+  const r = outer ? 15.16 + 1.58 * sin(3 * j) : 10.38 + 1.61 * cos(angle * 4);
+  const top = outer ? 14 + 7.31 * sin(j * 1.3) + 2.97 * cos(j * 2) : 22.4 + 2.58 * sin(i * 8.5);
+  return {
+    x: shrine[0] + r * cos(angle),
+    z: shrine[1] + r * sin(angle),
+    top,
+    width: outer ? 2.7 + 0.91 * cos(j * 6.72) : 3.9,
+    angle,
+    outer,
+  };
+});
 export function road(x, z) {
   let d = Infinity;
   for (let i = 0; i < streets.length; i++) {
@@ -128,6 +146,11 @@ export function terrain(x, z, r, hills) {
       80 + (1 - s(dx, 14, 27)) * 0.2,
       s(-z, 246, 278) * (1 - s(dx, 14, 29)) * (1 - s(-z, 280, 365)),
     );
+  if (z < -149 && z > -199 && abs(x - shrine[0]) < 25) {
+    const foot = Math.hypot(x - shrine[0], z - shrine[1]);
+    const contour = foot + 1.41 * sin(x * 0.56 + z * 0.18) + 1.48 * cos(z * 0.61 - x * 0.32);
+    y = lerp(26, y, s(contour, 10.36, 19.2));
+  }
   return y;
 }
 export function footprint(x, z, pad = 0) {

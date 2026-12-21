@@ -36,3 +36,9 @@ node --test tests/world.test.mjs
 ```
 
 sample_motion.py 从 Riko 的 18 组动作提取骨骼姿态。avatars.py 根据各自绑定姿势重定向到两套骨架。src/world 下的 traveller.js 负责动作混合，wardrobe.js 模拟衣发惯性，blades.js 生成铃月和霆霓，wake.js 用固定容量的轨迹采样和实例化花瓣实现双侧尾迹。
+
+### 街巷、水岸与座驾
+
+- masonry.js 生成有厚度的错缝路板和圆角桥板。joinery.js 生成桥栏透雕、花心、灯座和窗楣。riparian.js 沿水面和地形的交线布置水岸石与花灌木。山塔、周围崖柱的高度与碰撞取自 atlas.js。
+- goldsmith.js 按材质合并两把剑的缠柄、丝线、护翼、坠饰与镶座。以 5e14cb1 为基准，不计四条动态飘带，铃月刚性网格从 7412 增至 74532 个三角形，霆霓从 1788 增至 56396。每把剑合并成 6 个不透明网格。
+- node --test tests/craft.test.mjs 检查近远景几何、桥板高度、悬崖通行净空和座驾顶点。统计对象是单件近景网格，不能据此推断整体观感或帧率。

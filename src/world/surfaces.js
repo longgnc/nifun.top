@@ -146,13 +146,15 @@ export function paving(field, daylight) {
   material.onBeforeCompile = (s) => {
     s.uniforms.field = { value: field };
     s.uniforms.daylight = daylight;
-    const v = "varying vec3 roadEye;varying vec2 arcade;varying vec2 lane;varying float isSide;\n";
+    const v =
+      "varying vec2 stone;varying vec3 roadEye;varying vec2 arcade;varying vec2 lane;varying float isSide;\n";
     s.vertexShader =
       v +
       s.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
  vec3 world=(instanceMatrix*vec4(position,1.)).xyz;
+ stone=uv; stone.x=fract(uv.x+.381*fract(dot(instanceMatrix[3].xz,vec2(.31,.29))));
  vec3 across=instanceMatrix[2].xyz;
  lane=vec2(abs(across.z)>abs(across.x)?world.x:world.z,position.z*length(across));
  vec3 gaze=cameraPosition-world;
@@ -178,38 +180,26 @@ export function paving(field, daylight) {
  float crossRoad=abs(p.y);
  vec3 mineral=texture2D(field,p*.26).rgb;
  vec3 veins=texture2D(field,vec2(p.x*.39,p.y*.68)+mineral.rg*.058).rgb;
- float edge=crossRoad-1.80;
- bool margin=edge>0.;
- float row=floor(p.y/.30);
- float seed=stoneHash(vec2(row,32.));
- float len=margin?.49:mix(.54,.96,seed);
- float width=margin?.165:.30;
- vec2 q=vec2(p.x,margin?edge:p.y);
- float idx=floor(q.y/width);
- q.x+=.51*mod(idx,2.)*len+.28*seed;
- vec2 dims=vec2(len,width);
- vec2 key=floor(q/dims);
- float value=stoneHash(key),tone=stoneHash(key+67.);
- vec2 brick=fract(q/dims);
- vec2 d=abs(brick-.5)*dims-dims*.5+.027;
- float dist=.027-length(max(d,0.))-min(max(d.x,d.y),0.);
- dist+=(veins.r-.5)*.017+(veins.g-.5)*.012+(mineral.b-.5)*.005;
- float aa=clamp(fwidth(dist)*.5,.0005,.025);
- float rim=smoothstep(.003-aa,.006+aa,dist);
- float bevel=1.-smoothstep(.005,.023,dist);
- float fissure=(1.-smoothstep(.006,.035,abs(veins.r+.16*mineral.g-.42)))*smoothstep(.41,.69,mineral.r);
- float grain=dot(mineral-.5,vec3(.23,.31,.19))+dot(veins-.5,vec3(.12,.16,.09));
- vec3 slate=mix(vec3(.176,.192,.184),vec3(.357,.352,.313),value);
- slate*=mix(vec3(.87,.94,1.05),vec3(1.06,.97,.92),tone);
- if(margin)slate*=edge<.165?1.35:.71;
- float moss=smoothstep(.22,.64,edge+.15*veins.g)*smoothstep(.45,.76,mineral.r+.22*veins.g);
- slate=mix(slate,vec3(.113,.145,.056),moss);
- float cut=mix(.78,1.26,smoothstep(.42,.58,brick.x+brick.y-.45));
- slate*=mix(1.,cut,bevel)*(.95+grain-.15*fissure);
- vec3 joint=vec3(.049,.053,.04)*(.59+mineral.r);
- vec3 paving=mix(joint,slate,rim);
- float fade=smoothstep(.13,.48,fwidth(p.x)+fwidth(p.y));
- diffuseColor.rgb=mix(paving,vec3(.207,.22,.215),fade)*(1.-.31*isSide);
+ float edge=crossRoad-1.764;
+ float value=stone.x;
+ float tone=stoneHash(vec2(stone.x,1.));
+ float rim=step(-.5,stone.y);
+ vec3 tiny=texture2D(field,p*1.79+veins.rg*.027).rgb;
+ float fissure=(1.-smoothstep(.005,.036,abs(veins.r+.17*mineral.g-.46)))*smoothstep(.42,.69,mineral.r);
+ float grain=dot(mineral-.5,vec3(.32,.33,.17))+dot(veins-.5,vec3(.18,.16,.12))+dot(tiny-.5,vec3(.106,.135,.11));
+ vec3 slate=mix(vec3(.138,.158,.169),vec3(.366,.349,.302),value);
+ slate*=mix(vec3(.84,.94,1.06),vec3(1.13,1.,.9),tone);
+ if(stone.y>.5)slate*=stone.y<1.5?vec3(1.24,1.13,.929):vec3(.52,.67,.68);
+ float moss=smoothstep(.18,.64,edge+.2*veins.g)*smoothstep(.46,.76,mineral.r+.22*veins.g);
+ slate=mix(slate,vec3(.091,.151,.061),moss);
+ float pore=smoothstep(.76,.94,tiny.g*.6+tiny.b*.5);
+ float chip=smoothstep(.53,.78,veins.g+.16*tiny.g)*smoothstep(.4,.76,mineral.g);
+ slate*=.98+grain-.26*fissure-.19*pore+.24*chip;
+ float traffic=1.-smoothstep(.51,1.67,crossRoad);
+ float burnish=smoothstep(.32,.81,.42*mineral.r+.59*veins.r+.13*tiny.g)*traffic;
+ slate=mix(slate,slate*vec3(.71,.801,.87),burnish);
+ vec3 joint=vec3(.041,.053,.039)*(.59+mineral.r);
+ diffuseColor.rgb=mix(joint,slate,rim)*(1.-.29*isSide);
  float sheen=pow(clamp(1.-abs(normalize(vViewPosition).z),0.,1.),2.);
  float softLight=.074+.067*(1.-daylight);
  `,
@@ -218,6 +208,8 @@ export function paving(field, daylight) {
           "#include <opaque_fragment>",
           `
  outgoingLight+=diffuseColor.rgb*softLight*(.3+veins.r+sheen);
+ float skim=1.-max(0.,dot(normalize(vViewPosition),normal));
+ outgoingLight+=vec3(.147,.188,.247)*rim*(.24+.82*burnish)*pow(clamp(skim,0.,1.),3.)*(.16+.84*daylight);
  // Project the hanging lanterns onto damp stone with a broken, rough reflection.
  vec2 view=roadEye.xy/max(roadEye.z,.32);
  vec2 mirror=p-3.9*view;
@@ -279,8 +271,15 @@ export function townFinishes(field, light, time) {
     `
  vec2 side=vec2(worldP.x+worldP.z,worldP.y);
  vec3 paper=texture2D(field,side*.39).rgb;
- float baked=1.-.49*smoothstep(.23,.5,localP.y)-.17*(1.-smoothstep(-.5,-.38,localP.y));
- diffuseColor.rgb*=baked*(.75+.24*paper.r+.16*paper.g+.1*paper.b);
+ vec3 stain=texture2D(field,side*vec2(.12,.046)).rgb;
+ float baked=1.-.55*smoothstep(.157,.5,localP.y)-.29*(1.-smoothstep(-.5,-.307,localP.y));
+ float base=1.-smoothstep(-.385,-.333,localP.y+.01*paper.g);
+ vec2 courses=side*vec2(2.34,4.9);courses.x+=.5*mod(floor(courses.y),2.);
+ vec2 tileDist=abs(fract(courses)-.5);
+ float joint=smoothstep(.419,.495,max(tileDist.x,tileDist.y));
+ vec3 stone=mix(vec3(.101,.118,.14),vec3(.219,.227,.219),stain.g+.15*paper.r)*(1.-.49*joint);
+ float peel=smoothstep(.51,.74,.38*paper.g+.64*stain.r+.24*stain.g);
+ diffuseColor.rgb=mix(diffuseColor.rgb*(1.-peel*.22),stone,base)*baked*(.62+.35*paper.r+.2*paper.g+.18*paper.b);
  `,
   );
   const tile = surfaceShader(
@@ -295,6 +294,11 @@ export function townFinishes(field, light, time) {
  float patina=texture2D(field,(floor(grid)+.5)/67.).r;
  float glint=pow(max(0.,sin(grid.x*6.283)),5.);
  diffuseColor.rgb*=.76+.49*patina+(.7*flute+.21*glint-.28)*(1.-alias.x)-.46*lip*(1.-alias.y);
+ vec3 firing=texture2D(field,st*vec2(3.4,1.13)).rgb;
+ float lichen=smoothstep(.68,.89,firing.r+.19*firing.g+.12*patina)*(1.-smoothstep(.02,.49,st.y));
+ diffuseColor.rgb*=.68+.54*firing.r+.14*firing.g;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.095,.161,.074),lichen*.68);
+ diffuseColor.rgb+=vec3(.096,.119,.144)*glint*(1.-alias.x)*smoothstep(.12,.52,firing.g);
  diffuseColor.rgb+=vec3(.18,.148,.073)*(hip+1.-smoothstep(.015,.038,st.y));
  `,
   );
@@ -361,16 +365,25 @@ export function townFinishes(field, light, time) {
     new T.MeshLambertMaterial(),
     field,
     `
- vec2 q=vec2(worldP.x,worldP.z);
- vec3 streak=texture2D(field,q*vec2(.18,1.23)).rgb;
- vec2 joint=abs(fract(q*vec2(2.,.4))-.5);
- float cut=1.-smoothstep(.475,.5,joint.x);
- float line=1.-smoothstep(.476,.5,joint.y);
- vec2 stud=vec2(abs(joint.x-.31)*.5,abs(joint.y-.427)*2.5);
- float pin=1.-smoothstep(.013,.025,length(stud));
- diffuseColor.rgb*=.69+.43*streak.r+.28*streak.g+.13*streak.b;
- diffuseColor.rgb*=.43+.57*min(cut,line);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.097,.053,.026),pin);
+ vec2 q=worldP.xz;
+ float index=floor(q.x*4.+.5);
+ float k=fract(index*.61937);
+ vec2 g=vec2((fract(2.*localP.x)-.5)*.26,localP.z*5.1);
+ vec2 fiberUV=vec2(g.x*1.95,g.y*.074)+k;
+ vec3 grain=texture2D(field,fiberUV).rgb;
+ float swirl=length(vec2(g.x+.12*(k-.5),g.y*.45+1.35*(k-.5)));
+ float wave=sin(414.*g.x+11.*grain.r+2.6*grain.g+8.*sin(35.*swirl)*exp(-swirl*16.));
+ float annual=pow(.5+.5*wave,3.);
+ float knot=exp(-swirl*22.);
+ float wear=smoothstep(.49,.75,grain.r*.57+grain.g*.52);
+ float pin=length(vec2(abs(g.x)-.073,abs(g.y)-2.17));
+ float brass=1.-smoothstep(.015,.022,pin);
+ float soot=1.-smoothstep(.018,.049,pin);
+ vec3 c=diffuseColor.rgb*mix(vec3(.71,.63,.58),vec3(1.12,1.21,1.19),k);
+ c*=.82+.52*grain.r+.24*grain.g-.23*annual-.45*knot-.39*soot;
+ c=mix(c,vec3(.39,.196,.092),wear*.39);
+ c*=1.-.25*smoothstep(.29,.496,abs(localP.z));
+ diffuseColor.rgb=mix(c,vec3(.292,.167,.061)*(.61+grain.g),brass);
  `,
   );
   // Sidewalks use smaller clinker blocks with their own curb at each threshold.
@@ -387,5 +400,33 @@ export function townFinishes(field, light, time) {
  diffuseColor.rgb*=mix(.49,.85+.21*warm+.22*(grout.g-.5),line);
  `,
   );
-  return { silk, facade, tile, screen, lantern, timber, threshold };
+  const wood = surfaceShader(
+    new T.MeshStandardMaterial({ roughness: 0.57, metalness: 0.028 }),
+    field,
+    `
+   float grainSeed=fract(dot(beam.xyz,vec3(.193,.36,.283)));
+   vec2 q=bendUV.xy;
+   vec3 coarse=texture2D(field,vec2(q.x*.069,q.y*.46)+grainSeed).rgb;
+   float twist=.036*(coarse.r-.5)+.009*(coarse.g-.5);
+   float curl=q.y+twist;
+   vec3 pores=texture2D(field,vec2(q.x*.186,curl*2.35)+grainSeed).rgb;
+   float woodcut=sin(curl*352.+coarse.r*2.1+pores.r*3.1);
+   float thread=pow(.5+.5*woodcut,5.)*(1.-smoothstep(.002,.024,fwidth(q.y)));
+   float split=smoothstep(.68,.9,.51*coarse.g+.62*pores.g)*smoothstep(.48,.71,coarse.r);
+   float fade=1.-smoothstep(.42,.5,bendUV.z);
+   float wear=(1.-fade)*smoothstep(.22,.57,pores.r+.31*pores.g);
+   diffuseColor.rgb*=.51+.57*coarse.r+.31*pores.r+.18*pores.g-.29*thread-.42*split;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.188,.083),wear*.32);
+  `,
+    "varying vec3 beam;varying vec3 bendUV;\n",
+    `
+   beam=instanceMatrix[3].xyz;
+   vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+   vec3 s=position*span;
+   bendUV=span.y>=max(span.x,span.z)?vec3(s.y,s.x+s.z,abs(position.y)):
+       span.x>span.z?vec3(s.x,s.y+s.z,abs(position.x)):vec3(s.z,s.x+s.y,abs(position.z));
+  `,
+    "varying vec3 beam;varying vec3 bendUV;\n",
+  );
+  return { wood, silk, facade, tile, screen, lantern, timber, threshold };
 }
