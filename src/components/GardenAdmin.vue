@@ -9,6 +9,7 @@ const kinds = {
   movies: ["影视", "片名", "年份与导演", "年份 · 导演"],
 };
 const category = ref("web"),
+  username = ref(""),
   password = ref(""),
   authenticated = ref(false),
   draft = ref(null),
@@ -51,7 +52,7 @@ async function login(initial = false) {
   await action(async () => {
     const state = initial
       ? await request("session")
-      : await request("login", "POST", { password: password.value });
+      : await request("login", "POST", { username: username.value, password: password.value });
     authenticated.value = state.authenticated;
     if (authenticated.value && !dirty.value) draft.value = await request("library");
   });
@@ -119,7 +120,16 @@ defineExpose({ dirty });
       <h2>管理收藏</h2>
       <p>登录后可修改首页展示的网址、书籍和影视。</p>
       <label
-        >管理密钥<input
+        >账号<input
+          type="text"
+          autocomplete="username"
+          maxlength="64"
+          :disabled="busy"
+          required
+          v-model.trim="username"
+      /></label>
+      <label
+        >密码<input
           type="password"
           :disabled="busy"
           maxlength="128"

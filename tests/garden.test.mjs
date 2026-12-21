@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { gardenServer } from "../server/index.mjs";
+import { gardenServer, credentials } from "../server/index.mjs";
 
 test("收藏管理的权限、排序、并发保护和重启持久化", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "garden-"));
@@ -15,7 +15,7 @@ test("收藏管理的权限、排序、并发保护和重启持久化", async (t
     api = gardenServer({
       file: join(dir, "test.sqlite"),
       origin,
-      adminHash: createHash("sha256").update(password).digest("hex"),
+      account: await credentials("tester", password),
     });
     await new Promise((resolve) => api.listen(0, "127.0.0.1", resolve));
   };
@@ -39,8 +39,13 @@ test("收藏管理的权限、排序、并发保护和重启持久化", async (t
     (await request("login", "POST", { password }, "https://invalid.example")).status,
     403,
   );
-  assert.equal((await request("login", "POST", { password: "invalid" })).status, 401);
-  const login = await request("login", "POST", { password });
+  assert.equal(
+    (await request("login", "POST", { username: "tester", password: "invalid" })).status,
+    401,
+  );
+  assert.equal((await request("login", "POST", { username: "other", password })).status, 401);
+  assert.equal((await request("login", "POST", { password })).status, 401);
+  const login = await request("login", "POST", { username: "tester", password });
   const header = login.headers.get("set-cookie");
   for (const flag of ["HttpOnly", "SameSite=Strict", "Secure"]) assert.ok(header.includes(flag));
   cookie = header.split(";")[0];

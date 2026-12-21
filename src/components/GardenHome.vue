@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import Icon from "./GardenIcon.vue";
 import Weather from "./Weather.vue";
+import GardenWorld from "./GardenWorld.vue";
 import Player from "@/views/Box/sub/Music.vue";
 import destinations from "@/assets/qingningServices";
 import { library } from "@/library";
@@ -12,6 +13,9 @@ defineProps({
   icp: String,
   focusTime: String,
   remaining: Number,
+  duration: Number,
+  light: Boolean,
+  motion: Boolean,
   running: Boolean,
   games: Array,
   tools: Array,
@@ -41,6 +45,7 @@ const saying = ref(null);
   <div class="garden">
     <div class="garden-top">
       <section class="garden-scene">
+        <GardenWorld :light="light" :motion="motion" />
         <h1 id="page-heading" tabindex="-1">你好，这里是{{ author }}。</h1>
         <button class="motto" @click="saying.showModal()" title="打开每日一言">
           保持好奇，慢慢积累。
@@ -120,7 +125,7 @@ const saying = ref(null);
               :y2="i % 5 ? 5 : 9"
               :transform="'rotate(' + (i - 1) * 6 + ' 66 66)'"
               stroke="currentColor"
-              :opacity="i - 1 >= remaining / 25 ? 0.15 : i % 5 ? 0.48 : 1"
+              :opacity="i - 1 >= (remaining * 60) / duration ? 0.15 : i % 5 ? 0.48 : 1"
               :stroke-width="i % 5 ? 1.6 : 2.5"
             /></svg
           >{{ focusTime }}

@@ -1,5 +1,8 @@
+import { Buffer } from "node:buffer";
+import process from "node:process";
 import { createServer } from "node:http";
-import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -7,7 +10,13 @@ import { pathToFileURL } from "node:url";
 import defaults from "../src/assets/publicCollections.js";
 
 const categories = ["books", "movies", "web"];
-const digest = (s) => createHash("sha256").update(s).digest();
+const derive = promisify(scrypt);
+const digest = (s, salt) =>
+  derive(s, salt, 32, { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 });
+export async function credentials(username, password) {
+  const salt = randomBytes(24).toString("hex");
+  return { username, salt, hash: (await digest(password, salt)).toString("hex") };
+}
 const random = () => randomBytes(32).toString("base64url");
 const prefix = "/api/garden/";
 const fail = (status, message) => {
@@ -22,7 +31,10 @@ function validate(input) {
       if (
         !Array.isArray(pair) ||
         pair.length !== 2 ||
-        pair.some((x) => typeof x !== "string" || !x.trim() || /[\u0000-\u001f]/.test(x))
+        pair.some(
+          (x) =>
+            typeof x !== "string" || !x.trim() || Array.from(x).some((ch) => ch.charCodeAt(0) < 32),
+        )
       )
         fail(400, "请完整填写名称和详情");
       let [name, detail] = pair.map((x) => x.trim());
@@ -59,8 +71,14 @@ async function body(req) {
   }
 }
 
-export function gardenServer({ file, adminHash, origin }) {
-  if (!/^[a-f0-9]{64}$/.test(adminHash)) throw Error("请先初始化管理密钥");
+export function gardenServer({ file, account, origin }) {
+  if (
+    !account?.username ||
+    !/^[a-f0-9]{48}$/.test(account.salt) ||
+    !/^[a-f0-9]{64}$/.test(account.hash)
+  )
+    throw Error("请先初始化管理账号");
+  let checking = false;
   const secure = new URL(origin).protocol === "https:";
   if (!secure && !["127.0.0.1", "localhost"].includes(new URL(origin).hostname))
     throw Error("线上管理入口必须使用 HTTPS");
@@ -111,13 +129,23 @@ export function gardenServer({ file, adminHash, origin }) {
       if (route === "POST " + prefix + "login") {
         const input = await body(req);
         attempts = attempts.filter((t) => now - t < 60000);
-        if (attempts.length >= 10) fail(429, "请稍后再试");
-        if (
-          typeof input?.password !== "string" ||
-          !timingSafeEqual(digest(input.password), Buffer.from(adminHash, "hex"))
-        ) {
-          attempts.push(now);
-          fail(401, "管理密钥不正确");
+        if (checking || attempts.length >= 10) fail(429, "请稍后再试");
+        attempts.push(now);
+        checking = true;
+        try {
+          if (
+            typeof input?.password !== "string" ||
+            !input.password ||
+            input.password.length > 128 ||
+            !timingSafeEqual(
+              await digest(input.password, account.salt),
+              Buffer.from(account.hash, "hex"),
+            ) ||
+            input.username !== account.username
+          )
+            fail(401, "账号或密码不正确");
+        } finally {
+          checking = false;
         }
         attempts = [];
         sessions.delete(sid);
@@ -152,15 +180,17 @@ export function gardenServer({ file, adminHash, origin }) {
   server.on("close", () => db.close());
   return server;
 }
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dir = process.env.GARDEN_DATA;
   if (!dir) throw Error("未配置 GARDEN_DATA");
   const server = gardenServer({
     file: resolve(dir, "garden.sqlite"),
-    adminHash: readFileSync(
-      resolve(process.env.CREDENTIALS_DIRECTORY || dir, "admin.sha256"),
-      "utf8",
-    ).trim(),
+    account: JSON.parse(
+      readFileSync(
+        resolve(process.env.CREDENTIALS_DIRECTORY || dir, "admin.sha256"),
+        "utf8",
+      ).trim(),
+    ),
     origin: process.env.GARDEN_ORIGIN || "https://nifun.top",
   });
   server.listen(Number(process.env.GARDEN_PORT || 17836), "127.0.0.1");

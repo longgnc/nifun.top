@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { loadLibrary } from "@/library";
 import GardenHome from "@/components/GardenHome.vue";
+import FocusDuration from "@/components/FocusDuration.vue";
 import GardenHeader from "@/components/GardenHeader.vue";
 import "@/style/garden.scss";
 import ServiceDirectory from "@/components/ServiceDirectory.vue";
@@ -170,7 +171,18 @@ const now = ref(new Date());
 const quote = ref("生活的意义，在于生活本身。");
 const quoteFrom = ref("此刻");
 const quoteLoading = ref(false);
-const focusRemaining = ref(1500);
+const savedDuration = Number(localStorage.getItem("nifun-duration"));
+const duration = ref(
+  Number.isInteger(savedDuration) && savedDuration > 0 && savedDuration < 6000
+    ? savedDuration
+    : 1500,
+);
+const focusRemaining = ref(duration.value);
+function setDuration(seconds) {
+  duration.value = seconds;
+  resetFocus();
+  localStorage.setItem("nifun-duration", String(seconds));
+}
 const focusRunning = ref(false);
 let focusEnd = 0;
 let timer;
@@ -242,10 +254,10 @@ function toggleMotion() {
 }
 function resetFocus() {
   focusRunning.value = false;
-  focusRemaining.value = 1500;
+  focusRemaining.value = duration.value;
 }
 function toggleFocus() {
-  if (!focusRemaining.value) focusRemaining.value = 1500;
+  if (!focusRemaining.value) focusRemaining.value = duration.value;
   focusRunning.value = !focusRunning.value;
   if (focusRunning.value) focusEnd = Date.now() + focusRemaining.value * 1000;
 }
@@ -265,6 +277,11 @@ async function refreshQuote() {
   }
 }
 function onKey(event) {
+  if (
+    document.fullscreenElement ||
+    document.querySelector(".roam-window.expanded,.focus-stage.immersive")
+  )
+    return;
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     openSearch();
@@ -335,6 +352,9 @@ onBeforeUnmount(() => {
             :icp="icp"
             :focus-time="focusTime"
             :remaining="focusRemaining"
+            :duration="duration"
+            :light="light"
+            :motion="motion"
             :running="focusRunning"
             :games="games"
             :tools="utilities"
@@ -635,7 +655,10 @@ onBeforeUnmount(() => {
           <template v-else-if="page === 'focus'">
             <header class="page-title-row">
               <div>
-                <span class="overline">FOCUS / 25 MINUTES</span>
+                <span class="overline"
+                  >FOCUS / {{ Math.floor(duration / 60) }} MIN {{ duration % 60 || ""
+                  }}{{ duration % 60 ? " SEC" : "" }}</span
+                >
                 <h1 id="page-heading" tabindex="-1">只做一件事。</h1>
               </div>
               <a class="outline-button" href="#/tools">回到工具台 <Glyph name="arrow" /></a>
@@ -649,7 +672,10 @@ onBeforeUnmount(() => {
                     : "准备好，就开始。"
               }}</span
               ><strong>{{ focusTime }}</strong>
-              <div class="focus-track"><i :style="{ width: `${focusRemaining / 15}%` }" /></div>
+              <div class="focus-track">
+                <i :style="{ width: `${(focusRemaining * 100) / duration}%` }" />
+              </div>
+              <FocusDuration :duration="duration" :running="focusRunning" @apply="setDuration" />
               <div class="focus-actions">
                 <button class="solid-button" @click="toggleFocus">
                   {{

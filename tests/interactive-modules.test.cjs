@@ -17,7 +17,8 @@ function setup(file, names) {
 test('2048 merges each tile once, checks blocked board and win overlay',()=>{
   const g=setup('games/Game2048.vue','tiles,score,move,movesAvailable,gameWon,keepPlaying');
   g.tiles.value=[2,2,2,2].map((value,x)=>({id:100+x,x,y:0,value}));g.move(3);
-  assert.equal(g.score.value,8);assert.equal(g.tiles.value.filter(t=>t.value===4).length,2);
+  // A randomly spawned tile can also be a four. Count only this move's merges.
+  assert.equal(g.score.value,8);assert.equal(g.tiles.value.filter(t=>t.isMerged && t.value===4).length,2);
   g.tiles.value=Array.from({length:16},(_,i)=>({x:i%4,y:Math.floor(i/4),value:(i%4+Math.floor(i/4))%2?4:2}));assert.equal(g.movesAvailable(),false);
   g.gameWon.value=true;const before=JSON.stringify(g.tiles.value);g.move(0);assert.equal(JSON.stringify(g.tiles.value),before);g.keepPlaying();assert.equal(g.gameWon.value,false);
 });

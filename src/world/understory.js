@@ -1,0 +1,232 @@
+import * as T from "three";
+import { leafMap, random, wind } from "./grove.js";
+const { sin, cos, PI } = Math;
+const vec = (...args) => new T.Vector3(...args);
+const up = vec(0, 1, 0);
+const radial = (a) => vec(cos(a), 0, sin(a));
+
+// Each ribbon follows a bowed midrib. A crease catches the sun as the tip bends.
+function plant(kind) {
+  const pos = [],
+    colors = [],
+    indices = [],
+    rand = random(271 + kind);
+  function ribbon(start, dir, lift, arch, width, color, n = 5, stem = false) {
+    const side = dir.clone().normalize().cross(up);
+    const k = pos.length / 3;
+    for (let j = 0; j <= n; j++) {
+      const t = j / n;
+      const p = start
+        .clone()
+        .addScaledVector(dir, t)
+        .addScaledVector(up, lift * t + arch * sin(PI * t));
+      const r = width * (stem ? 1 : 0.02 + sin(PI * (0.065 + 0.935 * t)) ** 0.67);
+      for (let i = -1; i <= 1; i++) {
+        const q = p.clone().addScaledVector(side, i * r);
+        if (!i) q.y += r * 0.41;
+        pos.push(q.x, q.y, q.z);
+        colors.push(
+          ...new T.Color(color).multiplyScalar((0.61 + 0.62 * t) * (i === 0 ? 1.13 : 1)).toArray(),
+        );
+      }
+      if (j === n) break;
+      for (let i = 0; i < 2; i++) {
+        const a = k + 3 * j + i;
+        indices.push(a, a + 1, a + 3, a + 3, a + 1, a + 4);
+      }
+    }
+  }
+  if (kind === 0 || kind === 3) {
+    for (let i = 0; i < 24; i++) {
+      const a = i * 2.4,
+        d = 0.06 + rand() * 0.42;
+      ribbon(
+        radial(a).multiplyScalar(0.06),
+        radial(a).multiplyScalar(d),
+        (0.92 - d * 1.75) * (0.6 + 0.38 * rand()),
+        d * 0.53,
+        kind ? 0.01 : 0.021,
+        i % 3 ? 0x88a640 : 0x4e7934,
+      );
+    }
+    if (kind === 3) {
+      for (let j = 0; j < 5; j++) {
+        const a = j * 2.4,
+          h = 0.78 + rand() * 0.46,
+          d = radial(a).multiplyScalar(0.23);
+        ribbon(vec(), d, h, 0.04, 0.006, 0xa4a24e, 4, true);
+        for (let i = 0; i < 19; i++) {
+          const p = d
+            .clone()
+            .multiplyScalar(1 + i * 0.016)
+            .addScaledVector(up, h + i * 0.012);
+          ribbon(
+            p,
+            radial(a + i * 2.4).multiplyScalar(0.048 + rand() * 0.031),
+            0.074,
+            0.019,
+            0.014,
+            0xffdea1,
+            2,
+          );
+        }
+      }
+    }
+  } else if (kind === 1) {
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2.4,
+        d = radial(a).multiplyScalar(0.45 + rand() * 0.23),
+        h = 0.12 + rand() * 0.31;
+      ribbon(vec(), d, h, 0.156, 0.008, 0x638026, 7, true);
+      for (let j = 0; j < 12; j++) {
+        const t = 0.12 + j * 0.073;
+        const p = d
+          .clone()
+          .multiplyScalar(t)
+          .addScaledVector(up, h * t + 0.156 * sin(t * PI));
+        for (const side of [-1, 1])
+          ribbon(
+            p,
+            radial(a + side * 1.21).multiplyScalar(0.125 * (1 - t * t)),
+            0.037,
+            0.02,
+            0.021 * (1 - t * t),
+            0x779a32,
+            3,
+          );
+      }
+    }
+  } else {
+    const petal = [0xffeddd, 0xffad19, 0xe499a3][kind === 2 ? 0 : kind - 3];
+    for (let j = 0; j < 6; j++) {
+      const a = j * 2.4,
+        h = 0.23 + rand() * 0.28,
+        d = radial(a).multiplyScalar(0.13 + rand() * 0.21);
+      ribbon(vec(), d, h, 0.008, 0.005, 0x6c8c2b, 4, true);
+      for (let i = 1; i <= 6; i++) {
+        const t = i / 8;
+        ribbon(
+          d
+            .clone()
+            .multiplyScalar(t)
+            .addScaledVector(up, h * t),
+          radial(a + 2.4 * i).multiplyScalar(0.091),
+          0.036,
+          0.027,
+          0.022,
+          0x678227,
+          3,
+        );
+      }
+      const p = d.clone().addScaledVector(up, h);
+      for (let i = 0; i < 16; i++) {
+        const b = i * 2.4,
+          r = 0.059 + rand() * 0.034;
+        ribbon(p, radial(b).multiplyScalar(r), 0.026 + sin(b + a) * 0.042, 0.016, 0.015, petal, 4);
+      }
+      for (let i = 0; i < 9; i++)
+        ribbon(p, radial(i * 2.4).multiplyScalar(0.022), 0.031, 0.007, 0.012, 0xff9305, 2);
+    }
+  }
+  const mesh = new T.BufferGeometry();
+  mesh.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  mesh.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  mesh.setIndex(indices);
+  mesh.computeVertexNormals();
+  return mesh;
+}
+
+export function understory(scene, time, height, pool, blocked) {
+  const rand = random(123);
+  const sets = Array.from({ length: 6 }, () => []);
+  const obj = new T.Object3D();
+  function place(k, x, z, s) {
+    if (Math.hypot(x - 4.54, z - 11.65) < 0.62) return;
+    if (
+      (Math.abs(z) < 3.93 && Math.abs(x) < 5.04) ||
+      (Math.abs(x - 0.8) < 1.93 && z > 0 && z < 5) ||
+      pool(x, z) < 0.99
+    )
+      return;
+    obj.position.set(x, height(x, z) - 0.024, z);
+    obj.rotation.y = rand() * 6.28;
+    obj.scale.setScalar(s);
+    obj.updateMatrix();
+    sets[k].push(obj.matrix.clone());
+  }
+  for (let i = 0; i < 220; i++) {
+    const a = i * 2.4,
+      r = 1.01 + rand() * 0.3;
+    const x = 1 + 6.44 * r * cos(a),
+      z = 8.45 + 3.51 * r * sin(a);
+    if (x > -0.95 && x < 2.48 && z < 6.4) continue;
+    place(i % 6 ? 0 : 1, x, z, 0.34 + rand() * 0.82);
+  }
+  for (const [x, z, k] of [
+    [-4.88, 5.46, 2],
+    [4.19, 5.23, 4],
+    [6.36, 6.43, 2],
+    [7.28, 5.72, 5],
+    [-2.72, 4.95, 4],
+    [-6.5, 6.84, 5],
+    [4.68, 11.53, 2],
+    [-5, 9, 2],
+    [5.77, -1, 4],
+    [6.24, 3.78, 5],
+    [8.3, 4.61, 2],
+    [-7.7, 4.1, 4],
+  ]) {
+    for (let i = 0; i < 12; i++) {
+      const u = x + rand() * 1.32 - 0.66,
+        v = z + rand() * 0.84 - 0.42;
+      place(i % 3 ? k : 0, u, v, 0.73 + rand() * 0.59);
+    }
+  }
+  for (let i = 0; i < 1000; i++) {
+    const a = i * 2.4,
+      r = 12 + rand() ** 2 * 31,
+      x = r * cos(a),
+      z = r * sin(a);
+    if (!blocked(x, z) && !(z > 10 && z < 25 && x > -1 && x < 17))
+      place(i % 6 ? 0 : 3, x, z, 0.73 + rand() * 0.72);
+  }
+  for (let i = 0; i < 64; i++)
+    place(i % 3 ? 0 : 1, 6.96 + rand() * 3 - 1.5, 4.11 + rand() * 2 - 1, 0.82 + rand() * 0.68);
+  const mat = wind(
+    new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }),
+    time,
+    0.063,
+  );
+  sets.forEach((list, k) => {
+    const inst = new T.InstancedMesh(plant(k), mat, list.length);
+    list.forEach((m, i) => inst.setMatrixAt(i, m));
+    inst.receiveShadow = true;
+    inst.castShadow = k !== 0 && k !== 3;
+    scene.add(inst);
+  });
+  const litter = new T.InstancedMesh(
+    new T.PlaneGeometry(1, 1),
+    new T.MeshLambertMaterial({ map: leafMap(), alphaTest: 0.36, side: T.DoubleSide }),
+    450,
+  );
+  let n = 0;
+  for (let i = 0; i < 450; i++) {
+    const x = 6.87 + (rand() - 0.63) * 12,
+      z = 3.8 + (rand() - 0.43) * 11;
+    if (
+      pool(x, z) < 1.13 ||
+      (Math.abs(x) < 5 && Math.abs(z) < 3.87) ||
+      (Math.abs(x - 0.8) < 1.7 && z < 5)
+    )
+      continue;
+    obj.position.set(x, height(x, z) + 0.007, z);
+    obj.rotation.set(-PI / 2, 0, rand() * 6.28);
+    obj.scale.setScalar(rand() * 0.12 + 0.1);
+    obj.updateMatrix();
+    litter.setMatrixAt(n, obj.matrix);
+    litter.setColorAt(n++, new T.Color(i % 2 ? 0xd7560c : 0xb52e0f));
+  }
+  litter.count = n;
+  litter.receiveShadow = true;
+  scene.add(litter);
+}

@@ -1,0 +1,524 @@
+<script setup>
+import { watch, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
+const props = defineProps({ light: Boolean, motion: Boolean });
+const anchor = ref(),
+  canvas = ref(),
+  panel = ref(),
+  ready = ref(false),
+  failed = ref(false);
+const expanded = ref(false),
+  lifted = ref(false),
+  mode = ref("walk"),
+  note = ref(""),
+  altitude = ref(0),
+  ultra = ref(false);
+const modes = { walk: "御剑", launch: "踏剑中", sword: "落地收剑", land: "收剑中" };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const keys = [
+  "KeyW",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "Space",
+  "ShiftLeft",
+  "KeyE",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+];
+let world,
+  observer,
+  frame,
+  disposed = false,
+  visible = true,
+  last = 0,
+  progress = 0,
+  drag,
+  rect,
+  dirty = true,
+  owned = false;
+const signalController = new AbortController();
+function listen(node, type, fn) {
+  node.addEventListener(type, fn, { signal: signalController.signal });
+}
+function card(e) {
+  if (!world || lifted.value || !props.motion || reduced.matches) return;
+  const b = anchor.value.getBoundingClientRect();
+  world.target.set(
+    ((e.clientX - b.left) / b.width) * 2 - 1,
+    ((e.clientY - b.top) / b.height) * 2 - 1,
+  );
+}
+function switchRide() {
+  world.controls.toggle();
+  panel.value.focus({ preventScroll: true });
+}
+function release() {
+  drag = null;
+  world?.controls.clear();
+}
+function enter() {
+  if (lifted.value || !ready.value) return;
+  rect = anchor.value.getBoundingClientRect();
+  lifted.value = expanded.value = true;
+  world.target.set(0, 0);
+  mode.value = "walk";
+  document.documentElement
+    .requestFullscreen?.()
+    .then(() => {
+      owned = true;
+      if (!expanded.value) leaveFullscreen();
+    })
+    .catch(() => {});
+  nextTick(() => {
+    position(0);
+    panel.value.focus({ preventScroll: true });
+  });
+}
+function leaveFullscreen() {
+  if (owned && document.fullscreenElement === document.documentElement)
+    document.exitFullscreen().catch(() => {});
+  owned = false;
+}
+function exit() {
+  if (!expanded.value) return;
+  release();
+  expanded.value = false;
+  ultra.value = false;
+  leaveFullscreen();
+}
+function position(p) {
+  const style = panel.value.style,
+    q = 1 - p;
+  style.left = rect.left * q + "px";
+  style.top = rect.top * q + "px";
+  style.width = rect.width * q + window.innerWidth * p + "px";
+  style.height = rect.height * q + window.innerHeight * p + "px";
+  style.borderRadius = 16 * q + "px";
+}
+function tick(now) {
+  frame = requestAnimationFrame(tick);
+  if (document.hidden || !world || (!visible && !lifted.value)) return;
+  const motion = props.motion && !reduced.matches;
+  if (!lifted.value && !dirty && (!motion || now - last < 40)) return;
+  const elapsed = (now - last) / 1000;
+  const dt = Math.min(0.1, elapsed);
+  last = now;
+  dirty = false;
+  if (lifted.value) {
+    progress = Math.min(
+      1,
+      Math.max(0, progress + (expanded.value ? 1 : -1) * (motion ? Math.min(elapsed, 0.5) * 2 : 1)),
+    );
+    if (!expanded.value) rect = anchor.value.getBoundingClientRect();
+    position(progress * progress * (3 - 2 * progress));
+    if (!expanded.value && progress === 0) {
+      lifted.value = false;
+      panel.value.removeAttribute("style");
+      nextTick(() => anchor.value?.querySelector("button")?.focus({ preventScroll: true }));
+    }
+  }
+  const amount = progress * progress * (3 - 2 * progress);
+  const status = world.draw({
+    dt,
+    amount,
+    motion,
+    expanded: expanded.value,
+    light: props.light,
+    ultra: ultra.value,
+  });
+  mode.value = status.state;
+  note.value = status.note;
+  altitude.value = status.altitude.toFixed(1);
+  ready.value = true;
+}
+function key(e) {
+  if (!expanded.value) return;
+  if (e.key === "Escape") {
+    exit();
+    return;
+  }
+  if (e.key === "Tab") {
+    const list = Array.from(panel.value.querySelectorAll("button")).filter((n) => n.offsetWidth);
+    if (e.shiftKey && [panel.value, list[0]].includes(document.activeElement)) {
+      list.at(-1)?.focus();
+      e.preventDefault();
+    } else if (!e.shiftKey && document.activeElement === list.at(-1)) {
+      list[0]?.focus();
+      e.preventDefault();
+    }
+  }
+  if (e.code === "Space" && e.target.tagName === "BUTTON" && e.target.matches(":focus-visible"))
+    return;
+  if (keys.includes(e.code)) {
+    e.preventDefault();
+    world.controls.key(e.code, true);
+  }
+  if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey) switchRide();
+}
+function move(e) {
+  if (drag?.id !== e.pointerId) return;
+  world.controls.look(e.clientX - drag.x, e.clientY - drag.y);
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+}
+function start(e) {
+  if (!expanded.value) return;
+  panel.value.focus({ preventScroll: true });
+  canvas.value.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+}
+function press(e, k) {
+  e.currentTarget.setPointerCapture(e.pointerId);
+  world.controls.key(k, true);
+}
+function fail(e) {
+  if (disposed) return;
+  console.warn("庭院渲染未就绪", e);
+  failed.value = true;
+  exit();
+  lifted.value = ready.value = false;
+  cancelAnimationFrame(frame);
+}
+onMounted(async () => {
+  const host = anchor.value;
+  const area = host.parentElement;
+  observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    dirty = true;
+  });
+  observer.observe(area);
+  listen(canvas.value, "wheel", (e) => {
+    if (expanded.value) {
+      e.preventDefault();
+      world.controls.zoom(e.deltaY);
+    }
+  });
+  listen(area, "pointermove", card);
+  listen(area, "pointerleave", () => world?.target.set(0, 0));
+  listen(document, "fullscreenchange", () => {
+    if (!document.fullscreenElement && owned) exit();
+  });
+  listen(window, "keydown", key);
+  listen(window, "keyup", (e) => world?.controls.key(e.code, false));
+  listen(window, "blur", release);
+  listen(window, "resize", () => {
+    dirty = true;
+  });
+  listen(canvas.value, "webglcontextlost", fail);
+  try {
+    const { createWorld } = await import("../world/index");
+    if (disposed) return;
+    world = await createWorld(canvas.value);
+    if (disposed) {
+      world.dispose();
+      return;
+    }
+    tick(performance.now());
+  } catch (e) {
+    fail(e);
+  }
+});
+watch(
+  () => [props.light, props.motion],
+  () => {
+    dirty = true;
+  },
+);
+onBeforeUnmount(() => {
+  disposed = true;
+  exit();
+  signalController.abort();
+  observer?.disconnect();
+  cancelAnimationFrame(frame);
+  world?.dispose();
+});
+</script>
+<template>
+  <div class="roam-anchor" ref="anchor">
+    <Teleport to="body" :disabled="!lifted">
+      <div
+        ref="panel"
+        class="roam-window"
+        :class="{ expanded: lifted, ready, night: !light }"
+        tabindex="-1"
+        :role="lifted ? 'dialog' : undefined"
+        :aria-modal="lifted || undefined"
+        aria-label="庭院漫游"
+      >
+        <canvas
+          ref="canvas"
+          @pointerdown="start"
+          @pointermove="move"
+          @lostpointercapture="drag = null"
+        />
+        <button
+          v-if="!lifted"
+          type="button"
+          class="into-valley"
+          :disabled="!ready"
+          aria-label="进入庭院漫游"
+          title="进入庭院漫游"
+          @click="enter"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            width="20"
+            aria-hidden="true"
+          >
+            <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />
+          </svg>
+        </button>
+        <template v-if="expanded">
+          <div class="valley-bar">
+            <nav aria-label="漫游模式">
+              <button :disabled="mode === 'launch' || mode === 'land'" @click="switchRide">
+                F · {{ modes[mode] }}
+              </button>
+              <span v-if="mode === 'sword'" class="height">{{ altitude }} m</span>
+            </nav>
+            <div v-if="note" class="ride-note" role="status">{{ note }}</div>
+            <nav aria-label="漫游控制">
+              <button
+                :aria-pressed="ultra"
+                @click="
+                  ultra = !ultra;
+                  panel.focus();
+                "
+                title="切换 4K 渲染"
+              >
+                4K
+              </button>
+              <button
+                @click="
+                  world.controls.home();
+                  panel.focus();
+                "
+              >
+                归位
+              </button>
+              <button @click="exit">退出</button>
+            </nav>
+          </div>
+          <div class="valley-help">
+            拖动环视 · 滚轮缩放 · WASD 移动 ·
+            {{ mode === "walk" ? "E 快走" : "空格上升 ·  Shift 下降 ·  E 加速" }} · Esc 返回
+          </div>
+          <div class="valley-touch">
+            <button
+              v-for="(symbol, k) in {
+                KeyA: '←',
+                KeyW: '↑',
+                KeyS: '↓',
+                KeyD: '→',
+                Space: '升',
+                ShiftLeft: '降',
+                KeyE: '快',
+              }"
+              :key="k"
+              @pointerdown.prevent="press($event, k)"
+              @lostpointercapture="world.controls.key(k, false)"
+              v-show="mode === 'sword' || !['Space', 'ShiftLeft'].includes(k)"
+            >
+              {{ symbol }}
+            </button>
+          </div>
+        </template>
+      </div>
+    </Teleport>
+    <span v-if="failed" class="roam-error">3D 漫游暂不可用</span>
+  </div>
+</template>
+<style lang="scss">
+.valley-bar .height {
+  align-self: center;
+  padding-right: 9px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: #ffddad;
+}
+.ride-note {
+  position: absolute;
+  left: 50%;
+  top: 60px;
+  transform: translateX(-50%);
+  background: #271c19da;
+  border-radius: 12px;
+  padding: 11px 16px;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .valley-bar .height {
+    display: none;
+  }
+}
+.garden-scene > :is(h1, .motto, .garden-clock, .garden-weather) {
+  position: relative;
+}
+.garden-scene > h1 {
+  pointer-events: none;
+}
+.roam-anchor,
+.roam-window,
+.into-valley {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.roam-window {
+  opacity: 0;
+  transition: opacity 0.48s;
+  outline: none;
+  &.ready {
+    opacity: 1;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  &:not(.expanded)::after {
+    pointer-events: none;
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(95deg, #fce7d6 0%, #fce6d3eb 20%, #fce6d342 43%, transparent 56%);
+  }
+  &.night:not(.expanded)::after {
+    background: linear-gradient(94deg, #211d23f7, #24212b99 32%, transparent 67%);
+  }
+  &.expanded {
+    position: fixed;
+    inset: auto;
+    z-index: 2147483646;
+    color: white;
+    user-select: none;
+    font:
+      14px/1.4 system-ui,
+      sans-serif;
+    canvas {
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+  }
+}
+.roam-window .into-valley {
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+  width: 100%;
+  height: 100%;
+  svg {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    color: white;
+    background: #20191177;
+    border-radius: 9px;
+    padding: 6px;
+    width: 32px;
+    box-sizing: border-box;
+  }
+  &:hover svg {
+    background: #201911cc;
+  }
+}
+.roam-error {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: #291e1da6;
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 5px;
+}
+.valley-bar,
+.valley-help,
+.valley-touch {
+  position: absolute;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.valley-bar {
+  inset: max(18px, env(safe-area-inset-top)) 2% auto;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.valley-bar nav,
+.valley-help,
+.valley-touch {
+  pointer-events: auto;
+  background: #251d1abc;
+  color: #fff4e3;
+  backdrop-filter: blur(10px);
+  border: 1px solid #fff3;
+  border-radius: 12px;
+  padding: 4px;
+  display: flex;
+}
+.valley-bar button,
+.valley-touch button {
+  touch-action: none;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: none;
+  padding: 9px clamp(9px, 1.5vw, 19px);
+  font: inherit;
+  cursor: pointer;
+}
+.valley-bar button[aria-pressed="true"],
+.valley-touch button:active {
+  background: #fbead2;
+  color: #4a2b1a;
+}
+.valley-bar button:hover {
+  box-shadow: inset 0 0 0 1px #fce3c686;
+}
+.valley-help,
+.valley-touch {
+  bottom: max(env(safe-area-inset-bottom), 24px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.valley-help {
+  padding: 11px 19px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.valley-touch {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .valley-touch {
+    display: flex;
+  }
+  .valley-touch button {
+    font-size: 16px;
+    min-width: 36px;
+    height: 44px;
+  }
+  .valley-help {
+    display: none;
+  }
+  .roam-window:not(.night, .expanded)::after {
+    background: linear-gradient(90deg, #fce6d3fa, #fce6d3b8 43%, transparent 86%);
+  }
+}
+@media (max-width: 385px) {
+  .valley-bar button {
+    padding: 8px 6px;
+  }
+}
+</style>

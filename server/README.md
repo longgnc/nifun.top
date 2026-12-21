@@ -4,10 +4,10 @@
 
 ## 本地运行
 
-在仓库外建立仅当前账号可以访问的数据目录，设置环境变量 `GARDEN_DATA` 指向它，另设 `GARDEN_ORIGIN` 为实际前端地址，例如 `http://127.0.0.1:3000`。以下命令仅在首次配置时使用。它将生成 32 字节随机密钥，把摘要写入数据目录，并在私有终端显示一次登录密钥。请保存到密码管理器。
 
+在仓库外建立私有目录并将 GARDEN_DATA 指向它，另设 GARDEN_ORIGIN 为实际前端地址。首次配置使用以下命令生成 admin 账号和随机密码，仅在私有终端显示一次。
 ```sh
-node --input-type=module -e "import {randomBytes,createHash} from 'node:crypto';import {writeFileSync} from 'node:fs';import {join} from 'node:path';const k=randomBytes(32).toString('base64url');writeFileSync(join(process.env.GARDEN_DATA,'admin.sha256'),createHash('sha256').update(k).digest('hex'),{flag:'wx',mode:0o600});console.log(k)"
+node --input-type=module -e "import {credentials} from './server/index.mjs';import {randomBytes} from 'node:crypto';import {writeFileSync} from 'node:fs';import {join} from 'node:path';const k=randomBytes(32).toString('base64url');writeFileSync(join(process.env.GARDEN_DATA,'admin.sha256'),JSON.stringify(await credentials('admin',k)),{flag:'wx',mode:0o600});console.log(k)"
 node server/index.mjs
 ```
 
@@ -15,7 +15,7 @@ node server/index.mjs
 
 ## 生产运行
 
-本目录的 systemd 和 Nginx 示例适用于当前本机隧道架构。前端 dist、server/index.mjs、package.json 和 src/assets/publicCollections.js 放在同一版目录下，current 软链接指向该版本。服务通过 LoadCredential 读取摘要，使用受保护的 StateDirectory 存放 garden.sqlite。更换管理密钥时以新密钥的 SHA-256 十六进制摘要替换凭据文件并重启服务。服务重启会清空会话。备份收藏可使用 SQLite 在线备份或在停止写入后备份数据库。
+本目录的 systemd 和 Nginx 示例适用于当前本机隧道架构。前端 dist、server/index.mjs、package.json 和 src/assets/publicCollections.js 放在同一版目录下，current 软链接指向该版本。服务通过 LoadCredential 读取摘要，使用受保护的 StateDirectory 存放 garden.sqlite。沿用 admin.sha256 文件名以兼容现有服务配置，内容已变为包含账号、随机盐和 scrypt 摘要的 JSON。升级或换密时用上面的 credentials 函数生成新文件并原子替换 /etc/nifun-garden/admin.sha256，权限 0600，重启服务。服务重启会清空会话。备份收藏可使用 SQLite 在线备份或在停止写入后备份数据库。
 
 Nginx 为主域名增加独立路由，音乐和旧资源沿用原服务。原隧道配置中的 `.nifun.top` 同时包含主域名和子域名。独立主域名启用时，原规则只匹配 `*.nifun.top`。变更前后执行 nginx -t 并核对主站、子域名、/api/garden/library 与音乐分段请求。
 
