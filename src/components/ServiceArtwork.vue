@@ -4,7 +4,53 @@ defineProps({ service: { type: String, required: true } });
 
 <template>
   <svg class="service-artwork" viewBox="0 0 160 90" fill="none" aria-hidden="true">
-    <g v-if="service === 'workbench'">
+    <g v-if="service === 'shiji'">
+      <rect
+        class="art-back"
+        x="24"
+        y="14"
+        width="88"
+        height="68"
+        rx="8"
+        transform="rotate(-8 68 48)"
+      />
+      <rect class="art-panel" x="28" y="11" width="90" height="70" rx="8" />
+      <path class="art-check" d="M24 24h10m-10 13h10m-10 13h10m-10 13h10" />
+      <path class="art-line" d="M48 26h52M48 36h29M48 46h37M48 56h23M48 66h26" />
+      <g class="art-floating">
+        <circle class="art-badge" cx="111" cy="53" r="31" />
+        <circle class="art-panel" cx="111" cy="53" r="24" />
+        <path class="art-check" d="M99 43v7q4 6 8 0v-7m-4 0v22m16 0V41q-7 4-6 14h6" />
+      </g>
+    </g>
+    <g v-else-if="service === 'shida'">
+      <ellipse class="art-soft" cx="81" cy="80" rx="53" ry="5" />
+      <path class="art-back" d="M30 46Q34 12 67 36Q69 5 92 10Q108 16 89 40Q110 13 134 28L114 50Z" />
+      <g class="art-floating">
+        <path class="art-check" d="M40 44l43-20m-9 20 51-13M97 43l40-27m-30 27 36-19" />
+        <ellipse class="art-badge" cx="59" cy="41" rx="23" ry="17" transform="rotate(-25 59 41)" />
+        <ellipse class="art-accent" cx="59" cy="41" rx="10" ry="9" />
+      </g>
+      <path class="art-panel" d="M23 43h112q-10 38-56 38T23 43Z" />
+      <path class="art-check" d="M25 50h108M58 80h43" />
+      <path class="art-soft" d="M31 56h96Q84 101 31 56Z" />
+    </g>
+    <g v-else-if="service === 'chess'">
+      <g transform="rotate(-18 58 48)">
+        <rect class="art-back" x="26" y="14" width="54" height="67" rx="6" />
+        <path class="art-accent" d="M35 22l5 7-5 7-5-7z" />
+      </g>
+      <rect class="art-panel" x="48" y="7" width="51" height="70" rx="6" />
+      <path class="art-accent" d="M73 53C41 31 68 24 73 35C84 19 101 38 73 53" />
+      <g class="art-floating" transform="rotate(16 108 49)">
+        <rect class="art-badge" x="82" y="13" width="51" height="67" rx="6" />
+        <path
+          class="art-accent"
+          d="M108 29Q78 59 106 54L102 62h12l-4-8Q138 59 108 29M91 19l4 6-4 6-4-6z"
+        />
+      </g>
+    </g>
+    <g v-else-if="service === 'workbench'">
       <rect class="art-back" x="30" y="9" width="114" height="68" rx="9" />
       <rect class="art-panel" x="15" y="17" width="114" height="66" rx="8" />
       <path class="art-line" d="M15 32h114M44 32v51" />

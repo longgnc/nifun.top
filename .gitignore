@@ -31,3 +31,7 @@ public/Music/
 # Local build output & Codely CLI config
 dist-deploy/
 .codely-cli/
+
+# Runtime assets built locally from the supplied Unity packages
+/public/assets/avatars/*.glb
+*.unitypackage

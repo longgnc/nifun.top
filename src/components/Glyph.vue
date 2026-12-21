@@ -1,6 +1,18 @@
 <script setup>
 defineProps({ name: { type: String, default: "arrow" } });
 const paths = {
+  diary:
+    "M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM2 7h4m-4 5h4m-4 5h4m4-10v3a2 2 0 0 0 4 0V7m-2 0v10m5-10v10m0-5h-1V9l1-2",
+  pot: "M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Zm-3 2h3m16 0h3M3 9l17-4m-11 2-.5-2a1 1 0 0 1 .7-1.3l3-.7a1 1 0 0 1 1.2.7l.5 2",
+  cards: "M7 18l-2 1-4-13 10-3 1 3M9 7h12v15H9zM15 10l3 4-3 4-3-4z",
+  cloud: "M7 19a5 5 0 1 1 .3-10 7 7 0 0 1 13.4 2A4.3 4.3 0 0 1 18 19Z",
+  mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8",
+  link: "M9 15l6-6M8 10l-3 3a4.25 4.25 0 0 0 6 6l3-3m-4-8 3-3a4.25 4.25 0 0 1 6 6l-3 3",
+  send: "M21 3 3 10l8 3 3 8zM11 13 21 3",
+  swap: "M3 7h18l-4-4M21 17H3l4 4",
+  network: "M9 2h6v6H9zM2 15h6v6H2zM16 15h6v6h-6zM12 8v4M5 15v-3h14v3",
+  radar: "M21 9a9.5 9.5 0 1 1-6-6m2 8a5 5 0 1 1-4-4M12 12l9-9",
+  download: "M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5",
   arrow: "M4 12h16m-6-6 6 6-6 6",
   external: "M7 17 17 7M7 7h10v10",
   search: "M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",

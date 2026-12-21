@@ -20,6 +20,40 @@ const expanded = ref(false),
   altitude = ref(0),
   pixels = ref(""),
   ultra = ref(false);
+const rider = ref("riko"),
+  switching = ref(false),
+  switchError = ref("");
+const gestures = {
+  Bye: "挥手",
+  Cutepose: "俏皮",
+  Angpose: "叉腰",
+  Cry: "哭泣",
+  Idle_A: "休息",
+  IdleB: "眺望",
+  Damage: "受击",
+  DieA: "倒地一",
+  DieB: "倒地二",
+};
+async function changeRider() {
+  if (switching.value) return;
+  const id = rider.value === "riko" ? "keqing" : "riko";
+  switchError.value = "";
+  switching.value = true;
+  panel.value.focus({ preventScroll: true });
+  try {
+    await world.switchRider(id);
+    rider.value = id;
+  } catch {
+    switchError.value = "角色加载失败，请重试";
+  } finally {
+    switching.value = false;
+  }
+}
+function act(e) {
+  world.controls.perform(e.target.value);
+  e.target.value = "";
+  panel.value.focus({ preventScroll: true });
+}
 const modes = { walk: "御剑", launch: "踏剑中", sword: "落地收剑", land: "收剑中" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = [
@@ -146,6 +180,7 @@ function tick(now) {
 }
 function key(e) {
   if (!expanded.value) return;
+  if (e.target.tagName === "SELECT") return;
   if (e.key === "Escape") {
     exit();
     return;
@@ -162,6 +197,7 @@ function key(e) {
   }
   if (e.code === "Space" && e.target.tagName === "BUTTON" && e.target.matches(":focus-visible"))
     return;
+  if (e.code === "KeyC" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) changeRider();
   if (keys.includes(e.code)) {
     e.preventDefault();
     world.controls.key(e.code, true);
@@ -237,6 +273,7 @@ async function prepare() {
       world.dispose();
       return;
     }
+    rider.value = world.initial;
     tick(performance.now());
   } catch (e) {
     fail(e);
@@ -321,9 +358,23 @@ onBeforeUnmount(() => {
               <button :disabled="mode === 'launch' || mode === 'land'" @click="switchRide">
                 F · {{ modes[mode] }}
               </button>
+              <button
+                class="change-rider"
+                :disabled="switching"
+                :title="'C · 切换至' + (rider === 'riko' ? '刻晴' : 'Riko')"
+                @click="changeRider"
+              >
+                {{ switching ? "切换中…" : rider === "riko" ? "Riko ⇄" : "刻晴 ⇄" }}
+              </button>
+              <select v-if="mode === 'walk'" aria-label="角色动作" @change="act">
+                <option value="" disabled selected>动作</option>
+                <option v-for="(label, k) in gestures" :key="k" :value="k">{{ label }}</option>
+              </select>
               <span v-if="mode === 'sword'" class="height">{{ altitude }} m</span>
             </nav>
-            <div v-if="note" class="ride-note" role="status">{{ note }}</div>
+            <div v-if="note || switchError" class="ride-note" role="status">
+              {{ switchError || note }}
+            </div>
             <nav aria-label="漫游控制">
               <button
                 :aria-pressed="ultra"
@@ -346,9 +397,10 @@ onBeforeUnmount(() => {
               <button @click="exit">退出</button>
             </nav>
           </div>
-          <div class="valley-help">
-            拖动环视 · 滚轮缩放 · WASD 移动 ·
-            {{ mode === "walk" ? "E 快走" : "空格上升 ·  Shift 下降 ·  E 加速" }} · Esc 返回
+          <div class="valley-help" :class="{ aloft: mode === 'sword' }">
+            拖动环视 · 滚轮缩放 · C 切换角色 · WASD 移动 ·
+            {{ mode === "walk" ? "E 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} · Esc
+            返回
           </div>
           <div class="valley-touch">
             <button
@@ -357,14 +409,14 @@ onBeforeUnmount(() => {
                 KeyW: '↑',
                 KeyS: '↓',
                 KeyD: '→',
-                Space: '升',
+                Space: mode === 'walk' ? '跳' : '升',
                 ShiftLeft: '降',
-                KeyE: '快',
+                KeyE: mode === 'walk' ? '跑' : '快',
               }"
               :key="k"
               @pointerdown.prevent="press($event, k)"
               @lostpointercapture="world.controls.key(k, false)"
-              v-show="mode === 'sword' || !['Space', 'ShiftLeft'].includes(k)"
+              v-show="mode === 'sword' || k !== 'ShiftLeft'"
             >
               {{ symbol }}
             </button>
@@ -572,6 +624,58 @@ onBeforeUnmount(() => {
 @media (max-width: 385px) {
   .valley-bar button {
     padding: 8px 6px;
+  }
+}
+.valley-bar select {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  width: 59px;
+  padding-left: 5px;
+}
+.valley-bar option {
+  background: #322923;
+  color: #fff;
+}
+@media (max-width: 700px) {
+  .valley-bar {
+    font-size: 13px;
+    inset: 12px 8px auto;
+  }
+  .valley-bar nav {
+    gap: 0;
+    padding: 3px;
+  }
+  .valley-bar button {
+    padding: 9px 6px;
+  }
+  .valley-bar select {
+    width: 49px;
+  }
+  .valley-touch {
+    bottom: 12px;
+    gap: 1px;
+  }
+  .valley-touch button {
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 370px) {
+  .valley-bar {
+    font-size: 12px;
+  }
+  .valley-bar button {
+    padding-inline: 4px;
+  }
+}
+.valley-help.aloft {
+  animation: clear-flight 1s ease 3s both;
+}
+@keyframes clear-flight {
+  to {
+    opacity: 0;
   }
 }
 </style>

@@ -1245,7 +1245,7 @@ kbd {
   max-height: 60vh;
   overflow: auto;
 }
-.search-list button {
+.search-list :is(button, a) {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -1257,8 +1257,8 @@ kbd {
   border-radius: 8px;
   font-size: 14px;
 }
-.search-list button:hover,
-.search-list button:focus-visible {
+.search-list :is(button, a):hover,
+.search-list :is(button, a):focus-visible {
   background: #ffffff08;
   color: #fff;
 }
@@ -2075,7 +2075,7 @@ kbd {
   .search-list {
     padding: 10px;
   }
-  .search-list button {
+  .search-list :is(button, a) {
     font-size: 13px;
   }
   .search-list .glyph {

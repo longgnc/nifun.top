@@ -2,7 +2,7 @@ import { gardenContext } from "./context";
 import branchUrl from "../assets/garden/branches.glb?url";
 import { visibility } from "./visibility";
 import { resolution } from "./resolution";
-import actorUrl from "../assets/garden/tingwan.glb?url";
+import { traveller } from "./traveller";
 import treesUrl from "../assets/garden/trees.glb?url";
 import reliefUrl from "../assets/garden/bark.webp";
 import * as T from "three";
@@ -25,13 +25,15 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
     map.needsUpdate = true;
     return map;
   }
+  const initial = localStorage.getItem("nifun-rider") === "keqing" ? "keqing" : "riko";
+  const getRider = (id) => new GLTFLoader().loadAsync("/assets/avatars/" + id + ".glb?v=1");
   const [house, rock, wood, trees, relief, actor, branches] = await Promise.all([
     new GLTFLoader().loadAsync(studyUrl),
     loadMap(mineralUrl),
     loadMap(cedarUrl),
     new GLTFLoader().loadAsync(treesUrl),
     loadMap(reliefUrl),
-    new GLTFLoader().loadAsync(actorUrl),
+    getRider(initial),
     new GLTFLoader().loadAsync(branchUrl),
   ]);
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: false });
@@ -69,7 +71,26 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
   await valley(scene, time, rock, wood, trees.scene, relief, branches.scene, yieldUI, soft);
   const select = visibility(scene, soft);
   await yieldUI();
-  const controls = pilot(camera, canvas, actor.scene, scene);
+  const riders = new Map([[initial, traveller(actor, scene, initial)]]);
+  const controls = pilot(camera, canvas, riders.get(initial), scene);
+  let disposed = false;
+  async function switchRider(id) {
+    if (!["riko", "keqing"].includes(id) || disposed) return;
+    if (!riders.has(id)) {
+      const gltf = await getRider(id);
+      if (disposed) {
+        gltf.scene.traverse((m) => m.material?.map?.image?.close?.());
+        return;
+      }
+      const next = traveller(gltf, scene, id);
+      next.hide();
+      riders.set(id, next);
+      await renderer.compileAsync(gltf.scene, camera, scene);
+    }
+    if (disposed) return;
+    controls.equip(riders.get(id));
+    localStorage.setItem("nifun-rider", id);
+  }
   const hover = new T.Vector2(),
     target = new T.Vector2();
   const adjust = resolution(soft);
@@ -102,6 +123,8 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
     await yieldUI();
   }
   return {
+    initial,
+    switchRider,
     controls,
     target,
     draw({ dt, elapsed, amount, motion, expanded, light, ultra }) {
@@ -137,6 +160,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
       return frame;
     },
     dispose() {
+      disposed = true;
       sky.water.dispose();
       sky.channel.dispose();
       scene.traverse((o) => {

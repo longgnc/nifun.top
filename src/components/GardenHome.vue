@@ -4,7 +4,8 @@ import Icon from "./GardenIcon.vue";
 import Weather from "./Weather.vue";
 import GardenWorld from "./GardenWorld.vue";
 import Player from "@/views/Box/sub/Music.vue";
-import destinations from "@/assets/qingningServices";
+import { shortcuts } from "@/assets/qingningServices";
+import Glyph from "./Glyph.vue";
 import { library } from "@/library";
 defineProps({
   now: Date,
@@ -28,17 +29,6 @@ const tabs = { books: "书籍", movies: "影视", web: "网址" };
 const tab = ref("books");
 const featured = computed(() => library[tab.value].seeds.slice(0, 3));
 const toolIcons = ["Calculator", "ArrowLeftRight", "Globe", "Terminal"];
-const serviceIcons = {
-  drive: "Cloud",
-  send: "Send",
-  memos: "NotebookPen",
-  p2p: "ArrowRightLeft",
-  video: "Video",
-  workbench: "PanelsTopLeft",
-};
-const services = Object.keys(serviceIcons)
-  .map((key) => destinations.find((d) => d.id === key))
-  .filter(Boolean);
 const saying = ref(null);
 </script>
 <template>
@@ -159,17 +149,20 @@ const saying = ref(null);
       <Player compact />
     </div>
     <section class="garden-card garden-services">
-      <a href="#/services" class="garden-heading"><Icon name="Layers" :size="20" />青柠服务</a>
+      <a href="#/services" class="garden-heading"
+        ><Icon name="Layers" :size="20" />青柠服务<Icon name="ChevronRight" :size="15"
+      /></a>
       <nav aria-label="青柠服务">
         <a
-          v-for="d in services"
+          v-for="d in shortcuts"
           :key="d.id"
           :href="d.url"
           target="_blank"
           rel="noopener noreferrer"
-          :title="d.description"
-          ><i><Icon :name="serviceIcons[d.id]" /></i>{{ d.id === "p2p" ? "设备互传" : d.name
-          }}<Icon name="ArrowUpRight"
+          :title="d.action ? d.name + ' · ' + d.action : d.description"
+          :aria-label="d.action ? d.name + ' · ' + d.action : d.name"
+          ><i><Glyph :name="d.icon" /></i>{{ d.shortName || d.name
+          }}<Icon v-if="!d.version" name="ArrowUpRight" /><Glyph v-else name="download"
         /></a>
       </nav>
     </section>

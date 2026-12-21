@@ -5,6 +5,7 @@ import GardenHome from "@/components/GardenHome.vue";
 import FocusDuration from "@/components/FocusDuration.vue";
 import GardenHeader from "@/components/GardenHeader.vue";
 import "@/style/garden.scss";
+import { services, management } from "@/assets/qingningServices";
 import ServiceDirectory from "@/components/ServiceDirectory.vue";
 import Glyph from "@/components/Glyph.vue";
 import PersonalLibrary from "@/components/PersonalLibrary.vue";
@@ -205,13 +206,22 @@ const destinations = [
   ...pages.map((p) => ({ name: p.name, path: p.id, icon: p.icon })),
   ...games.map((g) => ({ name: g.name, path: `games/${g.id}`, icon: "game" })),
   ...utilities.map((t) => ({ name: t.name, path: `tools/${t.id}`, icon: t.icon })),
+  ...services,
+  ...management,
   { name: "交互光场", path: "field", icon: "compass" },
   { name: "专注计时", path: "focus", icon: "clock" },
   { name: "壁纸漫游", path: "gallery", icon: "image" },
   { name: "时光胶囊", path: "time", icon: "clock" },
 ];
 const results = computed(() =>
-  destinations.filter((d) => d.name.toLowerCase().includes(search.value.trim().toLowerCase())),
+  destinations.filter((d) =>
+    [d.name, d.action, d.category]
+      .filter(Boolean)
+      .join("")
+      .replace(/\s/g, "")
+      .toLowerCase()
+      .includes(search.value.replace(/\s/g, "").toLowerCase()),
+  ),
 );
 function readRoute() {
   const [requested, requestedDetail = "", selection = ""] = location.hash
@@ -612,7 +622,7 @@ onBeforeUnmount(() => {
           <template v-else-if="page === 'services'"
             ><header class="page-title-row">
               <div><h1 id="page-heading" tabindex="-1">青柠服务</h1></div>
-              <p>工作、存储、传输与记录，在这里找到入口。</p>
+              <p>{{ services.length }} 项服务 · {{ management.length }} 个管理入口</p>
             </header>
             <ServiceDirectory
           /></template>
@@ -800,17 +810,30 @@ onBeforeUnmount(() => {
       <header>
         <Glyph name="search" /><input
           v-model="search"
-          placeholder="搜索页面、游戏或工具"
+          placeholder="搜索页面、应用、服务或工具"
           aria-label="搜索内容"
         /><button class="icon-button" @click="searchDialog.close()" aria-label="关闭搜索">
           <Glyph name="close" />
         </button>
       </header>
       <div class="search-list">
-        <button v-for="item in results" :key="item.path" @click="go(item.path)">
-          <Glyph :name="item.icon" /><span>{{ item.name }}</span
-          ><Glyph name="arrow" />
-        </button>
+        <template v-for="item in results" :key="item.url || item.path">
+          <a
+            v-if="item.url"
+            :href="item.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            @click="searchDialog.close()"
+          >
+            <Glyph :name="item.icon" /><span
+              >{{ item.name }}{{ item.action ? " · " + item.action : "" }}</span
+            ><Glyph :name="item.version ? 'download' : 'external'" />
+          </a>
+          <button v-else @click="go(item.path)">
+            <Glyph :name="item.icon" /><span>{{ item.name }}</span
+            ><Glyph name="arrow" />
+          </button>
+        </template>
         <p v-if="!results.length">没有找到，换个关键词试试。</p>
       </div>
     </dialog>

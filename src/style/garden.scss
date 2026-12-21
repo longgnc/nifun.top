@@ -677,6 +677,21 @@ html:has(.garden-page) {
 }
 .garden-services {
   height: var(--lower);
+  .garden-heading {
+    gap: 6px;
+  }
+  .garden-heading .garden-icon:last-child {
+    margin-left: 0;
+    color: var(--muted);
+  }
+  .glyph {
+    width: 18px;
+    height: 18px;
+  }
+  nav a > .glyph {
+    width: 16px;
+    height: 16px;
+  }
   display: flex;
   align-items: center;
   .garden-heading {
@@ -696,7 +711,7 @@ html:has(.garden-page) {
     align-items: center;
     gap: 12px;
     padding: 0 8px 0 17px;
-    height: 54px;
+    height: clamp(40px, calc(var(--lower) * 0.44), 50px);
     white-space: nowrap;
   }
   nav a > svg {
@@ -705,9 +720,9 @@ html:has(.garden-page) {
   i {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
     background: var(--bg);
     color: var(--accent);
   }
@@ -775,7 +790,7 @@ html:has(.garden-page) {
     padding: 0 6px;
   }
   .garden-services .garden-heading {
-    width: 130px;
+    width: 136px;
   }
   .garden-header .garden-bar {
     grid-template-columns: 20% 51% 1fr;
@@ -974,11 +989,11 @@ html:has(.garden-page) {
 
 .studio .search-dialog {
   input,
-  .search-list button,
+  .search-list :is(button, a),
   .icon-button {
     color: var(--text);
   }
-  .search-list button:is(:hover, :focus-visible) {
+  .search-list :is(button, a):is(:hover, :focus-visible) {
     background: var(--raised);
   }
   header {

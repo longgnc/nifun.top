@@ -1,11 +1,9 @@
 import * as T from "three";
 import { floor, solid, clearance, landing } from "./valley.js";
-import { traveller } from "./traveller.js";
 
 const { clamp, damp, lerp, smoothstep } = T.MathUtils;
 const { sin, cos, atan2, PI } = Math;
-export function pilot(camera, canvas, model, scene) {
-  const actor = traveller(model, scene);
+export function pilot(camera, canvas, actor, scene) {
   const keys = new Set(),
     velocity = new T.Vector3(),
     wish = new T.Vector3();
@@ -90,7 +88,10 @@ export function pilot(camera, canvas, model, scene) {
       if (flying) wish.y = axis("Space", "ShiftLeft") * speed * 0.62;
       velocity.lerp(wish, 1 - Math.exp(-(flying ? 4.8 : 13) * dt));
       if (wish.x || wish.z) {
-        const delta = atan2(wish.x, wish.z) - angle;
+        const heading = flying
+          ? atan2(wish.x, wish.z)
+          : yaw + PI - (forward > 0 ? right * 0.66 : 0);
+        const delta = heading - angle;
         angle += atan2(sin(delta), cos(delta)) * (1 - Math.exp(-dt * 10));
       }
       const steps = Math.ceil((dt * velocity.length()) / 0.14) || 1;
@@ -110,12 +111,25 @@ export function pilot(camera, canvas, model, scene) {
     }
     const ground = floor(pos.x, pos.z);
     const speed = velocity.length();
-    actor.pose({ t, dt, pos, ground, angle, bank, phase, speed, standing: state === "sword" });
+    actor.pose({
+      t,
+      dt,
+      pos,
+      ground,
+      angle,
+      bank,
+      phase,
+      speed,
+      forward,
+      right,
+      run: keys.has("KeyE"),
+      climb: velocity.y,
+    });
     return { altitude: Math.max(0, pos.y - ground), wake: phase * Math.min(1, speed / 22) };
   }
   function chase() {
-    const range = (3.68 + phase * 1.04) * zoom;
-    const aim = 1.12 + 0.16 * phase + Math.max(0, 1 - zoom) * 0.62;
+    const range = (3.68 + phase * 1.38) * zoom;
+    const aim = 1.06 - 0.34 * phase + Math.max(0, 1 - zoom) * 0.62;
     follow.set(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch));
     camera.position.copy(pos);
     camera.position.y += aim;
@@ -135,7 +149,15 @@ export function pilot(camera, canvas, model, scene) {
     clear,
     home,
     toggle,
+    equip(next) {
+      actor.hide();
+      actor = next;
+    },
+    perform(name) {
+      if (state === "walk") actor.perform(name);
+    },
     key(k, down) {
+      if (down && k === "Space" && !keys.has(k) && state === "walk") actor.perform("Jump");
       if (down) keys.add(k);
       else keys.delete(k);
     },

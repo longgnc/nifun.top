@@ -2,42 +2,83 @@ import { resolution } from "../src/world/resolution.js";
 import { visibility } from "../src/world/visibility.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { pilot } from "../src/world/roam.js";
 import { floor, landing, clearance } from "../src/world/valley.js";
 
-const bin = readFileSync(new URL("../src/assets/garden/tingwan.glb", import.meta.url));
-const actor = JSON.parse(bin.subarray(20, 20 + bin.readUInt32LE(12)));
-test("角色面部、眼睛与唇部使用独立几何，不采样图像", () => {
-  for (const name of ["face", "sclera", "pupil", "limbus", "lip", "rose", "lash", "brow", "lids"]) {
-    const node = actor.nodes.find((n) => n.name === "head_" + name);
-    assert.ok(node, name);
-    for (const { attributes, material } of actor.meshes[node.mesh].primitives) {
-      assert.ok(attributes.POSITION !== undefined);
-      assert.equal(attributes.TEXCOORD_0, undefined);
-      assert.equal(actor.materials[material].pbrMetallicRoughness?.baseColorTexture, undefined);
-    }
-  }
+import { traveller } from "../src/world/traveller.js";
+import { services, management, shortcuts } from "../src/assets/qingningServices.js";
+const models = ["riko", "keqing"].map(
+  (id) => new URL("../public/assets/avatars/" + id + ".glb", import.meta.url),
+);
+test("服务入口使用 HTTPS，应用官网、安装包与管理入口区分开", () => {
+  const all = [...services, ...management];
+  assert.equal(new Set(all.map((s) => s.url)).size, all.length);
+  for (const s of all) assert.equal(new URL(s.url).protocol, "https:");
+  assert.equal(shortcuts.length, 12);
+  for (const s of shortcuts) assert.ok(services.includes(s));
+  assert.match(shortcuts[2].url, /\.apk$/);
 });
-test("御剑与收剑必须完成过渡，空中不能直接切回步行", async () => {
-  // Exercise the exported hierarchy without a GPU or browser image decoder.
-  const json = structuredClone(actor);
-  for (const m of json.materials) delete m.pbrMetallicRoughness?.baseColorTexture;
+async function loadModel(path) {
+  const bin = readFileSync(path);
+  const json = JSON.parse(bin.subarray(20, 20 + bin.readUInt32LE(12)));
+  for (const m of json.materials) delete m.pbrMetallicRoughness.baseColorTexture;
   const payload = bin.subarray(28 + bin.readUInt32LE(12));
-  const jsonText = JSON.stringify(json);
-  const text = jsonText.padEnd(Math.ceil(jsonText.length / 4) * 4, " ");
+  const jsonText = new TextEncoder().encode(JSON.stringify(json));
+  const text = new Uint8Array(Math.ceil(jsonText.length / 4) * 4).fill(32);
+  text.set(jsonText);
   const blob = new Uint8Array(28 + text.length + payload.length);
   const header = new DataView(blob.buffer);
   [0x46546c67, 2, blob.length, text.length, 0x4e4f534a].forEach((v, i) =>
     header.setUint32(i * 4, v, true),
   );
-  blob.set(new TextEncoder().encode(text), 20);
+  blob.set(text, 20);
   header.setUint32(20 + text.length, payload.length, true);
   header.setUint32(24 + text.length, 0x004e4942, true);
   blob.set(payload, 28 + text.length);
-  const { scene: model } = await new GLTFLoader().parseAsync(blob.buffer, "");
+  return new GLTFLoader().parseAsync(blob.buffer, "");
+}
+test("两套角色支持全部动作、换剑与衣发骨骼响应", { skip: !models.every(existsSync) }, async () => {
+  const scene = new T.Scene();
+  for (const [i, file] of models.entries()) {
+    const gltf = await loadModel(file);
+    assert.equal(gltf.animations.length, 18);
+    for (const name of ["Walk", "Run", "Jump", "IdleC", "Walk_back", "Walk_R", "Run_L", "Bye"]) {
+      const clip = gltf.animations.find((a) => a.name === name);
+      assert.ok(clip?.duration > 0 && clip.tracks.length >= 46);
+    }
+    const char = traveller(gltf, scene, i ? "keqing" : "riko");
+    const sword = scene.getObjectByName(i ? "霆霓" : "铃月");
+    const hair = gltf.scene.getObjectByName(i ? "辫髮_6_1_R" : "joint5");
+    const skirt = gltf.scene.getObjectByName(i ? "裙_2_8" : "SkirtRc");
+    const before = [hair, skirt].map((b) => b.quaternion.clone());
+    for (let n = 0; n < 90; n++)
+      char.pose({
+        t: n / 60,
+        dt: 1 / 60,
+        pos: new T.Vector3(0, 1, 0),
+        bank: 0.16,
+        angle: 0.5,
+        phase: 1,
+        forward: 1,
+        right: 0,
+        speed: 23,
+        ground: 0,
+        climb: 1,
+      });
+    assert.equal(sword.visible, true);
+    for (const [idx, bone] of [hair, skirt].entries())
+      assert.ok(bone.quaternion.angleTo(before[idx]) > 0.005);
+    scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
+    char.hide();
+    assert.equal(sword.parent.visible, false);
+  }
+});
+test("御剑与收剑必须完成过渡，空中换角色不丢失飞行状态", () => {
+  const model = { pose() {}, hide() {}, perform() {} };
   const control = pilot(
     new T.PerspectiveCamera(),
     { clientWidth: 1280, clientHeight: 720 },
@@ -59,6 +100,8 @@ test("御剑与收剑必须完成过渡，空中不能直接切回步行", async
   control.key("Space", true);
   assert.ok(step(55).altitude > 2.5);
   control.key("Space", false);
+  control.equip({ ...model });
+  assert.equal(step(1).state, "sword");
   control.toggle();
   assert.match(step(1).note, /2.5/);
   control.key("ShiftLeft", true);
