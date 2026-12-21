@@ -4,7 +4,7 @@ import { random, leafMap } from "./grove";
 export function atmosphere(scene, time, soft = false) {
   const light = { value: 1 };
   const sky = new T.Mesh(
-    new T.SphereGeometry(485, 48, 24),
+    new T.SphereGeometry(640, 48, 24),
     new T.ShaderMaterial({
       uniforms: { light, clock: time },
       side: T.BackSide,
@@ -35,7 +35,7 @@ export function atmosphere(scene, time, soft = false) {
    void main(){
     vec3 d=normalize(eye);
     float h=max(0.,d.y);
-    vec3 day=mix(vec3(1.,.736,.497),vec3(.235,.49,.78),smoothstep(.04,.77,h));
+    vec3 day=mix(vec3(1.,.823,.625),vec3(.068,.372,.77),smoothstep(.0,.64,h));
     day+=vec3(.08,.062,.043)*exp(-abs(h-.19)*7.);
     vec3 night=mix(vec3(.126,.095,.16),vec3(.004,.012,.053),smoothstep(.01,.51,h));
     vec3 col=mix(night,day,light);
@@ -46,8 +46,8 @@ export function atmosphere(scene, time, soft = false) {
     float layer=smoothstep(.025,.23,h);
     vec3 cloud=mix(vec3(.063,.084,.158),vec3(1.,.91,.8),light);
     col=mix(col,cloud,.54*smoothstep(.44,.75,b)*layer);
-    vec3 shade=mix(vec3(.045,.052,.096),vec3(.79,.68,.61),light);
-    col=mix(col,mix(cloud,shade,smoothstep(.58,.83,a)),.89*smoothstep(.48,.68,a)*layer);
+    vec3 shade=mix(vec3(.045,.052,.096),vec3(.55,.71,.82),light);
+    col=mix(col,mix(cloud,shade,smoothstep(.58,.83,a)),.97*smoothstep(.464,.522,a)*layer);
     vec3 sun=normalize(vec3(-.76,.246,-.57));
     float s=distance(d,sun);
     vec3 tint=mix(vec3(.69,.79,1.),vec3(1.,.59,.214),light);
@@ -95,8 +95,11 @@ export function atmosphere(scene, time, soft = false) {
     lamps.push(l);
     scene.add(l);
   }
-  scene.add(sun, ambient);
-  scene.fog = new T.Fog(0xf8d5b6, 44, 261);
+  scene.add(sun, ambient, sun.target);
+  const offset = sun.position.clone();
+  const center = new T.Vector3(),
+    target = new T.Vector3();
+  scene.fog = new T.FogExp2(0xf8d5b6, 0.00355);
   const shader = Reflector.ReflectorShader;
   let stampFrame = -1,
     revision = 0,
@@ -118,7 +121,7 @@ export function atmosphere(scene, time, soft = false) {
     varying vec2 surface;
     varying vec4 vUv;
     uniform sampler2D tDiffuse;
-    uniform float clock;
+    uniform float clock,daylight;
     float ring(vec2 p,float t){
      float r=length(p),phase=mod(t,3.6);
      return sin(36.*(r-phase)) * exp(-6.*abs(r-phase))*(1.-phase/3.6);
@@ -129,20 +132,25 @@ export function atmosphere(scene, time, soft = false) {
      float wave=sin(p.y*46.+clock*2.2+sin(p.x*4.+clock))*sin(p.y*13.+p.x*3.-clock);
      float n=wave*.004+sin(p.x*7.+p.y*28.+clock)*.002+ripple*.024;
      vec3 c=texture2D(tDiffuse,clamp(vUv.xy/vUv.w+vec2(n*.41,n),.001,.999)).rgb;
-     gl_FragColor=vec4(c*vec3(.84,.85,.84)+vec3(.025,.056,.046)+.095*max(0.,ripple),1.);
+     gl_FragColor=vec4(c*${y < -1 ? "vec3(.21,.46,.52)" : "vec3(.84,.85,.84)"}+vec3(.025,.056,.046)+.095*max(0.,ripple),1.);
+     ${
+       y < -1
+         ? `float wakes=sin(p.y*4.+clock*3.6+sin(p.x*5.))*.4+sin(p.y*9.+clock*7.+cos(p.x*6.))*.54;
+     gl_FragColor.rgb+=vec3(.015,.052,.065)+vec3(.31)*smoothstep(.85,.94,wakes)*smoothstep(.1,.77,sin(p.x*1.9+p.y));
+     gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.103,.084,.153),vec3(.49,.685,.745),daylight),smoothstep(90.,485.,vUv.w)*.85);`
+         : ""
+     }
      #include <colorspace_fragment>
     }`,
       },
     });
     if (soft) {
-      water.material.fragmentShader =
-        "uniform float daylight;\n" +
-        water.material.fragmentShader.replace(
-          /vec3 c=texture2D[^;]*;/,
-          "vec3 c=mix(vec3(.04,.055,.08),vec3(.35,.42,.42),daylight)+wave*.03;",
-        );
-      water.material.uniforms.daylight = light;
+      water.material.fragmentShader = water.material.fragmentShader.replace(
+        /vec3 c=texture2D[^;]*;/,
+        "vec3 c=mix(vec3(.04,.055,.08),vec3(.35,.42,.42),daylight)+wave*.03;",
+      );
     }
+    water.material.uniforms.daylight = light;
     water.material.uniforms.clock = time;
     water.rotation.x = -Math.PI / 2;
     water.position.set(x, y, z);
@@ -166,7 +174,7 @@ export function atmosphere(scene, time, soft = false) {
     return water;
   }
   const water = makeWater(15, 8, 1, -0.13, 8.45);
-  const channel = makeWater(39, 230, -48, -14.55, 0);
+  const channel = makeWater(134, 712, -48, -14.55, 0);
   const rand = random(75);
   const seeds = Array.from({ length: 165 }, () => [
     rand() * 40 - 20,
@@ -194,19 +202,41 @@ export function atmosphere(scene, time, soft = false) {
     theme(day) {
       revision++;
       light.value = Number(day);
-      sun.color.set(day ? 0xffdfb3 : 0xa8bcff);
+      sun.color.set(day ? 0xffe8c2 : 0xa8bcff);
       sun.intensity = day ? 2.25 : 0.47;
       ambient.intensity = day ? 1.54 : 0.47;
       ambient.color.set(day ? 0xfff5f0 : 0x7186cb);
-      ambient.groundColor.set(day ? 0xeebc95 : 0x755556);
-      scene.fog.color.set(day ? 0xffdec5 : 0x494463);
+      ambient.groundColor.set(day ? 0xc6bec4 : 0x755556);
+      scene.fog.color.set(day ? 0xb9d9e1 : 0x494463);
       lamps.forEach((l, i) => (l.intensity = (i < 2 ? 7 : 2) * (day ? 1 : 2)));
     },
-    update(camera, speed, full) {
+    update(camera, speed, full, renderer) {
+      if (full && Math.hypot(camera.position.x, camera.position.z) > 36) {
+        camera.getWorldDirection(target).multiplyScalar(13).add(camera.position);
+      } else target.setScalar(0);
+      if (
+        !soft &&
+        (target.distanceToSquared(center) > 14 ** 2 || (!target.lengthSq() && center.lengthSq()))
+      ) {
+        center.copy(target);
+        const size = center.lengthSq() ? 39 : 17;
+        Object.assign(sun.shadow.camera, {
+          left: -size,
+          right: size,
+          bottom: -size,
+          top: size,
+          far: 160,
+        });
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.target.position.copy(center);
+        sun.position.copy(center).addScaledVector(offset, size === 17 ? 1 : 1.85);
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (expanded !== full) revision++;
       expanded = full;
       serial++;
-      channel.visible = camera.position.y > 4 || camera.position.x < -10;
+      channel.visible = full || camera.position.x < -10;
+      if (scene.userData.mist) scene.userData.mist.color.set(light.value ? 0xfff7e8 : 0x858abb);
       const t = time.value;
       seeds.forEach(([x, z, h, a], i) => {
         const y = (h + 7 - ((t * (0.48 + a * 0.053)) % 7)) % 7;

@@ -153,7 +153,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas)) 
       if (canvas.width !== width || canvas.height !== height)
         renderer.setSize(width, height, false);
       const frame = controls.update(time.value, dt, amount, hover, expanded);
-      sky.update(camera, frame.wake, amount > 0);
+      sky.update(camera, frame.wake, amount > 0, renderer);
       select(camera, soft ? 0.12 : full ? Math.max(0.62, scale) : 1.05);
       renderer.render(scene, camera);
       frame.resolution = width + " × " + height;

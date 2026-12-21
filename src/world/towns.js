@@ -1,0 +1,536 @@
+import * as T from "three";
+import { districts, ward, streets, river, crossings, deck, bridge } from "./atlas.js";
+import { random } from "./grove.js";
+const { sin, cos, abs, PI } = Math;
+// One curved hip roof shared by all shops, pavilions and gatehouses.
+function tiles(subdivisions) {
+  const positions = [],
+    uv = [],
+    indices = [];
+  for (let f = 0; f < 4; f++) {
+    const a = (f * PI) / 2;
+    for (let j = 0; j <= 5; j++) {
+      const t = j / 5;
+      for (let i = 0; i <= subdivisions; i++) {
+        const u = (2 * i) / subdivisions - 1,
+          x = u * (1 - 0.86 * t),
+          z = 1 - 0.86 * t;
+        const y = 0.078 + 0.19 * t + 0.73 * t * t + 0.245 * u ** 6 * (1 - t) ** 3 + (i % 2) * 0.025;
+        const k = positions.length / 3;
+        positions.push(x * cos(a) + z * sin(a), y, z * cos(a) - x * sin(a));
+        uv.push(i / 3, j / 5);
+        if (i && j)
+          indices.push(
+            k - subdivisions - 2,
+            k - subdivisions - 1,
+            k,
+            k - subdivisions - 2,
+            k,
+            k - 1,
+          );
+      }
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+export function buildTowns(put, box, round, height, scene) {
+  const rng = random(9322);
+  const roof = tiles(36),
+    fine = box.clone(),
+    lamp = new T.SphereGeometry(1, 10, 7);
+  roof.userData = { range: 325, detail: 70, proxy: tiles(6) };
+  fine.userData = { range: 84 };
+  lamp.userData = { range: 145 };
+  const frame = box.clone();
+  frame.userData = { range: 325 };
+  const plaster = [0xfaf0cd, 0xe6b987, 0xdfede5, 0xe8a087, 0xcb5232, 0xc34327];
+  const glaze = [0x344761, 0x495469, 0x245866, 0x773c35, 0x32405b, 0x335d66];
+  const signs = [
+    "春山茶社",
+    "云间客栈",
+    "青瓷坊",
+    "听雨楼",
+    "南风酒肆",
+    "灯影堂",
+    "桂花酿",
+    "松风书铺",
+  ];
+  const atlas = document.createElement("canvas");
+  atlas.width = 768;
+  atlas.height = 192 * signs.length;
+  const pen = atlas.getContext("2d");
+  signs.forEach((title, i) => {
+    pen.fillStyle = ["#293839", "#662d20", "#214858", "#502b22"][i % 4];
+    pen.fillRect(0, i * 192, 768, 192);
+    pen.strokeStyle = "#deb57b";
+    pen.lineWidth = 7;
+    pen.strokeRect(15, i * 192 + 16, 738, 160);
+    pen.fillStyle = "#ffe1a1";
+    pen.font = 'bold 112px KaiTi,STKaiti,"Noto Serif SC",serif';
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.fillText(title, 384, i * 192 + 99);
+  });
+  const map = new T.CanvasTexture(atlas);
+  map.colorSpace = T.SRGBColorSpace;
+  const boards = [],
+    tex = [];
+  for (const [id, [x, z, a, type]] of ward.entries()) {
+    const base = height(x, z),
+      temple = type >= 4;
+    const levels = [1, 2, 1, 2, 5, 3][type];
+    const wood = temple ? 0xaa321e : 0x643723,
+      dark = 0x45271f,
+      brass = 0xe9ab49;
+    const part = function (g, m, c, u, y, v, w, h, d, angle = 0) {
+      put(
+        g,
+        m,
+        c,
+        x + u * cos(a) + v * sin(a),
+        base + y,
+        z + v * cos(a) - u * sin(a),
+        w,
+        h,
+        d,
+        a,
+        angle,
+      );
+    };
+    const W = type === 5 ? 9.4 : 3.6 + rng() * 0.6;
+    const D = type === 5 ? 6.1 : 3.55;
+    part(frame, "stone", 0x9f9a85, 0, -0.74, 0, W * 2 + 0.9, 2.25, D * 2 + 0.7);
+    for (let n = 0; n < 3; n++)
+      part(box, "stone", 0xe1d4bc, 0, 0.06 + n * 0.123, D + 1.25 - n * 0.36, W, 0.126, 0.4);
+    for (let i = 0; i < levels; i++) {
+      const w = W * (1 - i * 0.094),
+        d = D * (1 - i * 0.085),
+        y = i * (type === 5 ? 5 : 3.94) + 0.33,
+        h = type === 5 ? 5 : 3.94;
+      part(frame, "plain", plaster[type], 0, y + h * 0.47, 0, w * 2, h * 0.94, d * 2);
+      part(box, "wood", wood, 0, y + 0.17, 0, w * 2 + 0.92, 0.32, d * 2 + 0.86);
+      for (let side of [-1, 1]) {
+        part(box, "wood", wood, side * (w - 0.06), y + h * 0.5, 0, 0.21, h, 2 * d + 0.3);
+        part(box, "glow", 0xd2995c, side * (w + 0.06), y + h * 0.49, 0, 0.12, h * 0.45, d * 1.72);
+        for (let b = -3; b <= 3; b++)
+          part(
+            fine,
+            "wood",
+            dark,
+            side * (w + 0.14),
+            y + h * 0.5,
+            (b * d) / 3.6,
+            0.1,
+            h * 0.48,
+            0.092,
+          );
+        for (let b of [-1, 1])
+          part(
+            box,
+            "wood",
+            wood,
+            side * (w + 0.16),
+            y + h * (0.49 + b * 0.235),
+            0,
+            0.12,
+            0.17,
+            d * 1.82,
+          );
+        part(box, "wood", wood, 0, y + h * 0.87, side * d, w * 2 + 0.65, 0.29, 0.31);
+        part(
+          box,
+          "glow",
+          i === 0 ? 0xd39858 : 0xf5bf76,
+          0,
+          y + h * 0.46,
+          side * (d + 0.025),
+          w * 1.76,
+          h * 0.5,
+          0.07,
+        );
+        for (let j = -4; j <= 4; j++) {
+          part(
+            box,
+            "wood",
+            wood,
+            w * j * 0.225,
+            y + h * 0.46,
+            side * (d + 0.12),
+            0.117,
+            h * 0.54,
+            0.135,
+          );
+          part(
+            fine,
+            "wood",
+            dark,
+            w * (j * 0.225 + 0.103),
+            y + h * 0.46,
+            side * (d + 0.115),
+            0.046,
+            h * 0.52,
+            0.123,
+          );
+        }
+        for (let k of [0.21, 0.58, 0.71])
+          part(box, "wood", dark, 0, y + h * k, side * (d + 0.13), w * 1.88, 0.104, 0.16);
+        for (let k of [-1, 1]) {
+          part(
+            round,
+            "plain",
+            wood,
+            k * (w - 0.1),
+            y + h * 0.5,
+            side * (d + 0.34),
+            0.178,
+            h,
+            0.178,
+          );
+          part(
+            fine,
+            "plain",
+            brass,
+            k * (w - 0.1),
+            y + h * 0.82,
+            side * (d + 0.34),
+            0.39,
+            0.22,
+            0.56,
+          );
+        }
+        if (i || temple) {
+          part(box, "wood", wood, 0, y + 0.96, side * (d + 0.52), 2 * w + 0.54, 0.13, 0.12);
+          for (let j = -5; j <= 5; j++)
+            part(fine, "wood", wood, j * w * 0.195, y + 0.62, side * (d + 0.52), 0.08, 0.72, 0.08);
+        }
+      }
+      part(frame, "wood", dark, 0, y + h - 0.51, 0, w * 2 + 1.88, 0.24, d * 2 + 1.8);
+      part(box, "plain", brass, 0, y + h - 0.36, 0, w * 2 + 2.01, 0.081, d * 2 + 2);
+      const peak = (temple ? 3.6 : 2.32) * (1 - i * 0.08);
+      part(roof, "plain", glaze[type], 0, y + h - 0.58, 0, w + 1.46, peak, d + 1.41);
+      if (i === levels - 1) {
+        part(box, "plain", glaze[type], 0, y + h + peak - 0.56, 0, w * 0.39, 0.34, d * 0.38);
+        if (temple) {
+          for (let k = 0; k < 6; k++)
+            part(
+              round,
+              "plain",
+              brass,
+              0,
+              y + h + peak - 0.3 + k * 0.39,
+              0,
+              0.59 - 0.077 * k,
+              0.18,
+              0.59 - 0.077 * k,
+            );
+          part(round, "plain", brass, 0, y + h + peak + 0.74, 0, 0.098, 3.51, 0.098);
+        }
+      }
+    }
+    part(box, "wood", dark, 0, 1.72, D + 0.22, 2.11, 2.63, 0.18);
+    for (const k of [-1, 1]) {
+      part(fine, "plain", brass, 0.16 * k, 1.6, D + 0.34, 0.098, 0.28, 0.095);
+      for (let j = 0; j < 2; j++) {
+        const u = k * (W - 0.44 - j * 0.8);
+        part(lamp, "lantern", j ? 0xffc466 : 0xe54521, u, 2.69, D + 0.88, 0.314, 0.45, 0.314);
+        for (const t of [-1, 1])
+          part(fine, "plain", dark, u, 2.69 + t * 0.433, D + 0.88, 0.256, 0.099, 0.256);
+        part(fine, "plain", brass, u, 2.06, D + 0.88, 0.041, 0.42, 0.045);
+      }
+    }
+    if (!temple) {
+      const idx = (id + type) % signs.length;
+      for (const [u, v] of [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 0],
+        [1, 1],
+        [0, 1],
+      ]) {
+        boards.push(
+          x + (u - 0.5) * 2.81 * cos(a) + (D + 0.58) * sin(a),
+          3.02 + 0.7 * v + base,
+          z + (D + 0.58) * cos(a) - (u - 0.5) * 2.81 * sin(a),
+        );
+        tex.push(u, 1 - (idx + 1 - v) / signs.length);
+      }
+      if (type === 0 || type === 2)
+        for (let j = -3; j <= 3; j++) {
+          part(
+            fine,
+            "plain",
+            type === 2 ? 0x277786 : 0x9b3e31,
+            j * 0.38,
+            2.638,
+            D + 0.53,
+            0.36,
+            0.57,
+            0.054,
+          );
+          part(fine, "plain", 0xf1d9a7, j * 0.38, 2.43, D + 0.57, 0.36, 0.041, 0.034);
+        }
+    }
+  }
+  const signGeometry = new T.BufferGeometry();
+  signGeometry.setAttribute("position", new T.Float32BufferAttribute(boards, 3));
+  signGeometry.setAttribute("uv", new T.Float32BufferAttribute(tex, 2));
+  const signMesh = new T.Mesh(signGeometry, new T.MeshBasicMaterial({ map }));
+  signMesh.layers.set(1);
+  scene.add(signMesh);
+  // Arched timber bridges with stepped balustrades.
+  for (const z of crossings) {
+    const center = river(z);
+    for (let i = -32; i <= 32; i++) {
+      const x = center + i * 0.5,
+        y = deck(x, z),
+        a = Math.atan(deck(x + 0.5, z) - deck(x - 0.5, z));
+      put(box, "wood", 0xb96f45, x, y - 0.21, z, 0.52, 0.42, 5.1, 0, a);
+      for (const side of [-1, 1]) {
+        const terrace = side === 1 && abs(i) <= 6;
+        const edge = terrace ? 7.44 : side * 2.44;
+        if (terrace) {
+          put(box, "wood", 0xb96f45, x, y - 0.21, z + 5.05, 0.52, 0.42, 5.01, 0, a);
+          if (abs(i) === 6) {
+            for (const h of [-0.42, 0.48, 0.96])
+              put(box, "plain", 0xb43822, x, y + h, z + 4.94, 0.165, 0.155, 5.13);
+            put(box, "plain", 0xb83825, x, y + 0.32, z + 2.44, 0.182, 1.71, 0.182);
+            put(round, "wood", 0x613d2a, x, y - 3, z + 6.96, 0.35, 5.8, 0.35);
+          }
+        }
+        for (const h of [-0.42, 0.48, 0.96])
+          put(box, "plain", 0xb43822, x, y + h, z + edge, 0.54, 0.155, 0.165, 0, a);
+        if (i % 3 === 0) {
+          put(box, "plain", 0xb83825, x, y + 0.32, z + edge, 0.182, 1.71, 0.182);
+          put(lamp, "plain", 0xe9b459, x, y + 1.22, z + edge, 0.16, 0.22, 0.16);
+        }
+        if (i % 15 === 0 && i !== 0)
+          put(round, "wood", 0x613d2a, x, y - 3, z + side * 1.98, 0.36, 5.8, 0.36);
+      }
+    }
+  }
+  // Stalls, silk lantern strings and planters share the small-detail batches.
+  const basket = new T.CylinderGeometry(1, 0.71, 1, 9);
+  basket.userData = { range: 89 };
+  const foliage = new T.IcosahedronGeometry(1, 0);
+  foliage.userData = { range: 73 };
+  const colors = [0x992a20, 0xe8a84d, 0x238487, 0xb2494e];
+  for (const [n, [x, z, y]] of districts.slice(0, 4).entries()) {
+    for (let j = -2; j <= 2; j++) {
+      const a = x + 22 * j;
+      for (const side of [-1, 1]) {
+        put(round, "wood", 0x7a4129, a, y + 2.88, z + 5 * side, 0.091, 5.92, 0.091);
+        put(round, "plain", 0xc9964d, a, y + 5.97, z + 5 * side, 0.17, 0.25, 0.17);
+      }
+      for (let i = -7; i <= 7; i++) {
+        const b = i * 0.647,
+          high = y + 4.41 + 0.056 * b * b;
+        put(
+          fine,
+          "wood",
+          0x3a2b27,
+          a,
+          high,
+          z + b,
+          0.69,
+          0.034,
+          0.034,
+          -PI / 2,
+          Math.atan(0.112 * b),
+        );
+        if (n === 0 || n === 3) {
+          const h = i % 2 ? 0.285 : 0.36;
+          put(
+            lamp,
+            "lantern",
+            i % 3 ? 0xed4d24 : 0xffbd56,
+            a,
+            high - 0.39,
+            z + b,
+            h * 0.75,
+            h,
+            h * 0.75,
+          );
+          for (const t of [-1, 1])
+            put(fine, "plain", 0x603026, a, high - 0.39 + t * h, z + b, 0.16, 0.055, 0.16);
+          put(fine, "plain", 0xe59c4b, a, high - 0.88, z + b, 0.04, 0.28, 0.04);
+        } else {
+          put(
+            fine,
+            "plain",
+            colors[(i + n + 9) % 4],
+            a,
+            high - 0.48,
+            z + b,
+            0.53,
+            0.89,
+            0.037,
+            -PI / 2,
+            0.05 * sin(i),
+          );
+          put(
+            fine,
+            "plain",
+            0xffe2aa,
+            a,
+            high - 0.66,
+            z + b,
+            0.54,
+            0.072,
+            0.045,
+            -PI / 2,
+            0.05 * sin(i),
+          );
+        }
+      }
+    }
+    for (let i = -5; i <= 5; i++)
+      for (const side of [-1, 1]) {
+        if (i === 0 || abs(i) === 3) continue;
+        const a = x + i * 9.1,
+          b = z + 4.12 * side;
+        if ((i + n + side) % 3 === 0) {
+          put(box, "wood", 0x994e2b, a, y + 0.59, b, 3.54, 0.17, 1.1);
+          for (const k of [-1, 1]) {
+            put(box, "wood", 0x71432a, a + k * 1.45, y + 1.24, b, 0.116, 2.45, 0.14);
+            put(fine, "wood", 0xa95b25, a, y + 0.9, b + k * 0.5, 3.53, 0.4, 0.105);
+          }
+          for (let j = -4; j <= 4; j++)
+            put(
+              fine,
+              "plain",
+              j % 2 ? colors[n] : 0xffe2ad,
+              a + j * 0.416,
+              y + 2.39,
+              b,
+              0.42,
+              0.12,
+              1.81,
+            );
+          for (let j = 0; j < 36; j++)
+            put(
+              foliage,
+              "plain",
+              j % 2 ? 0xe95621 : 0xffb128,
+              a + 3 * rng() - 1.5,
+              y + 0.87 + rng() * 0.26,
+              b + 0.58 * rng() - 0.29,
+              0.172,
+              0.172,
+              0.172,
+            );
+        } else {
+          for (let j = -1; j <= 1; j++) {
+            const u = a + j * 0.82;
+            put(basket, "plain", 0x935039, u, y + 0.295, b, 0.382, 0.61, 0.382);
+            for (let k = 0; k < 8; k++) {
+              const v = u + 0.29 * cos(k * 2.4),
+                w = b + 0.29 * sin(k * 2.4),
+                h = y + 0.66 + rng() * 0.36;
+              put(foliage, "plain", k % 2 ? 0x488951 : 0x8faa34, v, h - 0.17, w, 0.21, 0.38, 0.19);
+              put(
+                foliage,
+                "plain",
+                [0xffab41, 0xffedd7, 0xee6177][n % 3],
+                v,
+                h + 0.167,
+                w,
+                0.132,
+                0.12,
+                0.136,
+              );
+            }
+          }
+        }
+      }
+  }
+  const slabs = box.clone();
+  slabs.userData = { range: 150 };
+  for (const [x, z, u, v] of streets) {
+    const length = u - x + (v - z),
+      n = Math.ceil(length / 1.6),
+      east = u > x;
+    for (let i = 0; i < n; i++) {
+      const p = x + ((i + 0.5) * (u - x)) / n,
+        q = z + ((i + 0.5) * (v - z)) / n;
+      if (bridge(p, q) || height(p, q) < -14.3 || (Math.abs(p) < 17 && Math.abs(q) < 17)) continue;
+      const y = height(p, q),
+        slope = east
+          ? height(p + 0.8, q) - height(p - 0.8, q)
+          : height(p, q + 0.8) - height(p, q - 0.8);
+      if (abs(slope) > 1.55) continue;
+      const a = east ? 0 : -PI / 2;
+      for (let b = -1; b <= 1; b++)
+        put(
+          slabs,
+          "stone",
+          [0xcab28d, 0xd3c2a9, 0xdfccaa][Math.floor(rng() * 3)],
+          p + b * sin(a) * 1.38,
+          y - 0.207,
+          q + b * cos(a) * 1.38,
+          length / n - 0.014,
+          0.5,
+          1.356,
+          a,
+          Math.atan(slope / 1.6),
+        );
+      if (i % 8 === 3)
+        for (const b of [-1, 1]) {
+          const px = p + b * sin(a) * 2.88,
+            pz = q + b * cos(a) * 2.88,
+            py = height(px, pz);
+          put(round, "wood", 0x6b412b, px, py + 1.44, pz, 0.087, 3.08, 0.087);
+          put(lamp, "lantern", 0xff9242, px, py + 2.75, pz, 0.315, 0.46, 0.315);
+          for (const h of [-0.4, -0.23, 0, 0.23, 0.4])
+            put(
+              round,
+              "wood",
+              0x8e3825,
+              px,
+              py + 2.75 + h,
+              pz,
+              Math.sqrt(0.47 ** 2 - h * h) * 0.692,
+              0.02,
+              Math.sqrt(0.47 ** 2 - h * h) * 0.692,
+            );
+          put(round, "plain", 0x51231a, px, py + 2.25, pz, 0.21, 0.12, 0.21);
+          put(box, "plain", 0x303344, px, py + 3.29, pz, 0.73, 0.11, 0.73);
+        }
+    }
+  }
+  // Fishing junks with battened sails and offset cabins in the sheltered bay.
+  for (const [x, z] of [
+    [-14, 223],
+    [-52, 206],
+    [-64, 242],
+    [-33, 253],
+    [-75, 224],
+  ]) {
+    put(box, "wood", 0x653e29, x, -14.31, z, 3.5, 1, 10.8);
+    put(box, "wood", 0xc59458, x, -13.79, z, 3.6, 0.12, 11.1);
+    put(box, "wood", 0x8a5334, x, -13.07, z + 3, 3.08, 1.42, 3.82);
+    put(roof, "plain", 0x264d56, x, -12.67, z + 3, 1.89, 1, 2.31);
+    put(round, "wood", 0x754438, x, -8.19, z - 1, 0.14, 11.3, 0.14);
+    for (let j = 0; j < 8; j++) {
+      const w = 5.8 - j * 0.32;
+      put(
+        box,
+        "plain",
+        x === -14 ? 0xffefd5 : 0xcd6845,
+        x + 0.24,
+        -11.1 + j,
+        z - 1,
+        w,
+        1,
+        0.06,
+        0.64,
+      );
+      put(box, "wood", 0x704233, x + 0.24, -11.61 + j, z - 1, w + 0.23, 0.082, 0.12, 0.64);
+    }
+  }
+}

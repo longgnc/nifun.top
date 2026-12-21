@@ -86,15 +86,15 @@ export function leafMap(pine = false, cluster = false) {
   return map;
 }
 
-function crowns(pine, tips, cluster = false) {
+function crowns(pine, tips, cluster = false, sprays = 43) {
   const pos = [],
     colors = [],
     uv = [],
     indices = [],
     rand = random(pine ? 57 : 63);
   const near = Boolean(tips);
-  const warm = new T.Color(pine ? 0x263c14 : 0x8a1005),
-    bright = new T.Color(pine ? 0xabb644 : 0xff5510);
+  const warm = new T.Color(pine ? 0x16452f : 0x8a1005),
+    bright = new T.Color(pine ? 0xb1c652 : 0xff5510);
   function leaf(x, y, z, size, a, tilt, col) {
     const k = pos.length / 3;
     const dir = v(cos(a), tilt, sin(a)).normalize().multiplyScalar(size);
@@ -144,9 +144,9 @@ function crowns(pine, tips, cluster = false) {
       }
     }
   } else {
-    for (let i = 0; i < 43; i++) {
+    for (let i = 0; i < sprays; i++) {
       const a = i * 2.4,
-        h = i / 43,
+        h = i / sprays,
         d = (1 - h * 0.72) * 1.77;
       const color = warm.clone().lerp(bright, h * 0.52 + 0.43 * rand());
       for (let j = 0; j < 2; j++)
@@ -154,7 +154,7 @@ function crowns(pine, tips, cluster = false) {
           cos(a) * d,
           2.7 + h * 4.44,
           sin(a) * d,
-          2.14 - h * 0.85,
+          (2.14 - h * 0.85) * (sprays === 43 ? 1 : 1.54),
           a + j * 1.46,
           rand() * 2 - 1,
           color,
@@ -258,7 +258,17 @@ function clearSightline(material, clearance) {
       );
   };
 }
-export async function grove(scene, time, height, blocked, trees, relief, branches, yieldUI) {
+export async function grove(
+  scene,
+  time,
+  height,
+  blocked,
+  trees,
+  relief,
+  branches,
+  yieldUI,
+  spires,
+) {
   const rand = random(8881);
   const bark = new T.MeshStandardMaterial({
     color: 0x99735a,
@@ -289,9 +299,9 @@ export async function grove(scene, time, height, blocked, trees, relief, branche
     [],
     [],
   ];
-  for (let i = 0; i < 1470; i++) {
-    const x = (rand() - 0.5) * 342,
-      z = (rand() - 0.5) * 342;
+  for (let i = 0; i < 12100; i++) {
+    const x = (rand() - 0.5) * 788,
+      z = (rand() - 0.5) * 788;
     if (
       (z > 10 && z < 27 && x > 0 && x < 19) ||
       Math.hypot(x, z) < 20 ||
@@ -299,8 +309,29 @@ export async function grove(scene, time, height, blocked, trees, relief, branche
       blocked(x, z)
     )
       continue;
-    const type = rand() > 0.31 ? 3 : 2;
+    const type = rand() > (Math.hypot(x, z) > 120 ? 0.18 : 0.31) ? 3 : 2;
+    if (i >= 7610 && (Math.hypot(x, z) < 100 || Math.sin(x * 0.07 + z * 0.06) < -0.42)) continue;
     groups[type].push([x, z, 0.5 + rand() * (type % 2 ? 1.34 : 0.9)]);
+  }
+  const cluster = random(722);
+  spires.length = 0;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 27; i++) {
+      const x = -50 + side * (22 + cluster() * 39),
+        z = -245 + cluster() * 61;
+      const r = 2.4 + cluster() * 6.6;
+      const top = Math.max(-4, height(x, z) + 8 + cluster() * 17);
+      spires.push([x, z, top, r]);
+      for (let j = 0; j < 6; j++) {
+        const a = j * 2.4;
+        groups[j === 0 && cluster() < 0.15 ? 2 : 3].push([
+          x + Math.cos(a) * r * 0.49,
+          z + Math.sin(a) * r * 0.49,
+          0.65 + cluster() * 1.44,
+          top - 0.96,
+        ]);
+      }
+    }
   }
   const far = distantBark();
   paintShadows();
@@ -311,8 +342,8 @@ export async function grove(scene, time, height, blocked, trees, relief, branche
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, n, n);
-    ctx.scale(4, 4);
-    ctx.translate(192, 192);
+    ctx.scale(1.92, 1.92);
+    ctx.translate(400, 400);
     for (const trees of groups)
       for (const [x, z, size] of trees) {
         const a = x + 0.84 * size,
@@ -329,7 +360,7 @@ export async function grove(scene, time, height, blocked, trees, relief, branche
     map.flipY = false;
     const ground = scene.getObjectByName("Valley");
     const uv = ground.geometry.attributes.uv.clone();
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + uv.getX(i) / 48, 0.5 + uv.getY(i) / 48);
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + uv.getX(i) / 100, 0.5 + uv.getY(i) / 100);
     map.channel = 1;
     ground.geometry.setAttribute("uv1", uv);
     ground.material.aoMap = map;
@@ -371,10 +402,14 @@ export async function grove(scene, time, height, blocked, trees, relief, branche
           proxyMaterial: i ? clusters : bark,
         };
       }
-      inst.castShadow = near;
+      if (!near)
+        inst.userData = i
+          ? { range: 345, detail: 132, proxy: crowns(pine, null, false, 10), reflect: false }
+          : { range: 205, reflect: false };
+      inst.castShadow = true;
       inst.receiveShadow = near;
-      places.forEach(([x, z, size], j) => {
-        matrix.position.set(x, height(x, z), z);
+      places.forEach(([x, z, size, alt], j) => {
+        matrix.position.set(x, alt ?? height(x, z), z);
         matrix.rotation.y = x * 2;
         matrix.scale.set(size, size * (index === 1 ? 0.7 : 1), size);
         matrix.updateMatrix();

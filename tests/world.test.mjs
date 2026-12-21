@@ -6,7 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { pilot } from "../src/world/roam.js";
-import { floor, landing, clearance } from "../src/world/valley.js";
+import { stops, extent, ward, river, crossings } from "../src/world/atlas.js";
+import { floor, landing, clearance, height, solid } from "../src/world/valley.js";
 
 import { traveller } from "../src/world/traveller.js";
 import { services, management, shortcuts } from "../src/assets/qingningServices.js";
@@ -161,4 +162,33 @@ test("实例分块剔除、近远替换与返回原位置保留颜色和变换",
   camera.position.x = 0;
   camera.rotation.y = 0;
   check(1, 1, 0);
+});
+test("蓬莱地图的面积、游览点、两条跨河主街和瀑布落差", () => {
+  assert.ok(Math.abs((extent * 2) ** 2 - 310 * 310 * 5) < 0.001);
+  assert.equal(ward.length, 101);
+  const pilotView = pilot(
+    new T.PerspectiveCamera(),
+    { clientWidth: 1440, clientHeight: 900 },
+    { hide() {}, pose() {} },
+    new T.Scene(),
+  );
+  const frame = () => pilotView.update(1, 1 / 60, 1, { x: 0, y: 0 }, true);
+  frame();
+  for (const [i, [label, x, z, , , air]] of stops.entries()) {
+    assert.ok(Math.max(Math.abs(x), Math.abs(z)) < extent);
+    assert.ok(air ? air > clearance(x, z) : landing(x, z), label);
+    pilotView.visit(i);
+    const arrived = frame();
+    assert.equal(arrived.state, air ? "sword" : "walk");
+    assert.equal(arrived.note, label);
+  }
+  for (const z of crossings) {
+    for (let x = -217; x < 167; x += 0.5) assert.ok(!solid(x, z), x + "," + z);
+    assert.ok(floor(river(z), z) > height(river(z), z) + 3);
+    assert.equal(landing(river(z), z + 5), true);
+    assert.equal(landing(river(z), z + 9), false);
+    assert.equal(landing(river(z), z - 5), false);
+  }
+  assert.ok(height(-50, -251) - height(-50, -187) > 90);
+  assert.ok(clearance(-50, -218) > 78);
 });

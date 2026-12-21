@@ -1,3 +1,4 @@
+import { extent, stops, crossings, river } from "./atlas.js";
 import * as T from "three";
 import { floor, solid, clearance, landing } from "./valley.js";
 
@@ -98,12 +99,12 @@ export function pilot(camera, canvas, actor, scene) {
       for (let n = 0; n < steps; n++) {
         point.copy(pos).addScaledVector(velocity, dt / steps);
         if (flying || !solid(point.x, point.z)) {
-          pos.x = clamp(point.x, -155, 155);
-          pos.z = clamp(point.z, -155, 155);
+          pos.x = clamp(point.x, -extent, extent);
+          pos.z = clamp(point.z, -extent, extent);
         }
         const h = floor(pos.x, pos.z);
         pos.y = flying
-          ? clamp(point.y, clearance(pos.x, pos.z), 103)
+          ? clamp(point.y, clearance(pos.x, pos.z), 218)
           : damp(pos.y, h, 28, dt / steps);
       }
       bank = damp(bank, flying ? turn - right * 0.21 : 0, 5, dt);
@@ -129,7 +130,16 @@ export function pilot(camera, canvas, actor, scene) {
   }
   function chase() {
     const range = (3.68 + phase * 1.38) * zoom;
-    const aim = 1.06 - 0.34 * phase + Math.max(0, 1 - zoom) * 0.62;
+    const rail = crossings.reduce(
+      (m, z) =>
+        Math.max(
+          m,
+          (1 - smoothstep(Math.abs(pos.x - river(z)), 14, 20)) *
+            (1 - smoothstep(Math.abs(pos.z - z), 2.5, 6)),
+        ),
+      0,
+    );
+    const aim = 1.06 + 0.76 * rail * (1 - phase) - 0.34 * phase + Math.max(0, 1 - zoom) * 0.62;
     follow.set(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch));
     camera.position.copy(pos);
     camera.position.y += aim;
@@ -137,7 +147,14 @@ export function pilot(camera, canvas, actor, scene) {
     for (let i = 1; i <= 22; i++) {
       point.copy(camera.position).addScaledVector(follow, range / 22);
       if (point.y < floor(point.x, point.z) + 0.22) break;
-      if (i > 3 && point.y < 3.3 && solid(point.x, point.z) && state === "walk") break;
+      if (
+        i > 3 &&
+        point.y < floor(point.x, point.z) + 6 &&
+        floor(point.x, point.z) > -14 &&
+        solid(point.x, point.z) &&
+        state === "walk"
+      )
+        break;
       camera.position.copy(point);
     }
     camera.rotation.set(pitch, yaw, bank * 0.33, "YXZ");
@@ -149,6 +166,24 @@ export function pilot(camera, canvas, actor, scene) {
     clear,
     home,
     toggle,
+    visit(index) {
+      const spot = stops[index];
+      if (!spot || !started) return;
+      home();
+      const [label, x, z, heading, tilt, fly] = spot;
+      pos.set(x, floor(x, z), z);
+      if (fly) {
+        state = "sword";
+        phase = 1;
+        pos.y = fly;
+      }
+      zoom = index === 0 ? 1.54 : 1.34;
+      yaw = heading;
+      angle = yaw + PI;
+      pitch = tilt;
+      note = label;
+      timeout = 1.8;
+    },
     equip(next) {
       actor.hide();
       actor = next;

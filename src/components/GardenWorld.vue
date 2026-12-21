@@ -1,4 +1,5 @@
 <script setup>
+import { stops } from "../world/stops.js";
 import { watch, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { gardenContext } from "../world/context";
 import dayPreview from "../assets/garden/preview-day.mp4";
@@ -48,6 +49,11 @@ async function changeRider() {
   } finally {
     switching.value = false;
   }
+}
+function visit(e) {
+  world.controls.visit(Number(e.target.value));
+  e.target.value = "";
+  panel.value.focus({ preventScroll: true });
 }
 function act(e) {
   world.controls.perform(e.target.value);
@@ -186,7 +192,9 @@ function key(e) {
     return;
   }
   if (e.key === "Tab") {
-    const list = Array.from(panel.value.querySelectorAll("button")).filter((n) => n.offsetWidth);
+    const list = Array.from(panel.value.querySelectorAll("button,select")).filter(
+      (n) => n.offsetWidth,
+    );
     if (e.shiftKey && [panel.value, list[0]].includes(document.activeElement)) {
       list.at(-1)?.focus();
       e.preventDefault();
@@ -376,6 +384,10 @@ onBeforeUnmount(() => {
               {{ switchError || note }}
             </div>
             <nav aria-label="漫游控制">
+              <select aria-label="游览地点" class="visit-spot" @change="visit">
+                <option value="" disabled selected>游览</option>
+                <option v-for="(spot, i) in stops" :value="i" :key="spot[0]">{{ spot[0] }}</option>
+              </select>
               <button
                 :aria-pressed="ultra"
                 @click="
@@ -676,6 +688,19 @@ onBeforeUnmount(() => {
 @keyframes clear-flight {
   to {
     opacity: 0;
+  }
+}
+@media (max-width: 465px) {
+  .valley-bar {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 6px;
+  }
+  .valley-bar nav:last-child {
+    margin-left: auto;
+  }
+  .valley-bar .ride-note {
+    top: 98px;
   }
 }
 </style>

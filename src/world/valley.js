@@ -1,9 +1,12 @@
+import { river, breadth, terrain, road, bridge, deck, ward, footprint } from "./atlas.js";
+import { buildTowns } from "./towns.js";
+import { cascades } from "./cascades.js";
+export { river } from "./atlas.js";
 import { understory } from "./understory.js";
 import * as T from "three";
 import { grove, random, wind } from "./grove.js";
 const { abs, sin, cos, hypot, PI } = Math;
 const smooth = T.MathUtils.smoothstep;
-export const river = (z) => -48 + sin(z * 0.036) * 8;
 export const pool = (x, z) =>
   hypot((x - 1) / 6.4, (z - 8.45) / 3.49) + 0.038 * sin(x * 2 + z) + 0.03 * sin(z * 3);
 export function height(x, z) {
@@ -13,20 +16,14 @@ export function height(x, z) {
     sin(z * 0.14 + x * 0.13) * 0.76 +
     1.1 * sin(z * 0.05) * cos(x * 0.12) +
     0.37 * cos(z * 0.28 + x * 0.25);
-  const range =
-    smooth(r, 78, 215) *
-      (30 +
-        14 * sin(x * 0.026 + z * 0.014) * cos(z * 0.027) +
-        3.8 * sin(x * 0.074) * sin(z * 0.078) +
-        0.81 * sin(x * 0.173) * cos(z * 0.192)) +
-    smooth(r, 195, 244) * 24;
   const terrace = 1 - smooth(r, 14, 42);
   return (
-    (-13 + hills * 0.58 + range) * (1 - terrace) -
-    4.3 * (1 - smooth(bank, 5, 11)) -
+    terrain(x, z, r, hills) * (1 - terrace) -
+    4.3 * (1 - smooth(bank, breadth(z), breadth(z) + 6)) -
     0.83 * (1 - smooth(pool(x, z), 0.85, 1.07))
   );
 }
+export const spires = [];
 const places = [];
 const stones = Array.from({ length: 11 }, (_, i) => [
   2.42 + i * 0.228 + sin(i * 1.8) * 0.174,
@@ -55,22 +52,30 @@ const towers = [
   [38, 61],
 ];
 const blocked = (x, z) =>
+  road(x, z) < 3.3 ||
+  footprint(x, z, 2.5) ||
+  (z < -151 && abs(x + 50) < 25) ||
   places.some(([a, b]) => abs(x - a) < 6 && abs(z - b) < 6) ||
   towers.some(([a, b]) => hypot(x - a, z - b) < 7) ||
   abs(z) < 2 ||
   abs(z - 54) < 2 ||
   abs(abs(x - river(z)) - 11) < 1.8;
 export function floor(x, z) {
+  if (bridge(x, z)) return deck(x, z);
   if (z > 4.8 && z < 11.7 && stones.some(([a, b]) => hypot(x - a, z - b) < 0.51)) return 0.08;
   if (abs(x) < 5 && abs(z) < 3.8) return 0.53;
   if (abs(x - 0.8) < 1.67 && z > 3.8 && z < 4.6) return 0.14 * Math.ceil((4.6 - z) / 0.29);
   if (abs(z) < 1.48 && abs(x + 48) < 13) return -12.7 + 1.65 * cos(((x + 48) * PI) / 26);
-  return Math.max(height(x, z), -14.4);
+  return Math.max(height(x, z) + (hypot(x, z) > 18 && road(x, z) < 2.08 ? 0.046 : 0), -14.4);
 }
 export function solid(x, z) {
+  if (bridge(x, z)) return false;
+  if (z < -190 && z > -285 && abs(x + 50) < 18) return true;
+  if (z < -165 && spires.some(([a, b, , r]) => hypot(x - a, z - b) < r)) return true;
+  if (footprint(x, z)) return true;
   if (pool(x, z) < 0.99 && floor(x, z) < 0) return true;
   if (trunks.some(([a, b]) => hypot(x - a, z - b) < 0.55)) return true;
-  if (height(x, z) < -14.65 && abs(z) > 1.5) return true;
+  if (height(x, z) < -14.55 && abs(z) > 1.5) return true;
   if (
     abs(x) < 4.98 &&
     abs(z) < 3.12 &&
@@ -87,9 +92,18 @@ export function solid(x, z) {
 
 function ground(scene, rock, soft) {
   const grid = [];
-  for (let i = -162; i <= 162; i += soft ? 3 : 1) {
-    const t = Math.abs(i);
-    grid.push(Math.sign(i) * (t < 80 ? t * 0.21 : 16.8 + (t - 80) * 0.62 + (t - 80) ** 2 * 0.045));
+  for (let i = -225; i <= 225; i += soft ? 3 : 1) {
+    const k = abs(i);
+    grid.push(
+      Math.sign(i) *
+        (k <= 54
+          ? k * 0.315
+          : k <= 103
+            ? 17.01 + (k - 54) * 1.34
+            : k <= 205
+              ? 82.67 + (k - 103) * 2.8
+              : 368.27 + (k - 205) * 10),
+    );
   }
   const n = grid.length,
     geo = new T.PlaneGeometry(1, 1, n - 1, n - 1);
@@ -102,7 +116,12 @@ function ground(scene, rock, soft) {
       geo.attributes.uv.setXY(k, x / 8, z / 8);
       const r = hypot(x, z),
         rough = sin(x * 0.79 + z) * sin(x * 0.59 - z * 1.11) * 0.08 + sin(x * 2.8 + z * 4) * 0.045;
-      const path = Math.min(abs(z), abs(z - 54), abs(abs(x - river(z)) - 11));
+      const path = Math.min(
+        road(x, z),
+        abs(x) < 80 ? abs(z) : Infinity,
+        abs(x) < 55 ? abs(z - 54) : Infinity,
+        abs(z) < 106 ? abs(abs(x - river(z)) - 11) : Infinity,
+      );
       const sand = 1 - smooth(r + rough * 6, 10.5, 15);
       const col = new T.Color(0x858242).lerp(
         new T.Color(0x59572c),
@@ -111,12 +130,27 @@ function ground(scene, rock, soft) {
       col.lerp(new T.Color(0xc3a072), 1 - smooth(path + rough, 1, 1.55));
       col.lerp(new T.Color(0xffe0b9), sand);
       if (pool(x, z) < 1.09) col.lerp(new T.Color(0x536747), 1 - smooth(pool(x, z), 0.87, 1.09));
-      col.lerp(new T.Color(0x767160), smooth(y, 0, 28));
+      col.lerp(new T.Color(0x77994f), smooth(r, 34, 150) * (0.62 + 0.26 * sin(x * 0.2 + z * 0.14)));
+      col.lerp(new T.Color(0x587672), smooth(y, 18, 126) * (0.78 + rough));
+      col.lerp(new T.Color(0xabbb96), smooth(y, 95, 174));
+      col.lerp(new T.Color(0xcab586), smooth(r, 47, 82) * (1 - smooth(path + rough, 1.6, 3)));
       colors.push(...col.multiplyScalar(1.35 + rough).toArray());
     }),
   );
   geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   geo.computeVertexNormals();
+  const shade = new T.Color(),
+    rocky = new T.Color(0x516b72);
+  for (let j = 0; j < geo.attributes.position.count; j++) {
+    const slope = 1 - geo.attributes.normal.getY(j);
+    const y = geo.attributes.position.getY(j);
+    if (slope > 0.09 && y > 1) {
+      shade
+        .fromBufferAttribute(geo.attributes.color, j)
+        .lerp(rocky, 0.88 * smooth(slope, 0.09, 0.53));
+      geo.attributes.color.setXYZ(j, shade.r, shade.g, shade.b);
+    }
+  }
   const material = new T.MeshLambertMaterial({ vertexColors: true, map: rock });
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
@@ -139,7 +173,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
   await yieldUI();
   understory(scene, time, height, pool, blocked);
   await yieldUI();
-  await grove(scene, time, height, blocked, trees, relief, branches, yieldUI);
+  await grove(scene, time, height, blocked, trees, relief, branches, yieldUI, spires);
   await yieldUI();
   const box = new T.BoxGeometry(),
     round = new T.CylinderGeometry(1, 1, 1, 12);
@@ -177,6 +211,7 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
       roughness: 0.88,
     }),
     wood: new T.MeshLambertMaterial({ map: wood }),
+    lantern: new T.MeshLambertMaterial({ emissive: 0x60240b }),
     plain: new T.MeshLambertMaterial(),
     glow: new T.MeshBasicMaterial(),
     grass: wind(new T.MeshLambertMaterial({ side: T.DoubleSide }), time, 0.16),
@@ -438,12 +473,17 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
     put(stone, "stone", 0x958979, x, height(x, z) - 0.07, z, r, r * 0.66, r * 0.74, z);
     put(blade, "grass", 0x8b953e, x, height(x, z), z, 0.56, 0.67, 0.56, i);
   }
+  await yieldUI();
+  buildTowns(put, box, round, height, scene);
+  await yieldUI();
+  cascades(scene, time, put, spires);
   for (const { g, m, items } of batches.values()) {
     const mesh = new T.InstancedMesh(g, materials[m], items.length);
     items.forEach(([mat, col], i) => {
       mesh.setMatrixAt(i, mat);
       mesh.setColorAt(i, col);
     });
+    if (g.userData.range) mesh.userData = { ...g.userData, reflect: false };
     if (m === "grass") mesh.userData = { range: 62, reflect: false };
     if (g === stone)
       mesh.userData = {
@@ -458,8 +498,8 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
   }
 }
 export function landing(x, z) {
-  const bridge = abs(z) < 1.38 && abs(x + 48) < 13;
-  return !solid(x, z) && !(abs(x) < 5.6 && abs(z) < 4.2) && (height(x, z) > -14.5 || bridge);
+  const crossing = bridge(x, z) || (abs(z) < 1.38 && abs(x + 48) < 13);
+  return !solid(x, z) && !(abs(x) < 5.6 && abs(z) < 4.2) && (height(x, z) > -14.5 || crossing);
 }
 // Smooth approaches to the roofline prevent abrupt vertical camera jumps.
 export function clearance(x, z) {
@@ -476,6 +516,16 @@ export function clearance(x, z) {
   for (const [u, v] of towers) {
     const d = hypot(x - u, z - v) - 6;
     if (d < 10) obstacle(d, height(u, v) + 26, 10);
+  }
+  for (const [u, v, , type] of ward) {
+    const d = Math.max(abs(x - u) - (type === 5 ? 12 : 6), abs(z - v) - (type === 5 ? 9 : 6));
+    if (d < 6) obstacle(d, height(u, v) + [7, 11, 8, 12, 25, 22][type], 6);
+  }
+  if (z < -170) for (const [a, b, y, r] of spires) obstacle(hypot(x - a, z - b) - r, y + 2, 10);
+  if (abs(x + 50) < 21 && z < -167 && z > -281) {
+    const d = abs(x + 50) - 15;
+    obstacle(d, T.MathUtils.lerp(h, 41, smooth(-z, 171, 189)), 6);
+    obstacle(d, T.MathUtils.lerp(h, 79, smooth(-z, 203, 216)), 6);
   }
   return result;
 }

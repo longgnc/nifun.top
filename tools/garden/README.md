@@ -17,7 +17,7 @@ node --test tests/world.test.mjs tests/garden.test.mjs tests/interactive-modules
 - 近景保留原树木，外层复用 Blender 简化枝干与叶簇。静态实例按空间分组，镜头移动时更新可见部分。水面逐帧更新波纹，分时刷新反射。实现参考 [云溪古镇](https://github.com/longgnc/webgl-town-showcase/blob/ab6aacd45aeae5a27605b14a886b30e48a04ae76/云溪古镇/town.js) 和 [Petalwake](https://github.com/jjcm/petalwake/tree/25443cef0eba802052d9ef24c94ba3c4157b6f2e/src)。
 - 软件渲染器下首页按主题循环播放 preview-day.mp4 或 preview-night.mp4，均由庭院实景录制，点击后按需启动低负载漫游。缺少 WebGL 2 时只能预览。关闭动态效果时使用静态画面。
 - 拖动环视，滚轮缩放，WASD 移动，E 加速，C 切换角色，F 御剑。空格在地面跳跃，空中上升，Shift 下降，离可落脚地面不超过 2.5 米时按 F 落地。手机可用屏幕按钮。Esc 返回首页。
-- 远处树冠使用带透明裁切的叶簇，村落使用复用建筑部件。主书房有内景，远景建筑没有完整室内。地形可活动范围为 310 × 310 米，边缘以山岭围合。
+- 远处树冠使用带透明裁切的叶簇，村落使用复用建筑部件。主书房有内景，远景建筑没有完整室内。地形可活动范围约为 693 × 693 米，面积 480,500 平方米，为原来的 5 倍。最高飞行高度为世界坐标 218 米。游览菜单可到达八个地面位置和两个空中视角。atlas.js 中的街道和分区数据决定地形、建筑、步行和御剑避障。瀑布为曲面流水和喷溅特效，没有流体物理模拟。
 
 ## 角色资源
 
