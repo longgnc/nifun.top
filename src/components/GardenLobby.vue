@@ -1,4 +1,5 @@
 <script setup>
+import { track } from "../metrics.js";
 import { ref, shallowRef, computed, nextTick, watch, onBeforeUnmount, onMounted } from "vue";
 import { joinWorld, nickname, activity } from "../world/lobby.js";
 import { defaultCrowd, maxCrowd, population } from "../world/population.js";
@@ -159,19 +160,26 @@ function key(e) {
   if (e.target.tagName === "INPUT") return true;
   if (e.code === "KeyM") {
     e.preventDefault();
-    if (!e.repeat) show("map");
+    if (!e.repeat) {
+      track("home", panel.value === "map" ? "mapClose" : "map");
+      show("map");
+    }
     return true;
   }
   if (panel.value === "map" || panel.value === "name") return true;
   if (e.key === "Enter" && e.target.tagName !== "BUTTON") {
     e.preventDefault();
-    if (!e.repeat) show("chat");
+    if (!e.repeat) {
+      track("home", "channel");
+      show("chat");
+    }
     return true;
   }
   return false;
 }
 defineExpose({
   key,
+  panelOpen: () => Boolean(panel.value),
   mapOpen: () => panel.value === "map",
   peers: () => lobby?.peers,
   residents: () => lobby?.residents,

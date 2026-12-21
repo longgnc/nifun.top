@@ -1,4 +1,5 @@
 <script setup>
+import { track as metric } from "../metrics.js";
 import GardenLobby from "./GardenLobby.vue";
 import { movesFor, boundAction } from "../world/moves.js";
 import { computed } from "vue";
@@ -172,6 +173,52 @@ const keys = [
   "ArrowRight",
 ];
 const lobby = ref();
+const fine = matchMedia("(pointer:fine)");
+const tabHeld = ref(false),
+  desktop = ref(fine.matches),
+  locked = ref(false);
+const concealed = computed(
+  () => expanded.value && desktop.value && !tabHeld.value && !lobby.value?.panelOpen(),
+);
+let ignoreUntil = 0;
+function unlock() {
+  if (canvas.value && document.pointerLockElement === canvas.value) document.exitPointerLock();
+}
+function capture() {
+  if (!concealed.value || document.pointerLockElement || !document.hasFocus() || disposed) return;
+  try {
+    canvas.value?.requestPointerLock?.()?.catch(() => {});
+  } catch {
+    /* Drag fallback. */
+  }
+}
+watch(
+  concealed,
+  (active) => {
+    drag = null;
+    if (active) {
+      focusPanel();
+      capture();
+    } else unlock();
+  },
+  { flush: "post" },
+);
+function lockChanged() {
+  locked.value = !!canvas.value && document.pointerLockElement === canvas.value;
+  drag = null;
+  if (locked.value && !concealed.value) unlock();
+  ignoreUntil = performance.now() + 180;
+}
+function aim(e) {
+  if (
+    !concealed.value ||
+    document.pointerLockElement !== canvas.value ||
+    performance.now() < ignoreUntil
+  )
+    return;
+  if (Math.abs(e.movementX) + Math.abs(e.movementY) > (touring.value ? 2 : 0))
+    world?.controls.look(e.movementX, e.movementY);
+}
 function focusPanel() {
   panel.value?.focus({ preventScroll: true });
 }
@@ -240,16 +287,16 @@ function enter() {
   world.target.set(0, 0);
   mode.value = "walk";
   last = performance.now();
-  document.documentElement
-    .requestFullscreen?.()
-    .then(() => {
-      owned = true;
-      if (!expanded.value) leaveFullscreen();
-    })
-    .catch(() => {});
   nextTick(() => {
     position(0);
-    panel.value.focus({ preventScroll: true });
+    focusPanel();
+    document.documentElement
+      .requestFullscreen?.()
+      .then(() => {
+        owned = true;
+        if (!expanded.value) leaveFullscreen();
+      })
+      .catch(() => {});
   });
 }
 function leaveFullscreen() {
@@ -260,7 +307,9 @@ function leaveFullscreen() {
 function exit() {
   if (!expanded.value) return;
   release();
+  unlock();
   expanded.value = false;
+  tabHeld.value = false;
   syncAudio();
   leaveFullscreen();
 }
@@ -323,6 +372,11 @@ function tick(now) {
 function key(e) {
   if (!expanded.value) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Tab" && desktop.value && !lobby.value?.panelOpen()) {
+    e.preventDefault();
+    if (!e.repeat) tabHeld.value = true;
+    return;
+  }
   if (e.target.tagName === "SELECT" && e.code !== "KeyM") return;
   if (lobby.value?.key(e)) return;
   if (e.key === "Escape" && touring.value) {
@@ -359,16 +413,23 @@ function key(e) {
     const clip = boundAction(gestures.value, e.code);
     if (clip) {
       e.preventDefault();
+      metric("home", "gesture");
       world.controls.perform(clip);
       return;
     }
   }
-  if (e.code === "KeyC" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) changeRider();
+  if (e.code === "KeyC" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    metric("home", "role:" + list[(list.indexOf(rider.value) + 1) % list.length]);
+    changeRider();
+  }
   if (keys.includes(e.code)) {
     e.preventDefault();
     world.controls.key(e.code, true);
   }
-  if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey) switchRide();
+  if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey) {
+    metric("home", "mount");
+    switchRide();
+  }
 }
 function move(e) {
   if (drag?.id !== e.pointerId) return;
@@ -377,7 +438,14 @@ function move(e) {
   drag.y = e.clientY;
 }
 function start(e) {
-  if (!expanded.value || drag) return;
+  if (!expanded.value || drag || lobby.value?.panelOpen() || tabHeld.value) return;
+  if (e.pointerType === "mouse" && concealed.value) {
+    if (document.pointerLockElement === canvas.value) {
+      world.controls.manual();
+      return;
+    }
+    capture();
+  }
   panel.value.focus({ preventScroll: true });
   world.controls.manual();
   canvas.value.setPointerCapture(e.pointerId);
@@ -415,8 +483,21 @@ onMounted(async () => {
     if (!document.fullscreenElement && owned) exit();
   });
   listen(window, "keydown", key);
-  listen(window, "keyup", (e) => world?.controls.key(e.code, false));
-  listen(window, "blur", release);
+  listen(window, "keyup", (e) => {
+    if (e.key === "Tab") tabHeld.value = false;
+    world?.controls.key(e.code, false);
+  });
+  listen(fine, "change", () => {
+    desktop.value = fine.matches;
+    tabHeld.value = false;
+  });
+  listen(document, "pointerlockchange", lockChanged);
+  listen(document, "mousemove", aim);
+  listen(window, "blur", () => {
+    tabHeld.value = false;
+    unlock();
+    release();
+  });
   listen(document, "visibilitychange", syncAudio);
   listen(window, "resize", () => {
     dirty = true;
@@ -494,7 +575,7 @@ onBeforeUnmount(() => {
       <div
         ref="panel"
         class="roam-window"
-        :class="{ expanded: lifted, ready, night: !light }"
+        :class="{ expanded: lifted, ready, night: !light, concealed }"
         tabindex="-1"
         :role="lifted ? 'dialog' : undefined"
         :aria-modal="lifted || undefined"
@@ -655,8 +736,8 @@ onBeforeUnmount(() => {
             </nav>
           </div>
           <div class="valley-help" :class="{ aloft: mode === 'sword' }">
-            拖动环视 · 滚轮缩放 · C 切换角色 ·
-            {{ mode === "walk" ? "WASD / 方向键移动" : "WASD 移动" }} ·
+            {{ desktop ? "按住 Tab 显示鼠标 · " : "" }}{{ locked ? "移动鼠标" : "拖动" }}环视 ·
+            滚轮缩放 · C 切换角色 · {{ mode === "walk" ? "WASD / 方向键移动" : "WASD 移动" }} ·
             {{ mode === "walk" ? "Shift 奔跑 · 空格跳跃" : "空格上升 ·  Shift 下降 ·  E 加速" }} · M
             地图 · Esc 返回
           </div>
@@ -846,6 +927,10 @@ onBeforeUnmount(() => {
   }
   &.night:not(.expanded)::after {
     background: linear-gradient(94deg, #211d23f7, #24212b99 32%, transparent 67%);
+  }
+  &.concealed,
+  &.concealed * {
+    cursor: none !important;
   }
   &.expanded {
     position: fixed;

@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref, watch } from "vue";
+import GardenTrails from "./GardenTrails.vue";
 import { pages } from "../metrics.js";
-const props = defineProps({ report: Object, busy: Boolean });
+const props = defineProps({ report: Object, busy: Boolean, request: Function });
 defineEmits(["refresh"]);
+const paths = ref();
 const query = ref(""),
   area = ref(""),
   limit = ref(15),
@@ -60,6 +62,7 @@ const date = new Intl.DateTimeFormat("zh-CN", {
         ><b>{{ n.toLocaleString() }}</b>
       </div>
     </div>
+    <GardenTrails ref="paths" :report="report" :request="request" />
     <div class="split">
       <section>
         <header>
@@ -79,7 +82,14 @@ const date = new Intl.DateTimeFormat("zh-CN", {
           <tbody>
             <tr v-for="p in players.slice(0, limit)" :key="p.id">
               <td>
-                <strong>{{ name(p) }}</strong> <em v-if="p.online">在线</em><code>{{ p.id }}</code>
+                <button
+                  class="trace"
+                  :aria-label="'查看 ' + name(p) + ' 的访问路径'"
+                  @click="paths.findPlayer(p.id)"
+                >
+                  {{ name(p) }} ↗
+                </button>
+                <em v-if="p.online">在线</em><code>{{ p.id }}</code>
               </td>
               <td>{{ p.visits }}</td>
               <td>{{ date.format(p.last) }}</td>
@@ -121,8 +131,8 @@ const date = new Intl.DateTimeFormat("zh-CN", {
       <p v-if="!views.length">暂无浏览记录</p>
     </section>
     <p>
-      按北京时间统计，保留 90 天。玩家按进入庭院并成功同步角色的 ID 去重，排除 NPC。同一人的多个 ID
-      会分别计数。点击按入口汇总，不记录搜索词、密码和聊天内容。
+      按北京时间统计，汇总和玩家信息保留 90 天。玩家按进入庭院并成功同步角色的 ID 去重，排除
+      NPC。同一人的多个 ID 会分别计数。点击按入口汇总，不记录搜索词、密码和聊天内容。
     </p>
   </div>
 </template>
@@ -231,6 +241,14 @@ code {
   font-size: 12px;
   letter-spacing: 0.03em;
   margin-top: 4px;
+}
+.trace {
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 .rank {
   display: flex;

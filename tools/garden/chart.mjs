@@ -94,7 +94,8 @@ for (let j = 0; j < h; j++) {
         (31 - high * 19) * (light - 0.63) +
         ridge +
         crags * 48 +
-        high * 11;
+        high * 11 +
+        smooth((d - 455) / 72) * smooth((y - 144) / 49) * ([96, 89, 97][n] + light * 18);
       raster[idx + n] = max(
         0,
         min(255, mix(mix(land, [192, 153, 99][n], trail), water[n] + terrain * 4, wet) + grain),

@@ -231,6 +231,7 @@ defineExpose({ dirty });
       <GardenStats
         v-if="category === 'stats' && stats"
         :report="stats"
+        :request="request"
         :busy="busy"
         @refresh="showStats"
       />

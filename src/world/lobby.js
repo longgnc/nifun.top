@@ -1,4 +1,5 @@
 import { defaultCrowd, lifetime, validCrowd } from "./population.js";
+import { journeyId } from "../metrics.js";
 import { movesFor } from "./moves.js";
 const labels = new Map(
   Object.values(movesFor("cord"))
@@ -166,7 +167,7 @@ export function joinWorld(report, spawn, message) {
     ws = new WebSocket(
       (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/garden/world",
     );
-    ws.onopen = () => send({ op: "join", key, page, slot });
+    ws.onopen = () => send({ op: "join", key, page, slot, journey: journeyId() });
     ws.onmessage = receive;
     ws.onclose = (e) => {
       peers.clear();

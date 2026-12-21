@@ -1,3 +1,4 @@
+import { snowline } from "./alpine.js";
 import { rockSurface } from "./surfaces.js";
 import * as T from "three";
 import { bank, stream, gates, seam, path } from "./pass.js";
@@ -73,6 +74,7 @@ export async function autumn(scene, time, put, box, round, stone, height, rock, 
         true,
       ),
     );
+    if (n >= 4) snowline(ground.material, scene.userData.daylight);
     ground.receiveShadow = true;
     scene.add(ground);
   }

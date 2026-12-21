@@ -49,6 +49,15 @@ export function land(x, d) {
     17.5 + 1.1 * ripple,
     (1 - s(abs(x - bank(d)), 6, 12)) * s(d, 105, 134) * (1 - s(d, 516, 544)),
   );
+  if (d > 469) {
+    const folds =
+      abs(sin(x * 0.123 + d * 0.071 + 1.3 * sin(d * 0.04))) + abs(sin(x * 0.37 - d * 0.161)) * 0.39;
+    const shelf = s(d, 469, 558) * s(k, 21, 71);
+    const spine = 11 * sin(x * 0.031 + d * 0.023) + 9 * cos(d * 0.058 - x * 0.018);
+    h += shelf * (35 - 16 * folds + 8 * ripple + spine) * s(h, 72, 152);
+    h += shelf * 5.4 * sin(x * 0.47 + d * 0.24 + sin(d * 0.072)) * cos(d * 0.32 - x * 0.22);
+    h = Math.min(h, 204 + 4 * sin(x * 0.27 + d * 0.22));
+  }
   for (const [u, z, , type] of farm) {
     const dist = max(abs(u - x), abs(d + z + seam));
     if (dist < 14) h = lerp(type === 4 ? (u === -151 ? 96 : 156) : 32, h, s(dist, 6, 14));
@@ -91,8 +100,8 @@ const keys = [
   [34, 512, 178, 0.94, 0, 1.04],
   [36, 525, 213, 0.36, 0, 1.15],
   [38, 553, 224, -0.08, -0.06, 1.36],
-  [40, 579, 225, -0.14, -0.18, 1.85],
-  [42.8, 615, 225, -0.087, 0, 2.26],
+  [40, 579, 225, -0.053, -0.18, 1.85],
+  [42.8, 615, 225, -0.042, 0, 2.26],
 ];
 export const previewTime = keys.at(-1)[0];
 export const directorTime = previewTime + 24;
@@ -132,7 +141,11 @@ export function route(t) {
     pitch,
     bank,
     zoom,
-    yaw: -Math.atan((stream(d + 9) - stream(d - 3)) / 12),
+    yaw: lerp(
+      -Math.atan((stream(d + 9) - stream(d - 3)) / 12),
+      0.39 - 0.81 * s(t, 36, 42.8),
+      0.81 * s(t, 33.8, 37.3),
+    ),
   };
 }
 // The return loop clears the high ridges. Unwrapped yaw gives two right

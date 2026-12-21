@@ -238,7 +238,7 @@ function readRoute() {
     return;
   }
   route.value = { page: next, detail: requestedDetail, selection };
-  track(next);
+  track(next, "view", requestedDetail);
   settings.value?.close();
   document.title = `${next === "admin" ? "站点管理" : pages.find((p) => p.id === next)?.name || "个人空间"} · ${siteName}`;
   store.setInnerWidth(window.innerWidth);
@@ -655,8 +655,9 @@ onBeforeUnmount(() => {
                 <p>这个网站装着我日常会用的小工具、偶尔想玩的游戏，以及陪伴生活的音乐。</p>
                 <p>它会随我的兴趣慢慢生长。你可以在这里停一会儿，也可以顺着一个链接，去往别处。</p>
                 <p class="metrics-note">
-                  本站按页面汇总访问和功能点击。进入庭院后会记录玩家
-                  ID、昵称、进入次数及最近活动时间，保留 90 天。统计不含聊天内容、搜索词和密码。
+                  本站记录页面访问、功能点击顺序、IP 和天气服务按网络估算的城市，明细保留 7
+                  天。汇总数据及庭院玩家 ID、昵称、进入次数和最近活动时间保留 90
+                  天。统计不含设备坐标、聊天内容、搜索词和密码。
                 </p>
                 <div class="about-links">
                   <a href="https://github.com/longgnc" target="_blank" rel="noopener noreferrer"
@@ -701,11 +702,17 @@ onBeforeUnmount(() => {
               </div>
               <FocusDuration :duration="duration" :running="focusRunning" @apply="setDuration" />
               <div class="focus-actions">
-                <button class="solid-button" @click="toggleFocus">
+                <button
+                  class="solid-button"
+                  :data-metric="focusRunning ? 'pause' : 'play'"
+                  @click="toggleFocus"
+                >
                   {{
                     focusRunning ? "暂停" : focusRemaining === 0 ? "再来一轮" : "开始专注"
                   }}</button
-                ><button class="outline-button" @click="resetFocus">重置</button>
+                ><button class="outline-button" data-metric="restart" @click="resetFocus">
+                  重置
+                </button>
               </div>
               <p>离开这一页，计时仍会继续。</p>
             </section>
@@ -790,7 +797,7 @@ onBeforeUnmount(() => {
           </header>
           <div>
             <span>外观</span
-            ><button @click="toggleTheme">
+            ><button data-metric="theme" @click="toggleTheme">
               {{ light ? "浅色" : "深色" }} <Glyph :name="light ? 'sun' : 'moon'" />
             </button>
           </div>

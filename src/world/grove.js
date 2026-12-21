@@ -347,6 +347,7 @@ export function northernTrees(groups, height, blocked) {
       h = height(x, z);
     if (
       h < 21 ||
+      (d > 459 && h > 151) ||
       blocked(x, z) ||
       Math.abs(x + 50) < 9 ||
       Math.abs(height(x + 1, z) - height(x - 1, z)) > 4.1

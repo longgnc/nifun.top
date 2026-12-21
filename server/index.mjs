@@ -1,4 +1,4 @@
-import { analytics } from "./analytics.mjs";
+import { analytics, visitorIP } from "./analytics.mjs";
 import { Buffer } from "node:buffer";
 import process from "node:process";
 import { attachWorld } from "./world.mjs";
@@ -54,12 +54,12 @@ function validate(input) {
   }
   return library;
 }
-async function body(req) {
+async function body(req, limit = 1048576) {
   let total = 0;
   const parts = [];
   for await (const chunk of req) {
     total += chunk.length;
-    if (total > 1048576) fail(413, "提交的内容过大");
+    if (total > limit) fail(413, "提交的内容过大");
     parts.push(chunk);
   }
   try {
@@ -137,9 +137,13 @@ export function gardenServer({ file, account, origin }) {
         req.headers["content-type"]?.split(";")[0] !== "application/json"
       )
         fail(403, "请求来源不匹配");
+      if (route === "POST " + prefix + "trails") {
+        if (!sessions.has(sid)) fail(401, "请重新登录");
+        return send(200, stats.trails(new URLSearchParams(await body(req, 1024))));
+      }
       if (route === "POST " + prefix + "event") {
         if (Number(req.headers["content-length"]) > 512) fail(413, "请求过大");
-        const status = stats.event(await body(req));
+        const status = stats.event(await body(req, 512), visitorIP(req));
         return send(status, { ok: status === 200 });
       }
       if (route === "POST " + prefix + "login") {

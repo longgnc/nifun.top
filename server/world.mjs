@@ -157,6 +157,7 @@ export function attachWorld(server, origin, database, stats) {
     let lastChat = 0,
       lastSeen = 0,
       nonce,
+      journey,
       player,
       count = 0,
       windowStart = Date.now();
@@ -208,6 +209,7 @@ export function attachWorld(server, origin, database, stats) {
         while (spots.has(spot)) spot++;
         player = { id: idFor(m.key, slot), name: "", pose: null };
         nonce = m.page;
+        journey = m.journey;
         const prefs = restore(player.id);
         send(
           ws,
@@ -257,12 +259,12 @@ export function attachWorld(server, origin, database, stats) {
         /^[\p{L}\p{N} ·_-]{0,12}$/u.test(m.name)
       ) {
         player.name = m.name.trim();
-        if (player.pose) stats?.player(player, nonce, false);
+        if (player.pose) stats?.player(player, nonce, false, journey);
       } else if (m?.op === "pose") {
         const pose = decode(m);
         if (!pose) return ws.close(1008);
         if (!player.pose || Date.now() - lastSeen > 60000) {
-          stats?.player(player, nonce, !player.pose);
+          stats?.player(player, nonce, !player.pose, journey);
           lastSeen = Date.now();
         }
         player.pose = pose;

@@ -35,8 +35,10 @@
         }}
       </p>
       <div>
-        <button @click="refresh(null, false, true)">自动识别</button
-        ><button @click="refresh(null, true, true)" :disabled="!supported">使用设备定位</button>
+        <button data-metric="autoCity" @click="refresh(null, false, true)">自动识别</button
+        ><button data-metric="deviceCity" @click="refresh(null, true, true)" :disabled="!supported">
+          使用设备定位
+        </button>
       </div>
       <small
         >网络代理可能影响城市识别。设备定位仅向

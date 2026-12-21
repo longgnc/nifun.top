@@ -13,6 +13,7 @@ location ^~ /api/garden/ {
     client_max_body_size 1m;
     proxy_pass http://127.0.0.1:17836;
     proxy_set_header Host $host;
+    proxy_set_header X-Garden-IP $remote_addr;
     proxy_set_header X-Forwarded-Proto https;
     proxy_cache off;
 }

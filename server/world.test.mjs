@@ -9,7 +9,7 @@ const origin = "http://localhost";
 const nonce = () => randomBytes(16).toString("hex");
 import { DatabaseSync } from "node:sqlite";
 import { defaultCrowd, lifetime } from "../src/world/population.js";
-import { analytics } from "./analytics.mjs";
+import { analytics, visitorIP } from "./analytics.mjs";
 async function room(t, db, stats) {
   const server = createServer();
   attachWorld(server, origin, db, stats);
@@ -21,7 +21,7 @@ async function room(t, db, stats) {
     sockets.forEach((s) => s.terminate());
     server.close();
   });
-  async function join(key = nonce(), page = nonce(), slot) {
+  async function join(key = nonce(), page = nonce(), slot, journey) {
     const ws = new WebSocket(url, { origin });
     sockets.push(ws);
     const send = (m) => ws.send(JSON.stringify(m));
@@ -36,7 +36,7 @@ async function room(t, db, stats) {
       throw new Error("Missing " + op);
     }
     await once(ws, "open");
-    send({ op: "join", key, page, slot });
+    send({ op: "join", key, page, slot, journey });
     return { ws, send, next, queue, ...(await next("welcome")) };
   }
   return { join, url };
@@ -165,8 +165,13 @@ test("统计仅记录同步过有效角色的客户端，短时重连合并，50
   const { join } = await room(t, db, stats),
     key = nonce(),
     page = nonce();
-  const a = await join(key, page),
+  const journey = nonce();
+  stats.event({ journey, page: "home", target: "roam", seq: 1 }, "2001:db8::1");
+  const a = await join(key, page, undefined, journey),
     b = await join();
+  assert(!JSON.stringify(b.rows).includes(journey));
+  const paths = () => stats.trails(new URLSearchParams()).rows;
+  assert.equal(paths()[0].id, "");
   assert.equal(a.prefs.count, 20);
   a.send({ op: "settings", enabled: true, count: 50, shared: true });
   assert.equal((await b.next("population")).shared, 50);
@@ -197,6 +202,8 @@ test("统计仅记录同步过有效角色的客户端，短时重连合并，50
   assert.equal(players().length, 1);
   assert.equal(players()[0].online, true);
   assert.equal(players()[0].name, "白露");
+  assert.equal(paths()[0].id, a.id);
+  assert.equal(paths()[0].name, "白露");
   a.ws.close();
   await b.next("leave");
   assert.equal(players()[0].online, false);
@@ -212,7 +219,10 @@ test("统计仅记录同步过有效角色的客户端，短时重连合并，50
   await b.next("frames");
   assert.equal(players()[0].visits, 2);
   db.prepare("UPDATE garden_visits SET day=0").run();
+  db.exec("UPDATE garden_steps SET received=0;UPDATE garden_trails SET updated=0");
   stats.cleanup();
+  for (const table of ["garden_trails", "garden_steps"])
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM " + table).get().n, 0);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM garden_visits").get().n, 0);
   d.ws.close();
   await b.next("leave");
@@ -244,4 +254,46 @@ test("旧版私有预设仅升级一次，显式改回 10 和其他自定义配�
   await room(t, db);
   assert.deepEqual(counts(), [10, 4, 10, 10]);
   db.close();
+});
+test("访客 IP 只使用本机代理指定的单个有效地址或直连地址", () => {
+  const ip = (remoteAddress, forwarded) =>
+    visitorIP({
+      socket: { remoteAddress },
+      headers: { "x-garden-ip": forwarded, "x-forwarded-for": "192.0.2.99" },
+    });
+  assert.equal(ip("::ffff:127.0.0.1", "203.0.113.7"), "203.0.113.7");
+  assert.equal(ip("::1", "2001:db8::24"), "2001:db8::24");
+  assert.equal(ip("127.0.0.1", "203.0.113.7, 192.0.2.99"), "");
+  assert.equal(ip("127.0.0.1"), "");
+  assert.equal(ip("192.0.2.7", "203.0.113.5"), "192.0.2.7");
+});
+test("同 IP 的会话独立，搜索、分页及乱序补报保留每一步", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    const stats = analytics(db, () => ({}));
+    const journey = nonce(),
+      ip = "203.0.113.2";
+    for (let i = 104; i >= 1; i--)
+      stats.event(
+        { page: "tools", target: "view", detail: "tools/calculator", journey, seq: i },
+        ip,
+      );
+    for (let i = 0; i < 16; i++)
+      stats.event({ page: "services", target: "view", journey: nonce(), seq: 1 }, ip);
+    stats.event({ target: "location", journey, city: "成都市" });
+    const read = (opts) => stats.trails(new URLSearchParams(opts));
+    assert.equal(read({ q: ip }).rows.length, 15);
+    assert.equal(read({ q: ip, offset: 15 }).rows.length, 2);
+    assert.equal(read({ q: "成都" }).rows[0].steps, 104);
+    assert.equal(read({ sid: journey }).more, true);
+    const end = read({ sid: journey, offset: 100 });
+    assert.deepEqual(
+      end.rows.map((s) => s.seq),
+      [101, 102, 103, 104],
+    );
+    assert.equal(end.rows[0].label, "计算器");
+    assert.equal(end.more, false);
+  } finally {
+    db.close();
+  }
 });

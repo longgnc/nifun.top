@@ -119,33 +119,51 @@ async function forecast(p) {
     windpower: kmhToBeaufort(cur.wind_speed_10m),
   };
 }
-async function byNetwork() {
+// One network lookup for weather and the visit report, independent of device coordinates.
+let locationRequest,
+  expires = 0;
+export function networkLocation() {
+  if (!locationRequest || Date.now() > expires) {
+    expires = Date.now() + 900000;
+    locationRequest = lookupNetwork().catch((err) => {
+      locationRequest = null;
+      throw err;
+    });
+  }
+  return locationRequest;
+}
+async function lookupNetwork() {
   const key = import.meta.env.VITE_WEATHER_KEY;
   if (key) {
-    try {
-      const place = await query("https://restapi.amap.com/v3/ip?key=" + key);
-      if (typeof place.city === "string" && place.city && /^\d{6}$/.test(place.adcode)) {
-        const weather = await query(
-          "https://restapi.amap.com/v3/weather/weatherInfo?key=" + key + "&city=" + place.adcode,
-        );
-        const live = weather.lives?.[0];
-        if (live?.weather && live.temperature != null) return { ...live, city: place.city };
-      }
-    } catch {
-      /* Continue with coordinate lookup. */
-    }
+    const p = await query("https://restapi.amap.com/v3/ip?key=" + key).catch(() => null);
+    if (typeof p?.city === "string" && p.city && /^\d{6}$/.test(p.adcode))
+      return { city: p.city, adcode: p.adcode };
   }
+  const p = await query("https://api.ipbase.com/v1/json/", 3000).catch(() => null);
+  if (p?.city && p.latitude != null && p.longitude != null)
+    return { city: p.city, latitude: Number(p.latitude), longitude: Number(p.longitude) };
+  return areaWeather();
+}
+async function byNetwork() {
   try {
-    const p = await query("https://api.ipbase.com/v1/json/", 3000);
-    if (p.city && p.latitude != null && p.longitude != null)
-      return await forecast({
-        city: p.city,
-        latitude: Number(p.latitude),
-        longitude: Number(p.longitude),
-      });
+    const p = await networkLocation();
+    if (p.adcode) {
+      const weather = await query(
+        "https://restapi.amap.com/v3/weather/weatherInfo?key=" +
+          import.meta.env.VITE_WEATHER_KEY +
+          "&city=" +
+          p.adcode,
+      );
+      const live = weather.lives?.[0];
+      if (live?.weather && live.temperature != null) return { ...live, city: p.city };
+    } else if (p.latitude != null) return await forecast(p);
+    else return p;
   } catch {
-    /* Fall back to the visitor's network at the weather service. */
+    /* Try the independent weather provider. */
   }
+  return areaWeather();
+}
+async function areaWeather() {
   const data = await query("https://wttr.in/?format=j1");
   const cur = data.current_condition?.[0],
     city = data.nearest_area?.[0]?.areaName?.[0]?.value;

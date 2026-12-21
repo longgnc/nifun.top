@@ -1,3 +1,4 @@
+import { alpine } from "./alpine.js";
 import * as T from "three";
 import { bank, seam, stream } from "./pass.js";
 import { leafMap } from "./grove.js";
@@ -148,39 +149,8 @@ export function weather(scene, time, soft, random) {
     );
   for (let i = 0; i < 34; i++)
     puff(random() * 220 - 110, 65 + random() * 27, 190 + random() * 164, 86, 25, false);
-  // Distant serrated ridge. Its silhouette is real geometry above the cloud layer.
-  for (let row = 0; row < 2; row++) {
-    const g = new T.PlaneGeometry(1, 1, 340, 64),
-      v = g.attributes.position,
-      col = [];
-    for (let j = 0; j < v.count; j++) {
-      const x = v.getX(j) * 920,
-        t = v.getY(j) + 0.5;
-      const summit =
-        140 +
-        137 * Math.exp(-Math.abs(x - 10) * 0.011) +
-        37 * sin(0.042 * x) +
-        21 * cos(0.132 * x) +
-        5 * sin(x * 0.47) +
-        random() * 3;
-      const h = 67 + t * (summit - 55 + row * 14);
-      const shadow =
-        0.49 + 0.19 * sin(x * 0.34 + t * 8) + 0.19 * cos(x * 0.61 - t * 5) + 0.15 * random();
-      v.setXYZ(j, x, h, z(762 + row * 92 + t * 112 + 25 * cos(x * 0.078 - t * 4) + 14 * shadow));
-      col.push(
-        ...new T.Color(0x233650)
-          .lerp(
-            new T.Color(0xfff4e8),
-            T.MathUtils.smoothstep(h + shadow * 90 + 18 * sin(x * 0.61 - t * 8), 250, 320),
-          )
-          .multiplyScalar(0.12 + shadow * 0.94)
-          .toArray(),
-      );
-    }
-    g.setAttribute("color", new T.Float32BufferAttribute(col, 3));
-    root.add(new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })));
-    g.computeVertexNormals();
-  }
+  const mountains = alpine(root, sky, scene.userData.mineralField, soft);
+  const dawnCloud = new T.Color();
   const n = soft ? 176 : 850,
     leaves = new T.InstancedMesh(
       new T.PlaneGeometry(0.29, 0.29),
@@ -238,6 +208,8 @@ export function weather(scene, time, soft, random) {
     const d = -eye.z - seam;
     root.visible = d > -280;
     if (!root.visible) return;
+    mountains.visible = d > 66 && eye.y > 102;
+    const dawn = T.MathUtils.smoothstep(eye.y, 131, 202) * T.MathUtils.smoothstep(d, 342, 490);
     const t = time.value;
     for (const beam of shafts) beam.visible = Math.abs(beam.position.z - eye.z) < 116 && eye.y < 84;
     for (const { mesh, x, y, d: dist, water } of fogs) {
@@ -248,9 +220,16 @@ export function weather(scene, time, soft, random) {
         z(dist),
       );
       mesh.material.color.set(sky.value ? (water ? 0xc0fdff : 0xffefd7) : 0x435577);
+      if (!water && y > 100 && dawn > 0)
+        mesh.material.color.lerp(
+          dawnCloud.set(
+            sky.value ? (y > 157 ? 0xffd2c1 : 0xc6b7da) : y > 157 ? 0xbd8295 : 0x6666a2,
+          ),
+          dawn,
+        );
       const distance = mesh.position.distanceTo(eye);
       mesh.material.opacity =
-        (water ? 0.87 : y < 100 ? 0.46 : 1.28) *
+        (water ? 0.87 : y < 100 ? 0.46 : 1.28 - 0.3 * dawn) *
         T.MathUtils.smoothstep(
           eye.y,
           water ? 0 : y < 100 ? 35 : 65,

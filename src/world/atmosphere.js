@@ -42,6 +42,8 @@ export function atmosphere(scene, time, soft = false) {
     day+=vec3(.08,.062,.043)*exp(-abs(h-.19)*7.);
     vec3 night=mix(vec3(.126,.095,.16),vec3(.004,.012,.053),smoothstep(.01,.51,h));
     vec3 col=mix(night,day,light);
+    float alpine=smoothstep(141.,202.,cameraPosition.y)*smoothstep(714.,852.,-cameraPosition.z);
+    if(alpine<1.){
     vec2 p=d.xz/(h+.13);
     vec2 low=p*1.5+clock*vec2(.032,-.007);
     vec2 high=p*2.9+clock*vec2(.018,-.004);
@@ -51,16 +53,48 @@ export function atmosphere(scene, time, soft = false) {
     col=mix(col,cloud,.54*smoothstep(.44,.75,b)*layer);
     vec3 shade=mix(vec3(.045,.052,.096),vec3(.55,.71,.82),light);
     col=mix(col,mix(cloud,shade,smoothstep(.58,.83,a)),.97*smoothstep(.464,.522,a)*layer);
+    }
     float autumn=smoothstep(346.,426.,-cameraPosition.z);
     vec3 sun=normalize(mix(vec3(-.76,.246,-.57),vec3(mix(.38,-.28,smoothstep(93.,199.,cameraPosition.y)),.205,-1.),autumn));
-    float alpine=smoothstep(148.,212.,cameraPosition.y);
-    vec3 highSky=mix(vec3(.81,.72,.64),vec3(.135,.34,.58),smoothstep(.0,.36,h));
-    highSky=mix(highSky,vec3(1.,.915,.81),smoothstep(.38,.65,b+.22*(a-.5)));
-    col=mix(col,mix(col*vec3(1.19,.94,.71),highSky,alpine),autumn*light);
+    col=mix(col,col*vec3(1.19,.94,.71),autumn*light);
+    sun=normalize(mix(sun,normalize(vec3(.026,.119,-1.)),alpine));
     float s=distance(d,sun);
-    vec3 tint=mix(vec3(.69,.79,1.),vec3(1.,.59,.214),light);
-    col+=tint*((.39+.8*autumn)*exp(-6.*s)+(.88+1.7*autumn)*exp(-32.*s));
-    col=mix(col,mix(vec3(.91,.94,1.),vec3(2.6,2.2,1.56),light),1.-smoothstep(.030,.032,s));
+    if(alpine>0.){
+      float y=d.y;
+      vec3 horizon=mix(vec3(.58,.184,.162),vec3(1.07,.341,.146),light);
+      vec3 zenith=mix(vec3(.019,.024,.11),vec3(.064,.176,.439),light);
+      vec3 dawn=mix(horizon,mix(vec3(.148,.102,.295),vec3(.423,.231,.397),light),smoothstep(.032,.285,y));
+      dawn=mix(dawn,zenith,smoothstep(.19,.575,y));
+      // Keep the projected cloud sheets continuous across the horizon.
+      vec2 wind=d.xz/(.32+max(y,-.19)*.97)+clock*vec2(.0029,-.00048);
+      float w=fbm(wind*vec2(2.5,6.4)+vec2(12.,0.));
+      float streak=fbm(wind*vec2(5.,17.)+vec2(.31,w*.91)+clock*.0023);
+      float veil=smoothstep(.385,.623,.55*w+.45*streak)*smoothstep(-.046,.143,y);
+      float filament=fbm(wind*vec2(14.,54.)+.36*streak-clock*.004);
+      veil*=.72+filament*.51;
+      vec3 rose=mix(vec3(1.21,.453,.203),vec3(.266,.13,.29),smoothstep(.38,.74,w*.7+streak*.3));
+      rose+=vec3(.56,.304,.094)*smoothstep(.44,.63,filament)*smoothstep(.12,.39,y);
+      dawn=mix(dawn,rose*(.47+.53*light),veil*.85);
+      dawn+=vec3(1.,.48,.099)*exp(-3.4*s)*(.56+.44*light);
+      dawn+=vec3(.49,.22,.098)*exp(-abs(y-.113)*17.)*(1.-veil*.63);
+      dawn=mix(dawn,vec3(.72,.416,.365)*(.45+.55*light),1.-smoothstep(-.31,-.025,y));
+      // Distant back ranges recede into the cloud deck on the southbound turn.
+      if(y<.14){
+       vec2 az=normalize(d.xz+vec2(0.,.000001));
+       float crest=fbm(az*7.6)*.24-.13;
+       float shoulder=fbm(az*11.9+vec2(2.,7.))*.21-.18;
+       float back=1.-smoothstep(crest-.008,crest+.003,y);
+       float front=1.-smoothstep(shoulder-.005,shoulder+.004,y);
+       float fogBank=smoothstep(-.25,-.045,y);
+       vec3 haze=mix(vec3(.171,.109,.243),vec3(.612,.395,.427),light);
+       dawn=mix(dawn,haze,back*fogBank*.55);
+       dawn=mix(dawn,haze*.62,front*fogBank*.8);
+      }
+      col=mix(col,dawn,alpine);
+    }
+    vec3 tint=mix(mix(vec3(.69,.79,1.),vec3(1.,.59,.214),light),vec3(1.,.46,.089),alpine);
+    col+=tint*((.39+.8*autumn-.73*alpine)*exp(-6.*s)+(.88+1.7*autumn-1.5*alpine)*exp(-32.*s));
+    col=mix(col,mix(vec3(.91,.94,1.),vec3(3.,2.51,1.45),max(alpine,light)),1.-smoothstep(.028,.030,s));
     vec2 stars=vec2(atan(d.z,d.x),asin(h))*148.;
     vec2 cell=floor(stars);
     float sparkle=hash(cell);
@@ -255,16 +289,24 @@ export function atmosphere(scene, time, soft = false) {
           0.00123 * s(eye.y, 179, 212),
         region,
       );
+      const dawn = s(eye.y, 141, 202) * s(d, 346, 484);
       if (light.value)
         scene.fog.color
           .set(0x9ecbdb)
           .lerp(targetColor.set(0xd6c6ae), region)
           .lerp(targetColor.set(0x497f91), blue)
-          .lerp(targetColor.set(0xfff6e7), through * region);
+          .lerp(targetColor.set(0xffeadc), through * region)
+          .lerp(targetColor.set(0xedd0cc), dawn);
+      else scene.fog.color.set(0x494463).lerp(targetColor.set(0xa77c98), dawn);
+      ambient.color
+        .set(light.value ? 0xd5edff : 0x7186cb)
+        .lerp(targetColor.set(0xe3d3fa), dawn * 0.65);
+      sun.intensity = lerp(light.value ? 2.82 : 0.47, light.value ? 3.12 : 1.74, dawn);
       sun.color
         .set(light.value ? 0xffe4bc : 0xa8bcff)
         .lerp(targetColor.set(0xffce85), region * light.value)
-        .lerp(targetColor.set(0x8bd9ff), blue);
+        .lerp(targetColor.set(0x8bd9ff), blue)
+        .lerp(targetColor.set(0xffad64), dawn);
       if (full && Math.hypot(camera.position.x, camera.position.z) > 36) {
         camera.getWorldDirection(target).multiplyScalar(13).add(camera.position);
       } else target.setScalar(0);

@@ -89,6 +89,7 @@ test("服务和收藏显隐、访问权限、点击统计与恢复展示", async
     });
   assert.equal((await req("manage")).status, 401);
   assert.equal((await req("stats?days=90")).status, 401);
+  assert.equal((await req("trails", "POST", {})).status, 401);
   const login = await req("login", "POST", { username: "qa", password });
   cookie = login.headers.get("set-cookie").split(";")[0];
   const model = await (await req("manage")).json();
@@ -129,6 +130,26 @@ test("服务和收藏显隐、访问权限、点击统计与恢复展示", async
   assert.equal(stats.players.length, 0);
   assert.equal(stats.events.find((e) => e.label === "服务 · 工作站").hits, 2);
   assert(!JSON.stringify(stats).includes("example.org"));
+  const journey = "a".repeat(32);
+  const post = (data) => req("event", "POST", { journey, page: "home", ip: "192.0.2.12", ...data });
+  assert.equal((await post({ target: "location", city: "杭州市" })).status, 200);
+  for (const [seq, target] of [
+    [3, "roam"],
+    [2, "theme"],
+    [1, "view"],
+    [2, "theme"],
+  ])
+    assert.equal((await post({ seq, target })).status, 200);
+  assert.equal((await post({ seq: 4, target: "不能保存" })).status, 400);
+  const list = await (await req("trails", "POST", { q: "杭州" })).json();
+  assert.equal(list.rows.length, 1);
+  assert.equal(list.rows[0].ip, "");
+  assert.equal(list.rows[0].steps, 3);
+  const path = await (await req("trails", "POST", { sid: journey })).json();
+  assert.deepEqual(
+    path.rows.map((s) => s.target),
+    ["view", "theme", "roam"],
+  );
   const draft = await (await req("manage")).json();
   assert.equal(draft.books[0][2], false);
   draft.services.find((s) => s.id === "shiji").visible = true;
