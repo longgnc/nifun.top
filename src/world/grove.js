@@ -231,6 +231,28 @@ export function wind(material, time, strength) {
   material.customProgramCacheKey = () => String(strength);
   return material;
 }
+// Fade obstructions between the orbit camera and the player in dense groves.
+function clearSightline(material, clearance) {
+  const compile = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => "grove-" + key;
+  material.onBeforeCompile = (shader, renderer) => {
+    compile.call(material, shader, renderer);
+    shader.uniforms.actorDepth = clearance;
+    shader.fragmentShader =
+      "uniform float actorDepth;\n" +
+      shader.fragmentShader.replace(
+        "#include <clipping_planes_fragment>",
+        `#include <clipping_planes_fragment>
+        if(actorDepth > 0.0){
+          float radius = length(vViewPosition.xy) / max(.02,vViewPosition.z);
+          float coverage = max(smoothstep(.36,.75,radius),smoothstep(actorDepth,actorDepth+.54,vViewPosition.z));
+          coverage *= smoothstep(.45,1.2,vViewPosition.z);
+          if(coverage < 1. && coverage <= fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
+        }`,
+      );
+  };
+}
 export function grove(scene, time, height, blocked, trees, relief) {
   const rand = random(8881);
   const bark = new T.MeshStandardMaterial({
@@ -240,6 +262,9 @@ export function grove(scene, time, height, blocked, trees, relief) {
     bumpScale: 0.128,
     side: T.DoubleSide,
   });
+  const clearance = { value: 0 };
+  scene.userData.sightline = clearance;
+  clearSightline(bark, clearance);
   const matrix = new T.Object3D();
   const groups = [
     [
@@ -320,6 +345,7 @@ export function grove(scene, time, height, blocked, trees, relief) {
       time,
       near ? 0.007 : 0.014,
     );
+    clearSightline(leaves, clearance);
     const shapes = [near ? tree.geometry : far, crowns(pine, near ? tree.userData.tips : null)];
     shapes.forEach((geo, i) => {
       const inst = new T.InstancedMesh(geo, i ? leaves : bark, places.length);

@@ -189,6 +189,10 @@ export function pilot(camera, canvas, model, scene) {
         );
       }
       camera.updateProjectionMatrix();
+      if (scene.userData.sightline) {
+        scene.userData.sightline.value =
+          entering && amount === 1 ? camera.position.distanceTo(pos) : 0;
+      }
       return { state, note, altitude, wake };
     },
   };
