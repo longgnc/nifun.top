@@ -201,10 +201,15 @@ export function atmosphere(scene, time, soft = false) {
     channel,
     theme(day) {
       revision++;
+      const lanterns = scene.userData.lanterns;
+      if (lanterns) {
+        lanterns.body.emissive.set(day ? 0x60240b : 0xff7f22);
+        for (const material of lanterns.passes) material.visible = !day;
+      }
       light.value = Number(day);
       sun.color.set(day ? 0xffe8c2 : 0xa8bcff);
       sun.intensity = day ? 2.25 : 0.47;
-      ambient.intensity = day ? 1.54 : 0.47;
+      ambient.intensity = day ? 1.54 : 0.66;
       ambient.color.set(day ? 0xfff5f0 : 0x7186cb);
       ambient.groundColor.set(day ? 0xc6bec4 : 0x755556);
       scene.fog.color.set(day ? 0xb9d9e1 : 0x494463);

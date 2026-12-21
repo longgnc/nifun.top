@@ -478,6 +478,11 @@ export async function valley(scene, time, rock, wood, trees, relief, branches, y
   await yieldUI();
   cascades(scene, time, put, spires);
   for (const { g, m, items } of batches.values()) {
+    if (m === "lantern")
+      scene.userData.lanterns = {
+        body: materials.lantern,
+        passes: lanternLight(scene, items, height),
+      };
     const mesh = new T.InstancedMesh(g, materials[m], items.length);
     items.forEach(([mat, col], i) => {
       mesh.setMatrixAt(i, mat);
@@ -528,4 +533,48 @@ export function clearance(x, z) {
     obstacle(d, T.MathUtils.lerp(h, 79, smooth(-z, 203, 216)), 6);
   }
   return result;
+}
+// Two instanced passes for lamp halos and spill. No per-lantern shadow lights.
+function lanternLight(scene, items, height) {
+  const passes = [];
+  for (const ground of [false, true]) {
+    const m = new T.ShaderMaterial({
+      depthWrite: false,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      vertexShader: `varying vec2 p;varying float opacity;
+  void main(){
+   p=uv-.5;
+   vec4 mv=modelViewMatrix*instanceMatrix[3];
+   opacity=(1.-smoothstep(22., 70.,-mv.z));
+   ${ground ? "mv+=modelViewMatrix*vec4(position.x*7.,0.,-position.y*7.,0.);" : "mv.xy+=position.xy*2.96; mv.z+=.46;"}
+   gl_Position=projectionMatrix*mv;
+  }`,
+      fragmentShader: `varying vec2 p;varying float opacity;
+  void main(){
+   float d=length(p)*2.;
+   float intensity=opacity*pow(max(0.,1.-d*d),3.)*${ground ? ".25" : ".44/(1.+12.*d*d)"};
+   gl_FragColor=vec4(1.,.51,.18,intensity);
+  }`,
+    });
+    const geo = new T.PlaneGeometry(1, 1);
+    geo.computeBoundingSphere();
+    geo.boundingSphere.radius = ground ? 5 : 2;
+    const mesh = new T.InstancedMesh(geo, m, items.length);
+    const pos = new T.Vector3(),
+      mat = new T.Matrix4();
+    mesh.count = 0;
+    for (const [matrix] of items) {
+      pos.setFromMatrixPosition(matrix);
+      if (ground) {
+        if (Math.abs(matrix.elements[5] - 0.46) > 0.001) continue;
+        pos.y = height(pos.x, pos.z) + 0.073;
+      }
+      mesh.setMatrixAt(mesh.count++, mat.makeTranslation(pos.x, pos.y, pos.z));
+    }
+    mesh.userData = { range: 70, reflect: false };
+    scene.add(mesh);
+    passes.push(m);
+  }
+  return passes;
 }
