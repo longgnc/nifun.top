@@ -7,6 +7,7 @@ import Icon from "./GardenIcon.vue";
 
 import Glyph from "./Glyph.vue";
 import { icons } from "../catalog.js";
+import GardenHandbook from "./GardenHandbook.vue";
 import GardenStats from "./GardenStats.vue";
 const kinds = {
   services: ["青柠服务"],
@@ -239,9 +240,21 @@ defineExpose({ dirty });
         <button :disabled="busy" :aria-pressed="category === 'stats'" @click="showStats()">
           访问统计
         </button>
+        <button
+          :disabled="busy"
+          :aria-pressed="category === 'handbook'"
+          @click="
+            category = 'handbook';
+            notice = '';
+            error = '';
+          "
+        >
+          开发手册
+        </button>
       </nav>
+      <GardenHandbook v-if="category === 'handbook'" :request="request" />
       <GardenStats
-        v-if="category === 'stats' && stats"
+        v-else-if="category === 'stats' && stats"
         :report="stats"
         :request="request"
         :busy="busy"

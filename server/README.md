@@ -42,3 +42,12 @@ Nginx 为主域名增加独立路由，音乐和旧资源沿用原服务。原�
 公网直连 443 与隧道 19080 是两个入口。直连配置仅在主站的 HTTPS server 块内引入 `nifun-garden-https.inc`，其他端口不变。回退时也要移除该 include，参考 /opt/nifun-garden/original-https.conf。不要用备份覆盖后续对其他服务的修改。
 
 回退到之前的静态主站时，停用独立站点配置，将隧道配置的 server_name 从 `*.nifun.top` 恢复为 `.nifun.top`，两处同时检查完再重载 Nginx。初次切换前的文件备份在 /opt/nifun-garden/original-tunnel.conf。保留数据目录。旧的静态 Docker 镜像本身不包含管理服务。
+
+
+## 开发手册
+
+将受信任的单文件 HTML 放入 `GARDEN_DATA/handbook.html`，使用与数据库相同的文件属主和 0600 权限。该文件包含可执行的同源脚本，需由站点维护者核验。禁止放入 public、dist 或公开仓库。更新文件后重启服务以清除内存缓存。部署时带上 server/handbook.mjs、server/readerGate.mjs 和 server/reader.html。PWA 导航回退应排除 /api/garden/。
+
+登录后从「站点管理 → 开发手册」阅读、创建链接或撤销。可配置 1 分钟至 365 天和 1 至 10000 次。每次签发正文时用 SQLite 条件更新扣一次，管理员直读和访客切换章节不扣。服务器发出正文后断网仍可能计次。分享记录存于 handbook_shares，查看列表时清理到期或撤销已满 30 天的记录。保护好数据库及其备份，其中包含可用链接的令牌。
+
+访客链接使用 URL 片段传递令牌，正文只经同源 POST 返回。打开时需启用脚本与第一方 Cookie。已知抓取器拦截、短期票据、请求限流与打印样式能减少误用，不能保证阻止伪装成浏览器的客户端或留存副本。撤销阻止后续加载，已打开的页面到期后隐藏。

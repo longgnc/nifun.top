@@ -23,6 +23,7 @@ export default ({ mode }) =>
       VitePWA({
         registerType: "autoUpdate",
         workbox: {
+          navigateFallbackDenylist: [/^\/api\/garden\//],
           skipWaiting: true,
           clientsClaim: true,
           runtimeCaching: [

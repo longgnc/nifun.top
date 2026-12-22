@@ -1,3 +1,4 @@
+import { handbook } from "./handbook.mjs";
 import { analytics, visitorIP } from "./analytics.mjs";
 import { Buffer } from "node:buffer";
 import process from "node:process";
@@ -7,7 +8,7 @@ import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import defaults from "../src/assets/publicCollections.js";
 
@@ -96,6 +97,7 @@ export function gardenServer({ file, account, origin }) {
     return { game: gameDefaults, services: seeds, ...JSON.parse(row.data), version: row.version };
   }
   const stats = analytics(db, () => published(contents()));
+  const manual = handbook(db, resolve(dirname(file), "handbook.html"));
   const sessions = new Map();
   let attempts = [];
   const cookie = (token, seconds) =>
@@ -119,6 +121,9 @@ export function gardenServer({ file, account, origin }) {
       const now = Date.now();
       for (const [id, expiry] of sessions) if (expiry <= now) sessions.delete(id);
       const sid = req.headers.cookie?.match(/(?:^|;\s*)garden_admin=([\w-]+)/)?.[1];
+      if (req.url.startsWith(prefix + "handbook")) {
+        return await manual(req, res, () => sessions.get(sid) > Date.now(), body, send, origin);
+      }
       if (req.method === "GET" && req.url.split("?")[0] === prefix + "stats") {
         if (!sessions.has(sid)) fail(401, "请重新登录");
         const days = Number(new URL(req.url, origin).searchParams.get("days"));

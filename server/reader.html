@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>庭院漫游开发与画质优化手册 · 青柠平台</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fffefa;
+        color: #302b27;
+        font:
+          16px/1.8 system-ui,
+          sans-serif;
+      }
+      main {
+        margin: 25vh auto;
+        width: min(86vw, 470px);
+        text-align: center;
+      }
+      b {
+        font:
+          600 24px SimSun,
+          serif;
+      }
+      p {
+        color: #75665b;
+      }
+      iframe {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #fffefa;
+      }
+      body.loading::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 30%;
+        background: #ae492a;
+        animation: progress 1.3s ease-in-out infinite alternate;
+      }
+      @keyframes progress {
+        to {
+          transform: translateX(234%);
+        }
+      }
+    </style>
+  </head>
+  <body class="loading">
+    <main hidden>
+      <b>青柠平台</b>
+      <p role="status"></p>
+    </main>
+    <noscript>请启用 JavaScript 阅读手册。</noscript>
+    <script>
+      const token = location.hash.slice(1);
+      let frame,
+        src,
+        until,
+        started = false;
+      const unavailable = "此链接已失效，请联系分享者。";
+      function showError(message) {
+        document.body.classList.remove("loading");
+        document.querySelector("p").textContent = message;
+        document.querySelector("main").hidden = false;
+      }
+      async function request(path, id) {
+        const r = await fetch("/api/garden/handbook/" + path, {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, id }),
+        });
+        if (!r.ok)
+          throw new Error(r.status === 410 ? unavailable : "请启用浏览器 Cookie 后刷新重试。");
+        return r;
+      }
+      function expire() {
+        if (!frame || Date.now() < until) return;
+        frame.remove();
+        frame = null;
+        URL.revokeObjectURL(src);
+        showError(unavailable);
+      }
+      async function load() {
+        if (started || document.prerendering || document.visibilityState !== "visible") return;
+        started = true;
+        if (!/^[\w-]{43}$/.test(token)) return showError(unavailable);
+        try {
+          const { id } = await (await request("status")).json();
+          const r = await request("open", id);
+          until = Date.now() + Number(r.headers.get("X-Valid-For"));
+          const blob = await r.blob();
+          src = URL.createObjectURL(blob);
+          frame = document.createElement("iframe");
+          frame.title = document.title;
+          frame.onload = () => document.body.classList.remove("loading");
+          frame.src = src;
+          document.body.append(frame);
+          expire();
+          setInterval(expire, 1000);
+        } catch (e) {
+          showError(
+            e instanceof TypeError || e instanceof SyntaxError
+              ? "暂时无法加载，请稍后刷新重试。"
+              : e.message,
+          );
+        }
+      }
+      addEventListener("pageshow", expire);
+      document.addEventListener("visibilitychange", () => {
+        expire();
+        load();
+      });
+      document.addEventListener("prerenderingchange", load);
+      addEventListener("hashchange", () => location.reload());
+      load();
+    </script>
+  </body>
+</html>
