@@ -1,3 +1,4 @@
+import { festivalIsland } from "./festivalIsland.js";
 import { passHeight, seam, gates, stream } from "./pass.js";
 import { autumn } from "./autumn.js";
 import { bankGarden } from "./riparian.js";
@@ -587,6 +588,7 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
     put(blade, "grass", 0x8b953e, x, height(x, z), z, 0.56, 0.67, 0.56, i);
   }
   await yieldUI();
+  festivalIsland(scene, time, put, box, round, soft);
   await autumn(scene, time, put, box, round, stone, height, rock, soft, yieldUI);
   buildTowns(put, box, round, height, scene, register);
   bankGarden(put, stone, height);

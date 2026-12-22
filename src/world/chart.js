@@ -1,9 +1,10 @@
+import { cx, cz, radius, towers as palaces } from "./festival.js";
 import { places, towers } from "./valley.js";
 import { extent, streets, stops, ward } from "./atlas.js";
 import { north as top, length as span, labels } from "./mapView.js";
 const sites = [
   ["庭院", 0, 0],
-  ...stops.filter(([n]) => !["云上观澜", "山海全景", "枫门", "云海"].includes(n)),
+  ...stops.filter(([n]) => !["云上观澜", "山海全景", "枫门", "云海", "云阙远眺"].includes(n)),
 ];
 import relief from "../assets/garden/chart.webp";
 
@@ -98,6 +99,22 @@ export function chart(canvas, players, focus, mini = false, map = null) {
       c.fillStyle = "#dba872";
       c.fillRect(-width * s * 0.45, -0.3 * s, width * s * 0.9, 0.6 * s);
     }
+    c.restore();
+  }
+  if (!mini || center?.y > 85) {
+    c.save();
+    c.strokeStyle = "#efcf83";
+    c.lineWidth = 1.3;
+    for (const r of [radius, 26, 17]) {
+      c.beginPath();
+      c.arc(X(cx), Y(cz), r * s, 0, Math.PI * 2);
+      c.fillStyle = r === radius ? "#244353" : "#478487";
+      c.fill();
+      c.stroke();
+    }
+    c.fillStyle = "#f6d69a";
+    for (const p of palaces) box(p.x, p.z, p.w * 1.6, p.w * 1.6);
+    for (const x of [-12, 0, 12]) box(cx + x, cz, 3, 3);
     c.restore();
   }
   c.fillStyle = "#f2d3a8";

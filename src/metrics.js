@@ -92,7 +92,7 @@ export const actions = {
   "dragon:cloud": "选择白龙",
   "dragon:mystic": "选择魔龙",
   ...Object.fromEntries(
-    "飞瀑潭 云上观澜 山海全景 灯市 栖云寺 青瓷巷 归帆浦 花见坂 望海阁 枫桥街 金芒台 秋原 枫门 流丹林 碧水峡 天隙 云海"
+    "飞瀑潭 云上观澜 山海全景 灯市 栖云寺 青瓷巷 归帆浦 花见坂 望海阁 枫桥街 金芒台 秋原 枫门 流丹林 碧水峡 天隙 云海 舞道大会 云阙远眺"
       .split(" ")
       .map((name, i) => ["spot:" + i, "游览 · " + name]),
   ),

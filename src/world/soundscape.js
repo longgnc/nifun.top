@@ -1,3 +1,4 @@
+import { festivalMusic } from "./festivalMusic.js";
 import { bridge, river, breadth, road } from "./atlas.js";
 import { seam, stream } from "./pass.js";
 
@@ -125,7 +126,9 @@ export function soundscape(ctx) {
     bird = ctx.currentTime + 1.2;
     chime = ctx.currentTime + 5 + random() * 4;
   }
+  const music = festivalMusic(ctx, master);
   function update(frame, day) {
+    music(active ? frame.music : null);
     if (!active || !frame.acoustics || ctx.state !== "running") return;
     const t = ctx.currentTime,
       a = frame.acoustics;
@@ -226,6 +229,7 @@ export function soundscape(ctx) {
     }
     active = value > 0;
     master.gain.setTargetAtTime(value, ctx.currentTime, active ? 0.105 : 0.027);
+    if (!active) music(null);
     if (!active) timer = setTimeout(() => ctx.suspend().catch(() => {}), 180);
   }
   return {

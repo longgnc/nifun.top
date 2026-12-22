@@ -1,3 +1,5 @@
+import { choreography, skeleton } from "../src/world/dancePose.js";
+import { program } from "../src/world/festival.js";
 import { jumpMotion, apex, touchdown } from "../src/world/jump.js";
 import { directorRoute, directorTime, previewTime } from "../src/world/pass.js";
 import { movesFor, boundAction } from "../src/world/moves.js";
@@ -442,5 +444,43 @@ test("五位角色均蓄力、离地再缓冲，长按和空中连按不能重�
     controls.key("Space", false);
     assert.equal(tick(24).acoustics.clip, "Jump");
     assert.match(tick(66).acoustics.clip, /^Run/);
+  }
+});
+test("五套角色播放 22 支舞并恢复原始骨架", readyFor(roster), async () => {
+  for (const file of roster) {
+    const id = file === "thunder" ? "keqing" : file;
+    const body = new T.Group(),
+      rig = (await loadModel(rigFile(file))).scene;
+    rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, yu: 0.93, cord: 0.94 }[id]);
+    body.add(rig);
+    const bones = skeleton(id).map((n) => rig.getObjectByName(n));
+    const saved = bones.map((b) => b.quaternion.clone());
+    const dance = choreography(rig, body, id);
+    for (const song of program) {
+      const data = new Int16Array(
+        readFileSync("public/assets/festival/" + song.id + ".bin").buffer.slice(0),
+      );
+      let first,
+        delta = 0;
+      for (const time of [
+        0,
+        song.length * 0.33,
+        song.accents[0],
+        song.length * 0.72,
+        song.length - 0.001,
+      ]) {
+        body.position.setScalar(0);
+        dance.sample(song, time, data);
+        body.updateMatrixWorld(true);
+        assert.ok(bones.every((b) => b.matrixWorld.elements.every(Number.isFinite)));
+        assert.ok(Math.abs(body.position.y) < 1.52);
+        const hand = bones[17].getWorldPosition(new T.Vector3());
+        first ??= hand;
+        delta = Math.max(delta, first.distanceTo(hand));
+        dance.restore();
+        assert.ok(bones.every((b, i) => b.quaternion.equals(saved[i])));
+      }
+      assert.ok(delta > 0.035, file + " " + song.title);
+    }
   }
 });

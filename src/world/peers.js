@@ -84,7 +84,11 @@ export function visitors(scene, files, soft) {
         Number(!!a.p.npc) - Number(!!b.p.npc) ||
         a.d - (visible.has(a.p.id) ? 2 : 0) - (b.d - (visible.has(b.p.id) ? 2 : 0)),
     );
-    const ids = new Set(near.slice(0, capacity).map(({ p }) => p.id));
+    const ids = new Set(
+      near
+        .slice(0, crowd[0]?.festival ? (soft ? 6 : capacity === 4 ? 9 : 16) : capacity)
+        .map(({ p }) => p.id),
+    );
     for (const [id, v] of visible) if (!ids.has(id)) release(id, v);
     for (const { p, d } of near) {
       const { id, pose } = p;
@@ -105,7 +109,7 @@ export function visitors(scene, files, soft) {
           });
         } else load(id, v, pose);
       }
-      const mix = p.npc ? 1 : 1 - Math.exp(-dt * 17);
+      const mix = p.npc && !p.festival ? 1 : 1 - Math.exp(-dt * 17);
       v.pos.lerp(target, v.pos.distanceToSquared(target) > 196 ? 1 : mix);
       const a = pose.angle - v.angle;
       v.angle += Math.atan2(Math.sin(a), Math.cos(a)) * mix;
@@ -137,6 +141,7 @@ export function visitors(scene, files, soft) {
         });
         if (!p.npc) v.trail.trace(p.path, now);
       }
+      if (p.festival) continue;
       if (p.npc && (!v.actor || d > 22 || d < 1.2)) continue;
       screen.copy(v.pos);
       screen.y += 2.03 + pose.phase * (isRider(pose.rider) ? 0.32 : 0.1);

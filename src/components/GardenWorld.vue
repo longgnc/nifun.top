@@ -31,6 +31,13 @@ const expanded = ref(false),
 const soundKey = "nifun-garden-volume",
   volume = ref("0.46");
 const levels = { 0: "静音", 0.21: "轻柔", 0.46: "适中", 0.8: "响亮" };
+const dance = ref(null);
+function festivalAction(change = false) {
+  if (switching.value) return;
+  if (change) world.controls.festival.change();
+  else world.controls.join();
+  focusPanel();
+}
 let sound;
 function enableAudio() {
   if (!sound && Number(volume.value) > 0) {
@@ -361,6 +368,7 @@ function tick(now) {
   });
   if (expanded.value) lobby.value?.tick(status, rider.value, beast.value, now);
   if (expanded.value) sound?.update(status, props.light);
+  dance.value = status.dance;
   pixels.value = status.resolution;
   mode.value = status.state;
   touring.value = status.touring;
@@ -379,6 +387,11 @@ function key(e) {
   }
   if (e.target.tagName === "SELECT" && e.code !== "KeyM") return;
   if (lobby.value?.key(e)) return;
+  if (dance.value && (e.code === "KeyH" || (dance.value.joined && e.code === "KeyB"))) {
+    e.preventDefault();
+    if (!e.repeat) festivalAction(e.code === "KeyB");
+    return;
+  }
   if (e.key === "Escape" && touring.value) {
     e.preventDefault();
     world.controls.manual();
@@ -733,6 +746,19 @@ onBeforeUnmount(() => {
               <button @click="exit">退出</button>
             </nav>
           </div>
+          <div v-if="dance?.show" class="dance-show">✦ SHOWTIME ✦</div>
+          <div class="dance-hud" v-if="dance">
+            <div>
+              <strong>舞道大会 · {{ dance.team }}队</strong
+              ><span>{{ dance.title }}{{ dance.custom ? " · 编配伴奏" : "" }}</span>
+            </div>
+            <button @click="festivalAction()" :disabled="dance.full && !dance.joined">
+              <kbd v-if="desktop">H</kbd>{{ dance.joined ? "退阵" : dance.full ? "已满" : "跟跳" }}
+            </button>
+            <button v-if="dance.joined" @click="festivalAction(true)" title="切换队形并自动保存">
+              <kbd v-if="desktop">B</kbd>{{ dance.form }}
+            </button>
+          </div>
           <div class="valley-help" :class="{ aloft: mode === 'sword' }">
             <template v-if="desktop && cursorUnlocked">Tab 恢复环视 · </template>
             <template v-else
@@ -794,6 +820,82 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style lang="scss">
+.dance-show {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #fff5cc;
+  text-shadow:
+    0 2px 7px #591700,
+    0 0 18px #e57621;
+  letter-spacing: 0.23em;
+  font:
+    italic 700 clamp(16px, 2vw, 28px) Georgia,
+    serif;
+  pointer-events: none;
+}
+.dance-hud {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  color: #fff6de;
+  background: linear-gradient(105deg, #132c31f0, #213139e6);
+  border: 1px solid #efca8a88;
+  border-radius: 10px;
+  box-shadow: 0 7px 18px #17262733;
+  white-space: nowrap;
+  text-align: left;
+  strong {
+    letter-spacing: 1px;
+    color: #ffe3a4;
+    font-size: 14px;
+  }
+  span {
+    display: block;
+    max-width: 36vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    opacity: 0.88;
+  }
+  button {
+    color: #382712;
+    background: #ffdea0;
+    border-radius: 6px;
+    border: 0;
+    padding: 9px 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button + button {
+    background: #ffffff16;
+    color: #ffe4b5;
+  }
+  kbd {
+    padding-right: 7px;
+    font: 600 13px system-ui;
+  }
+  @media (max-width: 850px), (pointer: coarse) {
+    top: 76px;
+    bottom: auto;
+    gap: 5px;
+    padding: 6px 8px;
+    font-size: 12px;
+    strong {
+      font-size: 12px;
+    }
+    button {
+      padding: 8px;
+    }
+  }
+}
 .garden-progress {
   display: block;
   height: 4px;

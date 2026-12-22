@@ -1,3 +1,4 @@
+import { choreography, danceByClip } from "./dancePose.js";
 import { jumpSample, jumpPose } from "./jump.js";
 import { ridingPose } from "./riding.js";
 import { gait } from "./moves.js";
@@ -17,6 +18,7 @@ export function traveller(gltf, scene, id, weapon) {
   rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, cord: 0.94, yu: 0.93 }[id]);
   body.add(rig);
   root.add(body, sword.root);
+  const dancing = choreography(rig, body, id);
   const hand = weapon && rig.getObjectByName("Bip01_R_Hand"),
     grip = new T.Vector3();
   const ride = ["yu", "tang"].includes(id) ? ridingPose(body, rig, id) : null;
@@ -88,6 +90,9 @@ export function traveller(gltf, scene, id, weapon) {
     const { dt, t, pos, angle, phase, speed, ground, bank, forward, right, run } = frame;
     root.visible = shadow.visible = true;
     left -= dt;
+    const song = danceByClip.get(frame.clip);
+    dancing.restore();
+    if (song) gesture = "";
     const jumpTime = frame.clip === "Jump" ? frame.remoteTime : (frame.jumpTime ?? -1);
     if (left <= 0 || phase > 0 || forward || right || jumpTime >= 0) gesture = "";
     let clip = gesture || "IdleC",
@@ -127,18 +132,20 @@ export function traveller(gltf, scene, id, weapon) {
     body.position.set(0.024 * lift, hop * 0.35 + 0.014 * lift, 0);
     body.rotation.set(hop * 0.09, 0, 0);
     bend(jumpTime);
+    if (song) dancing.sample(song, frame.remoteTime);
     updateCloth({ ...frame, gesture, lean: beast ? 0 : lean });
     shadow.position.set(pos.x, ground + 0.019, pos.z);
     shadow.material.uniforms.opacity.value =
       0.52 / (1 + Math.abs(pos.y - ground) * (jumpTime >= 0 ? 0.61 : 1));
     shadow.scale.setScalar(jumpTime >= 0 ? 1 + 0.17 * smoothstep(pos.y - ground, 0, 1.5) : 1);
     const draw = smoothstep(phase, 0, 0.61);
-    if (beast) {
+    if (beast && !song) {
       if (beast.root.parent !== root) root.add(beast.root);
       beast.step(frame);
       ride(beast, frame);
     }
-    sword.root.visible = !beast && (phase > 0.001 || !!weapon);
+    if (song && beast) beast.root.visible = false;
+    sword.root.visible = !song && !beast && (phase > 0.001 || !!weapon);
     if (sword.root.visible) {
       sword.root.scale.setScalar(draw);
       sword.root.position.set(
@@ -164,8 +171,8 @@ export function traveller(gltf, scene, id, weapon) {
     if (!beast) trail.update(frame);
     const cycle = current.time / current.getClip().duration;
     return {
-      clip: current.getClip().name,
-      time: jumpTime >= 0 ? jumpTime : current.time,
+      clip: song?.clip ?? current.getClip().name,
+      time: song ? frame.remoteTime : jumpTime >= 0 ? jumpTime : current.time,
       stride: /^(Walk|Run)/.test(clip) ? Math.floor(cycle * 2) : -1,
       mount: beast?.kind || id,
       wing: beast && phase > 0.35 ? beast.wing : -1,

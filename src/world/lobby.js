@@ -14,6 +14,7 @@ export function activity(p) {
   if (p.state === "land") return "降落";
   if (p.phase)
     return ["yu", "tang"].includes(p.rider) ? (p.beast === "cloud" ? "乘白龙" : "乘魔龙") : "御剑";
+  if (/^Fest/.test(p.clip)) return "比舞";
   if (/^Run/.test(p.clip)) return "奔跑";
   if (/^Walk/.test(p.clip)) return "步行";
   return p.clip === "Jump" ? "跳跃" : labels.get(p.clip) || "驻足";
@@ -131,6 +132,7 @@ export function joinWorld(report, spawn, message) {
       residents.prefs = m.prefs ?? defaultCrowd;
       residents.shared = m.shared ?? 0;
       residents.offset = (m.clock ?? Date.now()) - performance.now();
+      residents.id = m.id;
       residents.seed = parseInt(m.id.slice(-6), 16) % 997;
       residents.ready = true;
       status = "在线";

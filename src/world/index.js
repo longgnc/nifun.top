@@ -15,6 +15,7 @@ import cedarUrl from "../assets/garden/cedar.webp";
 import mineralUrl from "../assets/garden/mineral.webp";
 import { atmosphere } from "./atmosphere";
 import { valley } from "./valley";
+import { motion as loadMotion } from "./dancePose.js";
 import { residentsAt } from "./npcs.js";
 import { visitors } from "./peers.js";
 import { pilot } from "./roam";
@@ -212,13 +213,22 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
       }
       if (motion || expanded) time.value += dt;
       hover.lerp(target, 1 - Math.exp(-4 * dt));
+      const clock =
+        (performance.now() + (residents?.offset ?? Date.now() - performance.now())) / 1000;
+      const stage = expanded ? controls.prepare(clock, residents, peers) : null;
+      if (stage) {
+        const { song, next, time } = controls.festival.track;
+        loadMotion(song);
+        if (song.length - time < 5) loadMotion(next);
+      }
       const crowd =
-        expanded && residents?.ready
+        stage ??
+        (expanded && residents?.ready
           ? residentsAt(residents, (performance.now() + residents.offset) / 1000, [
               controls.position,
               ...Array.from(peers?.values() ?? [], (p) => p.pose),
             ])
-          : [];
+          : []);
       controls.setResidents(crowd);
       // Keep one backing store throughout the CSS transition.
       // Keep motion and network events alive while the opaque map covers WebGL.
@@ -253,6 +263,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
         frame.acoustics ? crowd : [],
       );
       scene.userData.autumn(camera.position);
+      scene.userData.festivalUpdate(camera.position, frame.music);
       sky.update(camera, frame.wake, amount > 0, renderer);
       select(
         camera,

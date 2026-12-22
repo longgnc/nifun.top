@@ -91,6 +91,10 @@ test("动作、世界发言、限频和迟到玩家不补发聊天", async (t) =
   assert.equal(data.name, "落枫");
   assert.equal(data.id, a.id);
   assert.equal(data.pose.clip, "Ride");
+  a.send({ op: "pose", ...data.pose, clip: "Fest22", time: 3.4, state: "walk", phase: 0 });
+  const dancer = (await b.next("frames")).rows.find((p) => p.id === a.id);
+  assert.equal(dancer.pose.clip, "Fest22");
+  assert.equal(dancer.pose.time, 3.4);
   a.send({ op: "chat", id: b.id, text: "一起去灯市" });
   assert.deepEqual(await b.next("chat"), {
     op: "chat",

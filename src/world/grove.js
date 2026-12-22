@@ -1,3 +1,4 @@
+import { cx, cz, deckY } from "./festival.js";
 import { orchardTree } from "./branches.js";
 import { shrine, ward } from "./atlas.js";
 import * as T from "three";
@@ -459,6 +460,10 @@ export async function grove(
   }
   northernTrees(groups, height, blocked);
   for (const group of groups) for (const [x, z, k] of group) register(x, z, 0.34 + 0.24 * k);
+  for (let i = 0; i < 12; i++) {
+    const a = ((i + 0.5) * Math.PI) / 6;
+    groups[2 + (i % 2)].push([cx + 36 * Math.sin(a), cz + 36 * Math.cos(a), 1.72, deckY - 0.23]);
+  }
   const sprays = [];
   for (const [index, places] of groups.entries()) {
     await yieldUI();

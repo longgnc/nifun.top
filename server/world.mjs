@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { defaultCrowd, validCrowd, lifetime } from "../src/world/population.js";
 const limit = 48;
 const motions = new Set([
+  ...Array.from({ length: 22 }, (_, i) => "Fest" + String(i + 1).padStart(2, "0")),
   "IdleC",
   "Ride",
   "Jump",
