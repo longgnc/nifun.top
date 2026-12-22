@@ -528,7 +528,7 @@ test("新坐骑保持前向，骑手髋部贴鞍，跑动及转弯矩阵有效",
   }
 });
 
-test("如意金箍棒连续缩入右耳，收纳后不挂背，落地反向回掌", async () => {
+test("如意金箍棒连续缩入右耳，收纳后不挂背，结束空手动作后反向回掌", async () => {
   const data = await loadModel(rigFile("wukong")),
     scene = new T.Scene(),
     actor = traveller(data, scene, "wukong");
@@ -537,7 +537,7 @@ test("如意金箍棒连续缩入右耳，收纳后不挂背，落地反向回�
   const joint = scene.getObjectByName("StaffSocket"),
     rod = scene.getObjectByName("Ruyi"),
     ear = scene.getObjectByName("EarRt01Joint");
-  function frame(phase) {
+  function frame(empty) {
     actor.pose({
       pos: new T.Vector3(),
       angle: 0,
@@ -547,7 +547,8 @@ test("如意金箍棒连续缩入右耳，收纳后不挂背，落地反向回�
       climb: 0,
       ground: 0,
       speed: 0,
-      phase,
+      phase: 0,
+      clip: empty ? "Pray" : "IdleC",
       forward: 0,
       right: 0,
     });
@@ -570,6 +571,47 @@ test("如意金箍棒连续缩入右耳，收纳后不挂背，落地反向回�
   for (let i = 0; i < 44; i++) frame(0);
   assert.equal(joint.visible, true);
   assert.equal(rod.scale.y, 1);
+});
+
+test("悟空右手握棒，步行、奔跑、腾云、舞棍和出招时棒轴穿过掌心", async () => {
+  const data = await loadModel(rigFile("wukong")),
+    scene = new T.Scene(),
+    actor = traveller(data, scene, "wukong");
+  actor.summon(carrier(await loadModel(rigFile("nimbus")), "nimbus"));
+  const hand = scene.getObjectByName("Bip01_R_Hand"),
+    index = scene.getObjectByName("index_03_r"),
+    rod = scene.getObjectByName("Ruyi");
+  for (const clip of ["IdleC", "Walk", "Run", "Jump", "DanceA", "AttackA", "SkillB", "IdleC"]) {
+    for (let i = 0; i < 24; i++) {
+      const phase = clip === "IdleC" ? i / 23 : 0;
+      actor.pose({
+        pos: new T.Vector3(25, 4, -16),
+        angle: i * 0.1,
+        bank: 0.18,
+        ground: 0,
+        dt: 1 / 30,
+        t: i / 30,
+        remoteTime: i / 30,
+        speed: 12,
+        phase,
+        clip,
+        forward: 1,
+        right: 0,
+        climb: 0,
+      });
+      scene.updateMatrixWorld(true);
+      const palm = hand.localToWorld(new T.Vector3(-0.061, 0.108, 0));
+      assert.ok(scene.getObjectByName("StaffSocket").visible && rod.scale.y === 1);
+      assert.ok(rod.getWorldPosition(new T.Vector3()).distanceTo(palm) < 0.0001, clip);
+      if (clip !== "DanceA") {
+        const shaft = new T.Vector3(0, 1, 0).transformDirection(rod.matrixWorld);
+        const axis = new T.Vector3(0, 0, 1).transformDirection(hand.matrixWorld);
+        assert.ok(shaft.dot(axis) > 0.9999, clip);
+        const knuckle = index.getWorldPosition(new T.Vector3()).sub(palm);
+        assert.ok(knuckle.cross(shaft).length() < 0.05, clip);
+      }
+    }
+  }
 });
 
 test("筋斗云读取体积云瓣，隐藏代理网格，飞行时增加尾流并在降落后消散", async () => {

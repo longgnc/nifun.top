@@ -99,6 +99,7 @@ export function traveller(gltf, scene, id, weapon) {
     root.visible = shadow.visible = true;
     left -= dt;
     const song = danceByClip.get(frame.clip);
+    gear?.restore?.();
     dancing.restore();
     if (song) gesture = "";
     const jumpTime = frame.clip === "Jump" ? frame.remoteTime : (frame.jumpTime ?? -1);

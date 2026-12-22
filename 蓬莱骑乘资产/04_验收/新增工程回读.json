@@ -72,12 +72,12 @@
   "收棒入耳与取棒": {
     "file": "02_坐骑与武器/如意金箍棒/收棒入耳与取棒.blend",
     "objects": 20,
-    "actions": 35,
+    "actions": 36,
     "frames": 90,
     "cameraMarkers": 4,
     "sounds": 0,
     "missing": [],
-    "sha256": "1bd9a6b74c842d69beea4c7db7aff60026bfbce1b5a97f00d1c83b596bc13ab7"
+    "sha256": "a1e5c78f7cf9e18240996d08aa30399f1a70ef65d50d6a4f274394f0ea978834"
   },
   "筋斗云": {
     "file": "02_坐骑与武器/筋斗云/筋斗云.blend",
