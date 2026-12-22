@@ -1,4 +1,4 @@
-import { cx, cz, radius, towers as palaces } from "./festival.js";
+import { cx, cz, dockZ, radius, towers as palaces } from "./festival.js";
 import { places, towers } from "./valley.js";
 import { extent, streets, stops, ward } from "./atlas.js";
 import { north as top, length as span, labels } from "./mapView.js";
@@ -112,6 +112,13 @@ export function chart(canvas, players, focus, mini = false, map = null) {
       c.fill();
       c.stroke();
     }
+    c.fillStyle = "#f6d69a";
+    box(cx, cz + 51, 6, 7);
+    c.beginPath();
+    c.arc(X(cx), Y(dockZ), 8.6 * s, 0, Math.PI * 2);
+    c.fillStyle = "#477974";
+    c.fill();
+    c.stroke();
     c.fillStyle = "#f6d69a";
     for (const p of palaces) box(p.x, p.z, p.w * 1.6, p.w * 1.6);
     for (const x of [-12, 0, 12]) box(cx + x, cz, 3, 3);

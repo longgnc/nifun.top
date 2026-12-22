@@ -1,3 +1,5 @@
+import { fixedMount } from "../src/world/roster.js";
+import { carrier } from "../src/world/carriers.js";
 import { choreography, skeleton } from "../src/world/dancePose.js";
 import { program } from "../src/world/festival.js";
 import { jumpMotion, apex, touchdown } from "../src/world/jump.js";
@@ -283,9 +285,9 @@ test("角色切换进度按子任务累计且不会倒退", () => {
 });
 const rigFile = (id) => new URL("../public/assets/avatars/" + id + ".glb", import.meta.url);
 const readyFor = (ids) => ({ skip: !ids.every((id) => existsSync(rigFile(id))) });
-const roster = ["riko", "thunder", "yu", "tang", "cord"];
+const roster = ["riko", "thunder", "yu", "tang", "cord", ...Object.keys(fixedMount)];
 test(
-  "五套实装骨架分开播放 Walk 和 Run，动作菜单和快捷键对应实装动作",
+  "十套实装骨架分开播放 Walk 和 Run，动作菜单和快捷键对应实装动作",
   readyFor(roster),
   async () => {
     for (const file of roster) {
@@ -397,7 +399,7 @@ test("各帧率下跳跃保持弧线，落地时按实际地面收脚，屋檐�
     }
   }
 });
-test("五位角色均蓄力、离地再缓冲，长按和空中连按不能重复起跳", readyFor(roster), async () => {
+test("十位角色均蓄力、离地再缓冲，长按和空中连按不能重复起跳", readyFor(roster), async () => {
   const boneNames = {
     riko: ["Head_M", "Ankle_L", "Ankle_R"],
     thunder: ["Head", "Left_ankle", "Right_ankle"],
@@ -410,7 +412,9 @@ test("五位角色均蓄力、离地再缓冲，长按和空中连按不能重�
       data = await loadModel(rigFile(file));
     const actor = traveller(data, scene, file === "thunder" ? "keqing" : file);
     const { controls, tick } = walker(actor, scene);
-    const [head, ...feet] = boneNames[file].map((n) => data.scene.getObjectByName(n));
+    const [head, ...feet] = (boneNames[file] ?? boneNames.cord).map((n) =>
+      data.scene.getObjectByName(n),
+    );
     const y = (b) => b.getWorldPosition(new T.Vector3()).y;
     tick(12);
     const rest = y(head),
@@ -446,12 +450,12 @@ test("五位角色均蓄力、离地再缓冲，长按和空中连按不能重�
     assert.match(tick(66).acoustics.clip, /^Run/);
   }
 });
-test("五套角色播放 22 支舞并恢复原始骨架", readyFor(roster), async () => {
+test("十套角色播放 24 支舞并恢复原始骨架", readyFor(roster), async () => {
   for (const file of roster) {
     const id = file === "thunder" ? "keqing" : file;
     const body = new T.Group(),
       rig = (await loadModel(rigFile(file))).scene;
-    rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, yu: 0.93, cord: 0.94 }[id]);
+    rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, yu: 0.93, cord: 0.94 }[id] ?? 1);
     body.add(rig);
     const bones = skeleton(id).map((n) => rig.getObjectByName(n));
     const saved = bones.map((b) => b.quaternion.clone());
@@ -483,4 +487,106 @@ test("五套角色播放 22 支舞并恢复原始骨架", readyFor(roster), asyn
       assert.ok(delta > 0.035, file + " " + song.title);
     }
   }
+});
+
+test("新坐骑保持前向，骑手髋部贴鞍，跑动及转弯矩阵有效", async () => {
+  for (const [id, key] of Object.entries(fixedMount)) {
+    const rig = await loadModel(rigFile(id)),
+      mount = carrier(await loadModel(rigFile(key)), key);
+    const scene = new T.Scene(),
+      actor = traveller(rig, scene, id);
+    actor.summon(mount);
+    const hip = rig.scene.getObjectByName("Bip01_Pelvis"),
+      p = new T.Vector3(),
+      q = new T.Vector3();
+    for (let i = 0; i < 95; i++) {
+      actor.pose({
+        pos: new T.Vector3(0, 1, 0),
+        ground: 1,
+        phase: 1,
+        angle: 0,
+        bank: i > 48 ? 0.18 : 0,
+        speed: i > 24 ? 9 : 0,
+        dt: 1 / 30,
+        t: i / 30,
+        forward: i > 24 ? 1 : 0,
+        right: 0,
+        climb: 0,
+        run: true,
+      });
+      scene.updateMatrixWorld(true);
+      if (mount.seat) {
+        const error = hip.getWorldPosition(p).distanceTo(mount.seat.getWorldPosition(q));
+        assert.ok(Math.abs(error - 0.098) < 0.018, id + " " + error);
+      }
+      if (mount.groundMount) {
+        const head = mount.root.getObjectByName("Bip01_Head");
+        assert.ok(head.getWorldPosition(p).z > q.z + 0.35, id);
+      }
+      assert.ok(hip.matrixWorld.elements.every(Number.isFinite));
+    }
+  }
+});
+
+test("如意金箍棒连续缩入右耳，收纳后不挂背，落地反向回掌", async () => {
+  const data = await loadModel(rigFile("wukong")),
+    scene = new T.Scene(),
+    actor = traveller(data, scene, "wukong");
+  const mount = carrier(await loadModel(rigFile("nimbus")), "nimbus");
+  actor.summon(mount);
+  const joint = scene.getObjectByName("StaffSocket"),
+    rod = scene.getObjectByName("Ruyi"),
+    ear = scene.getObjectByName("EarRt01Joint");
+  function frame(phase) {
+    actor.pose({
+      pos: new T.Vector3(),
+      angle: 0,
+      dt: 1 / 60,
+      t: 1,
+      bank: 0,
+      climb: 0,
+      ground: 0,
+      speed: 0,
+      phase,
+      forward: 0,
+      right: 0,
+    });
+    scene.updateMatrixWorld(true);
+    return rod.scale.y;
+  }
+  assert.equal(frame(0), 1);
+  let s = 1;
+  for (let i = 1; i <= 43; i++) {
+    const k = frame(1);
+    assert.ok(k <= s);
+    s = k;
+  }
+  assert.ok(
+    joint.getWorldPosition(new T.Vector3()).distanceTo(ear.getWorldPosition(new T.Vector3())) <
+      0.01,
+  );
+  frame(1);
+  assert.equal(joint.visible, false);
+  for (let i = 0; i < 44; i++) frame(0);
+  assert.equal(joint.visible, true);
+  assert.equal(rod.scale.y, 1);
+});
+
+test("筋斗云读取体积云瓣，隐藏代理网格，飞行时增加尾流并在降落后消散", async () => {
+  const { root, step } = carrier(await loadModel(rigFile("nimbus")), "nimbus");
+  const proxy = root.getObjectByProperty("isMesh", true);
+  const cloud = root.getObjectByName("Cumulus");
+  const u = cloud.material.uniforms;
+  assert.equal(proxy.visible, false);
+  assert.ok(JSON.parse(proxy.userData.cloudLobes).length >= 12);
+  assert.ok(u.shape.value.isData3DTexture);
+  assert.ok(u.shape.value.image.data.includes(255));
+  step({ phase: 1, t: 1, dt: 0.1, speed: 0 });
+  const still = u.clock.value;
+  assert.equal(u.wind.value, 0);
+  step({ phase: 1, t: 1.1, dt: 0.1, speed: 18 });
+  assert.ok(u.clock.value > still && u.wind.value === 1);
+  step({ phase: 0, t: 2, dt: 0.1, speed: 0 });
+  assert.equal(root.visible, false);
+  assert.equal(u.amount.value, 0);
 });

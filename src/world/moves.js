@@ -50,6 +50,27 @@ const extra = [
 ];
 export function movesFor(id) {
   if (id === "riko") return { 互动: social };
+  if (["anna", "wukong", "queen"].includes(id)) {
+    const known = { anna: "ABCDEFGHI", wukong: "ABCDEG", queen: "ABCDG" }[id];
+    const skills = combat.filter(([key]) =>
+      key.startsWith("Skill") ? known.includes(key.at(-1)) : key !== "AttackC" || id === "wukong",
+    );
+    const gestures = [...shared, ...social].map((row) =>
+      id === "wukong"
+        ? ({
+            DanceA: ["DanceA", "舞棍", "Z"],
+            Bye: ["Bye", "招手", "G"],
+            Laugh: ["Laugh", "挑衅"],
+            Yawn: ["Yawn", "困倦"],
+          }[row[0]] ?? row)
+        : row,
+    );
+    return {
+      战技: skills,
+      互动: gestures,
+      ...(id === "anna" ? { 日常: extra } : { 日常: [["Enter", "登场"]] }),
+    };
+  }
   const cord = id === "cord";
   return {
     战技: cord

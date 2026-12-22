@@ -1,3 +1,7 @@
+import { basketball } from "./basketball.js";
+import { equipment } from "./gear.js";
+import { isGroundRider } from "./roster.js";
+import { isRider } from "./companions.js";
 import { choreography, danceByClip } from "./dancePose.js";
 import { jumpSample, jumpPose } from "./jump.js";
 import { ridingPose } from "./riding.js";
@@ -13,15 +17,19 @@ export function traveller(gltf, scene, id, weapon) {
     body = new T.Group(),
     root = new T.Group();
   let beast;
-  const sword = weapon ? lance(weapon) : mount(id),
+  const hasSeat = isGroundRider(id) || id === "kun" || isRider(id);
+  const sword =
+      hasSeat || id === "wukong" ? { root: new T.Group() } : weapon ? lance(weapon) : mount(id),
     trail = wake(id, scene);
-  rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, cord: 0.94, yu: 0.93 }[id]);
+  rig.scale.setScalar({ riko: 14, keqing: 1.06, tang: 1.11, cord: 0.94, yu: 0.93 }[id] ?? 1);
   body.add(rig);
   root.add(body, sword.root);
+  const ball = id === "kun" ? basketball(root, body) : null;
+  const gear = equipment(rig, body, id);
   const dancing = choreography(rig, body, id);
   const hand = weapon && rig.getObjectByName("Bip01_R_Hand"),
     grip = new T.Vector3();
-  const ride = ["yu", "tang"].includes(id) ? ridingPose(body, rig, id) : null;
+  const ride = hasSeat ? ridingPose(body, rig, id) : null;
   const updateCloth = wardrobe(rig, id);
   const bend = jumpPose(rig, body, id);
   const mixer = new T.AnimationMixer(rig);
@@ -101,7 +109,8 @@ export function traveller(gltf, scene, id, weapon) {
       clip = gait(id, forward, right, run);
       rate = clip === "Walk_back" ? 1.5 : run ? 1.18 : 1.25;
     }
-    if (beast && phase > 0.22) {
+    if (id === "wukong" && phase > 0.15) clip = "IdleC";
+    if (beast && ride && phase > 0.22) {
       clip = "Ride";
       rate = 1;
     }
@@ -136,16 +145,20 @@ export function traveller(gltf, scene, id, weapon) {
     updateCloth({ ...frame, gesture, lean: beast ? 0 : lean });
     shadow.position.set(pos.x, ground + 0.019, pos.z);
     shadow.material.uniforms.opacity.value =
-      0.52 / (1 + Math.abs(pos.y - ground) * (jumpTime >= 0 ? 0.61 : 1));
+      (id === "wukong" ? 0.52 * (1 - phase) : 0.52) /
+      (1 + Math.abs(pos.y - ground) * (jumpTime >= 0 ? 0.61 : 1));
     shadow.scale.setScalar(jumpTime >= 0 ? 1 + 0.17 * smoothstep(pos.y - ground, 0, 1.5) : 1);
     const draw = smoothstep(phase, 0, 0.61);
     if (beast && !song) {
       if (beast.root.parent !== root) root.add(beast.root);
       beast.step(frame);
-      ride(beast, frame);
+      ride?.(beast, frame);
     }
     if (song && beast) beast.root.visible = false;
-    sword.root.visible = !song && !beast && (phase > 0.001 || !!weapon);
+    ball?.(song, frame.remoteTime);
+    gear?.(phase, clip, current.time, song, dt);
+    sword.root.visible =
+      !hasSeat && id !== "wukong" && !song && !beast && (phase > 0.001 || !!weapon);
     if (sword.root.visible) {
       sword.root.scale.setScalar(draw);
       sword.root.position.set(
@@ -168,7 +181,7 @@ export function traveller(gltf, scene, id, weapon) {
         : 0;
       sword.flow(t, glide, bank, phase, grip, attack);
     }
-    if (!beast) trail.update(frame);
+    if (!beast && !hasSeat && id !== "wukong") trail.update(frame);
     const cycle = current.time / current.getClip().duration;
     return {
       clip: song?.clip ?? current.getClip().name,
@@ -181,7 +194,10 @@ export function traveller(gltf, scene, id, weapon) {
   return {
     id,
     get riding() {
-      return !!beast;
+      return isRider(id);
+    },
+    get groundMount() {
+      return isGroundRider(id);
     },
     summon(b) {
       if (beast?.root.parent === root) root.remove(beast.root);

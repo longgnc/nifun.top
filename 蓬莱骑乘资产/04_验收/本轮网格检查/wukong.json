@@ -1,0 +1,2256 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "SK_wukong_arm_dashengtao.mo": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "SK_wukong_body_dashengtao.mo": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "SK_wukong_foot_dashengtao.mo": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "SK_wukong_head_dashengtao.mo": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "SM_Wukong_head_born_static.mo": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "SK_wukong_arm_dashengtao.mo": {
+        "triangles": 21557,
+        "vertices": 16332,
+        "spans_mm": [
+          800.7071772394561,
+          937.810427920756,
+          584.621722712086
+        ],
+        "min_mm": [
+          -395.71990356848727,
+          -450.5065546446364,
+          659.8738046839117
+        ],
+        "max_mm": [
+          404.9872736709689,
+          487.3038732761196,
+          1244.4955273959977
+        ],
+        "authored_vertices": 16332,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MF_GYCY_WuKong_02_Body02",
+          "M_wukong_dashengtao_xiongjia_layers",
+          "M_wukong_dashengtao_shoujiao_layers",
+          "M_wukong_dashengtao_shengzi_layers",
+          "M_wukong_dashengtao_qunjia_layers",
+          "hair2"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_body_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_xiongjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shoujiao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_qunjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_hair_alpha",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SK_wukong_body_dashengtao.mo": {
+        "triangles": 47898,
+        "vertices": 38032,
+        "spans_mm": [
+          839.9549833693584,
+          988.0246066899277,
+          1344.8634292120757
+        ],
+        "min_mm": [
+          -396.3516285946634,
+          -464.6821146435633,
+          172.07764769232625
+        ],
+        "max_mm": [
+          443.60335477469505,
+          523.3424920463644,
+          1516.941076904402
+        ],
+        "authored_vertices": 38032,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "hair2",
+          "MF_GYCY_WuKong_02_Body02",
+          "M_wukong_dashengtao_jianjia_layers",
+          "M_wukong_dashengtao_yifu_layers",
+          "M_wukong_dashengtao_qunjia_layers",
+          "M_wukong_dashengtao_xiongjia_layers",
+          "M_wukong_dashengtao_yaojia_layers",
+          "M_wukong_dashengtao_shengzi_layers",
+          "M_wukong_dashengtao_shoujiao_layers"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_hair_alpha",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_body_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_jianjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_yifu_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_qunjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_xiongjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_yaojia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shoujiao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SK_wukong_foot_dashengtao.mo": {
+        "triangles": 21318,
+        "vertices": 16826,
+        "spans_mm": [
+          739.576583520306,
+          1051.2109778992035,
+          599.6406549805613
+        ],
+        "min_mm": [
+          -364.2309870104347,
+          -623.0437316302841,
+          -96.41139511286667
+        ],
+        "max_mm": [
+          375.3455965098713,
+          428.16724626891937,
+          503.2292598676946
+        ],
+        "authored_vertices": 16826,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MF_GYCY_WuKong_02_Body02.001",
+          "M_wukong_dashengtao_yifu_layers.001",
+          "M_wukong_dashengtao_shengzi_layers.001",
+          "M_wukong_dashengtao_xiongjia_layers.001",
+          "M_wukong_dashengtao_shoujiao_layers.001",
+          "M_wukong_dashengtao_qunjia_layers.001",
+          "M_invisible"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_body_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_yifu_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_xiongjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shoujiao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_qunjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SK_wukong_head_dashengtao.mo": {
+        "triangles": 45246,
+        "vertices": 42688,
+        "spans_mm": [
+          954.9362206629683,
+          1415.7373368968242,
+          1149.5146329764339
+        ],
+        "min_mm": [
+          -337.524479450708,
+          -440.7368459656247,
+          1215.073583856963
+        ],
+        "max_mm": [
+          617.4117412122603,
+          975.0004909311995,
+          2364.588216833397
+        ],
+        "authored_vertices": 42688,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "M_wukong_dashengtao_touguan_layers",
+          "M_wukong_dashengtao_shengzi_layers.001",
+          "M_wukong_dashengtao_touguanmao_layers",
+          "MF_WuKong_lacrimal_fluid",
+          "MF_WuKong_Eye_01",
+          "MF_WuKong_Eye_Occlusion_01",
+          "M_wukong_mouth",
+          "hair2.001",
+          "MF_STC_LaoYing_01_Body"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_dashengtao_touguan_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_touguanmao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_EyeSclera_D",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_mouth_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_hair_alpha",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_head_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SM_Wukong_head_born_static.mo": {
+        "triangles": 14315,
+        "vertices": 33537,
+        "spans_mm": [
+          234.64323727318563,
+          273.76069277020457,
+          277.8633111123554
+        ],
+        "min_mm": [
+          -251.16657671727876,
+          -436.93783358002037,
+          1341.5415796301318
+        ],
+        "max_mm": [
+          -16.523339444093136,
+          -163.1771408098158,
+          1619.4048907424872
+        ],
+        "authored_vertices": 33537,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "hair"
+        ],
+        "images": []
+      }
+    },
+    "9": {
+      "SK_wukong_arm_dashengtao.mo": {
+        "triangles": 21557,
+        "vertices": 16332,
+        "spans_mm": [
+          818.8505787422872,
+          964.2030725153362,
+          510.07259405309924
+        ],
+        "min_mm": [
+          -422.9726369025859,
+          -506.6302695696251,
+          716.0189461334312
+        ],
+        "max_mm": [
+          395.8779418397013,
+          457.5728029457111,
+          1226.0915401865304
+        ],
+        "authored_vertices": 16332,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MF_GYCY_WuKong_02_Body02",
+          "M_wukong_dashengtao_xiongjia_layers",
+          "M_wukong_dashengtao_shoujiao_layers",
+          "M_wukong_dashengtao_shengzi_layers",
+          "M_wukong_dashengtao_qunjia_layers",
+          "hair2"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_body_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_xiongjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shoujiao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_qunjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_hair_alpha",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SK_wukong_body_dashengtao.mo": {
+        "triangles": 47898,
+        "vertices": 38032,
+        "spans_mm": [
+          841.0905435490245,
+          962.9837146917171,
+          1348.437356364272
+        ],
+        "min_mm": [
+          -404.8131954360072,
+          -463.2947570134103,
+          166.46682963126125
+        ],
+        "max_mm": [
+          436.2773481130173,
+          499.68895767830685,
+          1514.9041859955332
+        ],
+        "authored_vertices": 38032,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "hair2",
+          "MF_GYCY_WuKong_02_Body02",
+          "M_wukong_dashengtao_jianjia_layers",
+          "M_wukong_dashengtao_yifu_layers",
+          "M_wukong_dashengtao_qunjia_layers",
+          "M_wukong_dashengtao_xiongjia_layers",
+          "M_wukong_dashengtao_yaojia_layers",
+          "M_wukong_dashengtao_shengzi_layers",
+          "M_wukong_dashengtao_shoujiao_layers"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_hair_alpha",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_body_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_jianjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_yifu_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_qunjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_xiongjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_yaojia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shoujiao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SK_wukong_foot_dashengtao.mo": {
+        "triangles": 21318,
+        "vertices": 16826,
+        "spans_mm": [
+          744.7283200767517,
+          1049.6387711015038,
+          599.5054805918655
+        ],
+        "min_mm": [
+          -368.83335460184907,
+          -621.8508492506573,
+          -96.4116973084046
+        ],
+        "max_mm": [
+          375.8949654749026,
+          427.78792185084643,
+          503.093783283461
+        ],
+        "authored_vertices": 16826,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MF_GYCY_WuKong_02_Body02.001",
+          "M_wukong_dashengtao_yifu_layers.001",
+          "M_wukong_dashengtao_shengzi_layers.001",
+          "M_wukong_dashengtao_xiongjia_layers.001",
+          "M_wukong_dashengtao_shoujiao_layers.001",
+          "M_wukong_dashengtao_qunjia_layers.001",
+          "M_invisible"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_body_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_yifu_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_xiongjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shoujiao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_qunjia_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SK_wukong_head_dashengtao.mo": {
+        "triangles": 45246,
+        "vertices": 42688,
+        "spans_mm": [
+          946.9679022000983,
+          1415.115272425275,
+          1145.9877785907224
+        ],
+        "min_mm": [
+          -352.3311551685331,
+          -430.46656772934494,
+          1221.0131674174818
+        ],
+        "max_mm": [
+          594.6367470315652,
+          984.64870469593,
+          2367.000946008204
+        ],
+        "authored_vertices": 42688,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "M_wukong_dashengtao_touguan_layers",
+          "M_wukong_dashengtao_shengzi_layers.001",
+          "M_wukong_dashengtao_touguanmao_layers",
+          "MF_WuKong_lacrimal_fluid",
+          "MF_WuKong_Eye_01",
+          "MF_WuKong_Eye_Occlusion_01",
+          "M_wukong_mouth",
+          "hair2.001",
+          "MF_STC_LaoYing_01_Body"
+        ],
+        "images": [
+          {
+            "name": "T_wukong_dashengtao_touguan_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_shengzi_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_dashengtao_touguanmao_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_EyeSclera_D",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_mouth_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_hair_alpha",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "T_wukong_head_d",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "SM_Wukong_head_born_static.mo": {
+        "triangles": 14315,
+        "vertices": 33537,
+        "spans_mm": [
+          232.88259864864852,
+          274.5844795837847,
+          278.3789961749221
+        ],
+        "min_mm": [
+          -249.3347155728438,
+          -427.1616217788459,
+          1346.619022566756
+        ],
+        "max_mm": [
+          -16.452116924195273,
+          -152.57714219506124,
+          1624.9980187416782
+        ],
+        "authored_vertices": 33537,
+        "world_matrix": [
+          [
+            1.5819641419057007e-07,
+            0.7799999117851257,
+            0.0,
+            0.0
+          ],
+          [
+            -0.7799999117851257,
+            1.5819641419057007e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.7799999713897705,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "hair"
+        ],
+        "images": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.tris",
+      "measured": 21557,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[0]",
+      "measured": "MF_GYCY_WuKong_02_Body02",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.MF_GYCY_WuKong_02_Body02.Image Texture",
+      "measured": "T_wukong_body_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[1]",
+      "measured": "M_wukong_dashengtao_xiongjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_xiongjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_xiongjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_shoujiao_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_shoujiao_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shoujiao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[3]",
+      "measured": "M_wukong_dashengtao_shengzi_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[4]",
+      "measured": "M_wukong_dashengtao_qunjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_qunjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_qunjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[5]",
+      "measured": "hair2",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_arm_dashengtao.mo.hair2.Image Texture",
+      "measured": "T_wukong_hair_alpha",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.tris",
+      "measured": 47898,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[0]",
+      "measured": "hair2",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.hair2.Image Texture",
+      "measured": "T_wukong_hair_alpha",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[1]",
+      "measured": "MF_GYCY_WuKong_02_Body02",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.MF_GYCY_WuKong_02_Body02.Image Texture",
+      "measured": "T_wukong_body_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_jianjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_jianjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_jianjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[3]",
+      "measured": "M_wukong_dashengtao_yifu_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_yifu_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_yifu_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[4]",
+      "measured": "M_wukong_dashengtao_qunjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_qunjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_qunjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[5]",
+      "measured": "M_wukong_dashengtao_xiongjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_xiongjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_xiongjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[6]",
+      "measured": "M_wukong_dashengtao_yaojia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_yaojia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_yaojia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[7]",
+      "measured": "M_wukong_dashengtao_shengzi_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.slot[8]",
+      "measured": "M_wukong_dashengtao_shoujiao_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_shoujiao_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shoujiao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.tris",
+      "measured": 21318,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[0]",
+      "measured": "MF_GYCY_WuKong_02_Body02.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.MF_GYCY_WuKong_02_Body02.001.Image Texture",
+      "measured": "T_wukong_body_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[1]",
+      "measured": "M_wukong_dashengtao_yifu_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_yifu_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_yifu_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_shengzi_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[3]",
+      "measured": "M_wukong_dashengtao_xiongjia_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_xiongjia_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_xiongjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[4]",
+      "measured": "M_wukong_dashengtao_shoujiao_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_shoujiao_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_shoujiao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[5]",
+      "measured": "M_wukong_dashengtao_qunjia_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_qunjia_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_qunjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[6]",
+      "measured": "M_invisible",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.tris",
+      "measured": 45246,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[0]",
+      "measured": "M_wukong_dashengtao_touguan_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_dashengtao_touguan_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_touguan_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[1]",
+      "measured": "M_wukong_dashengtao_shengzi_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_touguanmao_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_dashengtao_touguanmao_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_touguanmao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[3]",
+      "measured": "MF_WuKong_lacrimal_fluid",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[4]",
+      "measured": "MF_WuKong_Eye_01",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.MF_WuKong_Eye_01.Image Texture",
+      "measured": "T_EyeSclera_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[5]",
+      "measured": "MF_WuKong_Eye_Occlusion_01",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[6]",
+      "measured": "M_wukong_mouth",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_mouth.Image Texture",
+      "measured": "T_wukong_mouth_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[7]",
+      "measured": "hair2.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.hair2.001.Image Texture",
+      "measured": "T_wukong_hair_alpha",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.slot[8]",
+      "measured": "MF_STC_LaoYing_01_Body",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SK_wukong_head_dashengtao.mo.MF_STC_LaoYing_01_Body.Image Texture",
+      "measured": "T_wukong_head_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SM_Wukong_head_born_static.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "SM_Wukong_head_born_static.mo.tris",
+      "measured": 14315,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "SM_Wukong_head_born_static.mo.slot[0]",
+      "measured": "hair",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.tris",
+      "measured": 21557,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[0]",
+      "measured": "MF_GYCY_WuKong_02_Body02",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.MF_GYCY_WuKong_02_Body02.Image Texture",
+      "measured": "T_wukong_body_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[1]",
+      "measured": "M_wukong_dashengtao_xiongjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_xiongjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_xiongjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_shoujiao_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_shoujiao_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shoujiao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[3]",
+      "measured": "M_wukong_dashengtao_shengzi_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[4]",
+      "measured": "M_wukong_dashengtao_qunjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.M_wukong_dashengtao_qunjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_qunjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.slot[5]",
+      "measured": "hair2",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_arm_dashengtao.mo.hair2.Image Texture",
+      "measured": "T_wukong_hair_alpha",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.tris",
+      "measured": 47898,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[0]",
+      "measured": "hair2",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.hair2.Image Texture",
+      "measured": "T_wukong_hair_alpha",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[1]",
+      "measured": "MF_GYCY_WuKong_02_Body02",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.MF_GYCY_WuKong_02_Body02.Image Texture",
+      "measured": "T_wukong_body_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_jianjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_jianjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_jianjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[3]",
+      "measured": "M_wukong_dashengtao_yifu_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_yifu_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_yifu_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[4]",
+      "measured": "M_wukong_dashengtao_qunjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_qunjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_qunjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[5]",
+      "measured": "M_wukong_dashengtao_xiongjia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_xiongjia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_xiongjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[6]",
+      "measured": "M_wukong_dashengtao_yaojia_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_yaojia_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_yaojia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[7]",
+      "measured": "M_wukong_dashengtao_shengzi_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.slot[8]",
+      "measured": "M_wukong_dashengtao_shoujiao_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_body_dashengtao.mo.M_wukong_dashengtao_shoujiao_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_shoujiao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.tris",
+      "measured": 21318,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[0]",
+      "measured": "MF_GYCY_WuKong_02_Body02.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.MF_GYCY_WuKong_02_Body02.001.Image Texture",
+      "measured": "T_wukong_body_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[1]",
+      "measured": "M_wukong_dashengtao_yifu_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_yifu_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_yifu_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_shengzi_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[3]",
+      "measured": "M_wukong_dashengtao_xiongjia_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_xiongjia_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_xiongjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[4]",
+      "measured": "M_wukong_dashengtao_shoujiao_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_shoujiao_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_shoujiao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[5]",
+      "measured": "M_wukong_dashengtao_qunjia_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.M_wukong_dashengtao_qunjia_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_qunjia_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_foot_dashengtao.mo.slot[6]",
+      "measured": "M_invisible",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.tris",
+      "measured": 45246,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[0]",
+      "measured": "M_wukong_dashengtao_touguan_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_dashengtao_touguan_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_touguan_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[1]",
+      "measured": "M_wukong_dashengtao_shengzi_layers.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_dashengtao_shengzi_layers.001.Image Texture",
+      "measured": "T_wukong_dashengtao_shengzi_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[2]",
+      "measured": "M_wukong_dashengtao_touguanmao_layers",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_dashengtao_touguanmao_layers.Image Texture",
+      "measured": "T_wukong_dashengtao_touguanmao_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[3]",
+      "measured": "MF_WuKong_lacrimal_fluid",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[4]",
+      "measured": "MF_WuKong_Eye_01",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.MF_WuKong_Eye_01.Image Texture",
+      "measured": "T_EyeSclera_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[5]",
+      "measured": "MF_WuKong_Eye_Occlusion_01",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[6]",
+      "measured": "M_wukong_mouth",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.M_wukong_mouth.Image Texture",
+      "measured": "T_wukong_mouth_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[7]",
+      "measured": "hair2.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.hair2.001.Image Texture",
+      "measured": "T_wukong_hair_alpha",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.slot[8]",
+      "measured": "MF_STC_LaoYing_01_Body",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SK_wukong_head_dashengtao.mo.MF_STC_LaoYing_01_Body.Image Texture",
+      "measured": "T_wukong_head_d",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SM_Wukong_head_born_static.mo.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "SM_Wukong_head_born_static.mo.tris",
+      "measured": 14315,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "SM_Wukong_head_born_static.mo.slot[0]",
+      "measured": "hair",
+      "expected": "assigned",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/wukong.glb",
+  "sha256": "eb6272f993f50eff8148c025743d53cf620277354eaa00089ea93cca84fa1a18",
+  "plan_sha256": "f0b0425c3e298f74d0b747b48baf857114e01d3ed0782cb6ae42bbae9ca5e051"
+}

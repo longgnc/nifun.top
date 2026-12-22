@@ -15,4 +15,4 @@ blender -b --factory-startup -P tools/festival/cliff.py -- /path/to/output
 node --test tests/festival.test.mjs tests/world.test.mjs server/world.test.mjs
 ```
 
-节目单的 B02、B09、B11 分别使用爱给网零二舞 KAIZ Remix、INTERNET YAMERO 和 Fly Project 的 Toca Toca 条目。其余 B 组舞段标有「编配伴奏」。换曲时保持节目长度一致，并更新 cues.js 的高光时间与音源标志。动作与音乐使用联机服务器的公共时钟，队形偏好只影响本人看到的队伍排布。
+节目单的 B02、B09、B11 分别使用爱给网零二舞 KAIZ Remix、INTERNET YAMERO 和 Fly Project 的 Toca Toca 条目。B08 使用提供的 YOASOBI《Idol》英文人声版片段。其余 B 组舞段标有「编配伴奏」。换曲时保持节目长度一致，并更新 cues.js 的高光时间与音源标志。动作与音乐使用联机服务器的公共时钟，队形偏好只影响本人看到的队伍排布。

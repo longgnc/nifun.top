@@ -1,3 +1,5 @@
+import { program, cx, cz, deckY } from "../src/world/festival.js";
+import { additions } from "../src/world/roster.js";
 import { createHash } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
 import { movesFor } from "../src/world/moves.js";
@@ -6,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { defaultCrowd, validCrowd, lifetime } from "../src/world/population.js";
 const limit = 48;
 const motions = new Set([
-  ...Array.from({ length: 22 }, (_, i) => "Fest" + String(i + 1).padStart(2, "0")),
+  ...program.map((s) => s.clip),
   "IdleC",
   "Ride",
   "Jump",
@@ -37,7 +39,7 @@ const ranges = {
 };
 function decode(m) {
   if (
-    !["tang", "yu", "cord", "riko", "keqing"].includes(m.rider) ||
+    !["tang", "yu", "cord", "riko", "keqing", ...Object.keys(additions)].includes(m.rider) ||
     !["cloud", "mystic"].includes(m.beast) ||
     !["walk", "sword", "launch", "land"].includes(m.state) ||
     !motions.has(m.clip)
@@ -104,7 +106,8 @@ export function attachWorld(server, origin, database, stats) {
     for (const { ws } of players.values()) if (ws !== except) send(ws, data);
   }
   // Public residents occupy shared route slots. A new visitor never multiplies the crowd.
-  let shared = 0;
+  let shared = 0,
+    duel;
   function sync() {
     const n = Math.max(
       0,
@@ -155,7 +158,8 @@ export function attachWorld(server, origin, database, stats) {
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws));
   });
   wss.on("connection", (ws) => {
-    let lastChat = 0,
+    let lastChallenge = 0,
+      lastChat = 0,
       lastSeen = 0,
       nonce,
       journey,
@@ -216,6 +220,7 @@ export function attachWorld(server, origin, database, stats) {
           ws,
           JSON.stringify({
             op: "welcome",
+            duel,
             prefs,
             shared,
             clock: Date.now(),
@@ -231,6 +236,40 @@ export function attachWorld(server, origin, database, stats) {
         return;
       }
       if (players.get(player.id)?.ws !== ws) return;
+      if (m?.op === "duel") {
+        const p = player.pose,
+          now = Date.now();
+        if (
+          !p ||
+          p.state !== "walk" ||
+          Math.abs(p.y - deckY) > 0.5 ||
+          Math.hypot(p.x - cx, p.z - cz) > 22.5 ||
+          !program.some((s) => s.clip === m.clip)
+        )
+          return send(
+            ws,
+            JSON.stringify({ op: "notice", text: "请在舞道大会中央广场步行发起对决" }),
+          );
+        if (now - lastChallenge < 1500)
+          return send(ws, JSON.stringify({ op: "notice", text: "请稍候再发起对决" }));
+        lastChallenge = now;
+        const ensemble = p.rider === "kun" && m.clip === "Fest23";
+        const dancers = [...players.values()]
+          .filter(({ data }) => {
+            const pose = data.pose;
+            return (
+              data.id !== player.id &&
+              pose?.state === "walk" &&
+              Math.abs(pose.y - deckY) < 0.5 &&
+              Math.hypot(pose.x - cx, pose.z - cz) < 22 &&
+              (ensemble || pose.clip.startsWith("Fest"))
+            );
+          })
+          .map(({ data }) => data.id);
+        duel = { clip: m.clip, start: now / 1000, leader: player.id, dancers };
+        broadcast({ op: "duel", duel });
+        return;
+      }
       if (m?.op === "settings") {
         if (!validCrowd(m)) return send(ws, JSON.stringify({ op: "notice", text: "NPC 设置无效" }));
         const { enabled, shared, count } = m,

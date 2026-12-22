@@ -615,6 +615,21 @@ export async function valley(scene, time, rock, trees, relief, branches, yieldUI
         proxy: new T.IcosahedronGeometry(1, 1),
         reflect: false,
       };
+    if (
+      scene.userData.structures &&
+      ["tile", "wood", "plain", "stone", "timber", "screen"].includes(m)
+    ) {
+      for (const [matrix] of items) {
+        const e = matrix.elements;
+        if (
+          m === "tile" ||
+          (Math.hypot(e[0], e[2]) > 2.6 &&
+            Math.hypot(e[4], e[5]) > 1.1 &&
+            Math.hypot(e[8], e[10]) > 0.025)
+        )
+          scene.userData.structures.add(g, matrix);
+      }
+    }
     mesh.receiveShadow = true;
     mesh.castShadow = m !== "grass" && m !== "glow";
     scene.add(mesh);

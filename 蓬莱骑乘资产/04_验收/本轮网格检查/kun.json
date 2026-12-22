@@ -1,0 +1,2609 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "__001": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "beidaiku": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "CC_Base_Body": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "CC_Base_Eye": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "CC_Base_Teeth": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "CC_Base_Tongue": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "hair": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Short_cowboy_boots": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Side_bangs_6_": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Side_bangs_7_": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "__001": {
+        "triangles": 23962,
+        "vertices": 12570,
+        "spans_mm": [
+          595.179582643965,
+          289.56099816647907,
+          716.3837272737084
+        ],
+        "min_mm": [
+          -300.25815292615835,
+          -152.7905620755874,
+          933.1456548017485
+        ],
+        "max_mm": [
+          294.92142971780663,
+          136.77043609089168,
+          1649.5293820754569
+        ],
+        "authored_vertices": 12570,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "_.001"
+        ],
+        "images": [
+          {
+            "name": "__Diffuse_0001",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "beidaiku": {
+        "triangles": 27206,
+        "vertices": 15713,
+        "spans_mm": [
+          425.33839228737946,
+          315.1806570176632,
+          1407.7664537482005
+        ],
+        "min_mm": [
+          -179.58137110811379,
+          -179.1702993399582,
+          151.19438787115234
+        ],
+        "max_mm": [
+          245.75702117926568,
+          136.01035767770497,
+          1558.9608416193528
+        ],
+        "authored_vertices": 15713,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "_"
+        ],
+        "images": [
+          {
+            "name": "__Diffuse",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Body": {
+        "triangles": 28092,
+        "vertices": 15602,
+        "spans_mm": [
+          575.5318322286342,
+          349.710666469246,
+          1823.259985225051
+        ],
+        "min_mm": [
+          -297.39348700508117,
+          -237.36667102500775,
+          17.4984880350868
+        ],
+        "max_mm": [
+          278.1383452235531,
+          112.34399544423823,
+          1840.7584732601379
+        ],
+        "authored_vertices": 15602,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Skin_Head",
+          "Std_Skin_Body",
+          "Std_Skin_Arm",
+          "Std_Skin_Leg",
+          "Std_Nails",
+          "Std_Eyelash"
+        ],
+        "images": [
+          {
+            "name": "Std_Skin_Head_Diffuse",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Skin_Body_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Skin_Arm_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Skin_Leg_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Nails_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "maskStd_Eyelash",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Eye": {
+        "triangles": 1280,
+        "vertices": 660,
+        "spans_mm": [
+          91.94656643390874,
+          30.529202732536135,
+          31.83471608531363
+        ],
+        "min_mm": [
+          -53.96234391713861,
+          -136.46666221767669,
+          1705.3988266274587
+        ],
+        "max_mm": [
+          37.98422251677014,
+          -105.93745948514055,
+          1737.2335427127723
+        ],
+        "authored_vertices": 660,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Eye_R",
+          "Std_Cornea_R",
+          "Std_Eye_L",
+          "Std_Cornea_L"
+        ],
+        "images": [
+          {
+            "name": "Std_Eye_R_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Eye_R_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Eye_L_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Eye_L_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Teeth": {
+        "triangles": 4842,
+        "vertices": 2877,
+        "spans_mm": [
+          64.4493708510092,
+          70.65772852321572,
+          56.21826046217393
+        ],
+        "min_mm": [
+          -36.43975176424341,
+          -143.60934890189725,
+          1619.6775455844943
+        ],
+        "max_mm": [
+          28.009619086765802,
+          -72.95162037868153,
+          1675.8958060466682
+        ],
+        "authored_vertices": 2877,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Upper_Teeth",
+          "Std_Lower_Teeth"
+        ],
+        "images": [
+          {
+            "name": "Std_Upper_Teeth_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Lower_Teeth_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Tongue": {
+        "triangles": 592,
+        "vertices": 331,
+        "spans_mm": [
+          40.98324207253956,
+          73.79555537263549,
+          21.414184091668176
+        ],
+        "min_mm": [
+          -23.964023054450223,
+          -136.16939240315418,
+          1634.6728150247145
+        ],
+        "max_mm": [
+          17.019219018089338,
+          -62.373837030518686,
+          1656.0869991163827
+        ],
+        "authored_vertices": 331,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Tongue"
+        ],
+        "images": [
+          {
+            "name": "Std_Tongue_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "hair": {
+        "triangles": 12995,
+        "vertices": 11465,
+        "spans_mm": [
+          260.40168180163903,
+          288.2824451860238,
+          284.73555882121104
+        ],
+        "min_mm": [
+          -138.34788013217116,
+          -192.51077221682422,
+          1597.7955270306268
+        ],
+        "max_mm": [
+          122.05380166946789,
+          95.77167296919953,
+          1882.5310858518378
+        ],
+        "authored_vertices": 11465,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "__Transparency"
+        ],
+        "images": [
+          {
+            "name": "mask__Transparency",
+            "size": [
+              512,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Short_cowboy_boots": {
+        "triangles": 2140,
+        "vertices": 1462,
+        "spans_mm": [
+          489.51701023764116,
+          374.8886406074021,
+          224.67777405654388
+        ],
+        "min_mm": [
+          -202.85926365421858,
+          -253.5079517921517,
+          -5.909430252549863
+        ],
+        "max_mm": [
+          286.6577465834226,
+          121.38068881525044,
+          218.76834380399401
+        ],
+        "authored_vertices": 1462,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Short_cowboy_boots"
+        ],
+        "images": [
+          {
+            "name": "maskShort_cowboy_boots",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Side_bangs_6_": {
+        "triangles": 3536,
+        "vertices": 3620,
+        "spans_mm": [
+          221.1187980819016,
+          197.44691884263776,
+          152.83370630069726
+        ],
+        "min_mm": [
+          -148.7547745833968,
+          -172.1974715844361,
+          1679.1782766764243
+        ],
+        "max_mm": [
+          72.36402349850479,
+          25.249447258201663,
+          1832.0119829771215
+        ],
+        "authored_vertices": 3620,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Hair_Transparency",
+          "BabyHair_Transparency"
+        ],
+        "images": [
+          {
+            "name": "maskHair_Transparency",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "maskBabyHair_Transparency",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Side_bangs_7_": {
+        "triangles": 3536,
+        "vertices": 3620,
+        "spans_mm": [
+          219.53498349633094,
+          194.1421894548343,
+          142.82928147548546
+        ],
+        "min_mm": [
+          -88.96956244924148,
+          -173.2712134732779,
+          1688.332939557739
+        ],
+        "max_mm": [
+          130.56542104708944,
+          20.870975981556406,
+          1831.1622210332246
+        ],
+        "authored_vertices": 3620,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Hair_Transparency.001",
+          "BabyHair_Transparency.001"
+        ],
+        "images": [
+          {
+            "name": "maskHair_Transparency.001",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "maskBabyHair_Transparency.001",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "__001": {
+        "triangles": 23962,
+        "vertices": 12570,
+        "spans_mm": [
+          589.6872960845983,
+          286.82494476083775,
+          721.2794333410386
+        ],
+        "min_mm": [
+          -295.3988962903864,
+          -156.3459933620841,
+          928.6927587831144
+        ],
+        "max_mm": [
+          294.28839979421184,
+          130.47895139875365,
+          1649.972192124153
+        ],
+        "authored_vertices": 12570,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "_.001"
+        ],
+        "images": [
+          {
+            "name": "__Diffuse_0001",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "beidaiku": {
+        "triangles": 27206,
+        "vertices": 15713,
+        "spans_mm": [
+          429.0003489926377,
+          320.67246673988234,
+          1411.1516541730236
+        ],
+        "min_mm": [
+          -183.9074284455009,
+          -183.41483659860103,
+          151.7155899469049
+        ],
+        "max_mm": [
+          245.09292054713683,
+          137.25763014128134,
+          1562.8672441199285
+        ],
+        "authored_vertices": 15713,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "_"
+        ],
+        "images": [
+          {
+            "name": "__Diffuse",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Body": {
+        "triangles": 28092,
+        "vertices": 15602,
+        "spans_mm": [
+          577.7171387288611,
+          351.6908948490567,
+          1822.3796127204675
+        ],
+        "min_mm": [
+          -299.4839410599184,
+          -245.86347030408362,
+          17.5773163681332
+        ],
+        "max_mm": [
+          278.2331976689427,
+          105.82742454497307,
+          1839.9569290886006
+        ],
+        "authored_vertices": 15602,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Skin_Head",
+          "Std_Skin_Body",
+          "Std_Skin_Arm",
+          "Std_Skin_Leg",
+          "Std_Nails",
+          "Std_Eyelash"
+        ],
+        "images": [
+          {
+            "name": "Std_Skin_Head_Diffuse",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Skin_Body_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Skin_Arm_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Skin_Leg_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Nails_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "maskStd_Eyelash",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Eye": {
+        "triangles": 1280,
+        "vertices": 660,
+        "spans_mm": [
+          91.98943886184452,
+          31.315230623292223,
+          30.52963188596891
+        ],
+        "min_mm": [
+          -36.941560873205326,
+          -146.73251777740148,
+          1704.0548325168743
+        ],
+        "max_mm": [
+          55.04787798863919,
+          -115.41728715410926,
+          1734.5844644028432
+        ],
+        "authored_vertices": 660,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Eye_R",
+          "Std_Cornea_R",
+          "Std_Eye_L",
+          "Std_Cornea_L"
+        ],
+        "images": [
+          {
+            "name": "Std_Eye_R_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Eye_R_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Eye_L_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Eye_L_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Teeth": {
+        "triangles": 4842,
+        "vertices": 2877,
+        "spans_mm": [
+          63.79829264137982,
+          71.15396340592284,
+          55.96176022376653
+        ],
+        "min_mm": [
+          -20.144953277447364,
+          -152.42107050669773,
+          1617.5304814235005
+        ],
+        "max_mm": [
+          43.65333936393245,
+          -81.2671071007749,
+          1673.492241647267
+        ],
+        "authored_vertices": 2877,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Upper_Teeth",
+          "Std_Lower_Teeth"
+        ],
+        "images": [
+          {
+            "name": "Std_Upper_Teeth_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Std_Lower_Teeth_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "CC_Base_Tongue": {
+        "triangles": 592,
+        "vertices": 331,
+        "spans_mm": [
+          41.09140304271719,
+          73.84753539008938,
+          21.15875196847128
+        ],
+        "min_mm": [
+          -8.11564904192874,
+          -144.73647747777818,
+          1633.2752625657179
+        ],
+        "max_mm": [
+          32.97575400078845,
+          -70.8889420876888,
+          1654.4340145341891
+        ],
+        "authored_vertices": 331,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Std_Tongue"
+        ],
+        "images": [
+          {
+            "name": "Std_Tongue_Diffuse",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "hair": {
+        "triangles": 12995,
+        "vertices": 11465,
+        "spans_mm": [
+          260.80622090087326,
+          289.38031503453135,
+          282.26516092721
+        ],
+        "min_mm": [
+          -119.88429755231067,
+          -203.49586031967704,
+          1600.2792000708155
+        ],
+        "max_mm": [
+          140.9219233485626,
+          85.88445471485429,
+          1882.5443609980255
+        ],
+        "authored_vertices": 11465,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "__Transparency"
+        ],
+        "images": [
+          {
+            "name": "mask__Transparency",
+            "size": [
+              512,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Short_cowboy_boots": {
+        "triangles": 2140,
+        "vertices": 1462,
+        "spans_mm": [
+          489.6478162039557,
+          374.77990266427594,
+          224.5181754711677
+        ],
+        "min_mm": [
+          -202.60482335228858,
+          -262.0611132220674,
+          -5.256801130098077
+        ],
+        "max_mm": [
+          287.0429928516671,
+          112.71878944220859,
+          219.26137434106963
+        ],
+        "authored_vertices": 1462,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Short_cowboy_boots"
+        ],
+        "images": [
+          {
+            "name": "maskShort_cowboy_boots",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Side_bangs_6_": {
+        "triangles": 3536,
+        "vertices": 3620,
+        "spans_mm": [
+          220.67639811315232,
+          199.8176816146593,
+          150.23238799946625
+        ],
+        "min_mm": [
+          -130.5611962699622,
+          -183.10943194234142,
+          1679.5667654372721
+        ],
+        "max_mm": [
+          90.1152018431901,
+          16.708249672317876,
+          1829.7991534367384
+        ],
+        "authored_vertices": 3620,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Hair_Transparency",
+          "BabyHair_Transparency"
+        ],
+        "images": [
+          {
+            "name": "maskHair_Transparency",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "maskBabyHair_Transparency",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Side_bangs_7_": {
+        "triangles": 3536,
+        "vertices": 3620,
+        "spans_mm": [
+          220.1535795594696,
+          194.64569610404146,
+          143.74404585933576
+        ],
+        "min_mm": [
+          -71.23967488319406,
+          -184.79510847937064,
+          1684.9981312826685
+        ],
+        "max_mm": [
+          148.91390467627554,
+          9.850587624670837,
+          1828.7421771420043
+        ],
+        "authored_vertices": 3620,
+        "world_matrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Hair_Transparency.001",
+          "BabyHair_Transparency.001"
+        ],
+        "images": [
+          {
+            "name": "maskHair_Transparency.001",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "maskBabyHair_Transparency.001",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "__001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "__001.tris",
+      "measured": 23962,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "__001.slot[0]",
+      "measured": "_.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "__001._.001.Image Texture",
+      "measured": "__Diffuse_0001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "beidaiku.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "beidaiku.tris",
+      "measured": 27206,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "beidaiku.slot[0]",
+      "measured": "_",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "beidaiku._.Image Texture",
+      "measured": "__Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.tris",
+      "measured": 28092,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.slot[0]",
+      "measured": "Std_Skin_Head",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.Std_Skin_Head.Image Texture",
+      "measured": "Std_Skin_Head_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.slot[1]",
+      "measured": "Std_Skin_Body",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.Std_Skin_Body.Image Texture",
+      "measured": "Std_Skin_Body_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.slot[2]",
+      "measured": "Std_Skin_Arm",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.Std_Skin_Arm.Image Texture",
+      "measured": "Std_Skin_Arm_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.slot[3]",
+      "measured": "Std_Skin_Leg",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.Std_Skin_Leg.Image Texture",
+      "measured": "Std_Skin_Leg_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.slot[4]",
+      "measured": "Std_Nails",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.Std_Nails.Image Texture",
+      "measured": "Std_Nails_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.slot[5]",
+      "measured": "Std_Eyelash",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Body.Std_Eyelash.Image Texture",
+      "measured": "maskStd_Eyelash",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.tris",
+      "measured": 1280,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.slot[0]",
+      "measured": "Std_Eye_R",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.Std_Eye_R.Image Texture",
+      "measured": "Std_Eye_R_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.slot[1]",
+      "measured": "Std_Cornea_R",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.Std_Cornea_R.Image Texture",
+      "measured": "Std_Eye_R_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.slot[2]",
+      "measured": "Std_Eye_L",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.Std_Eye_L.Image Texture",
+      "measured": "Std_Eye_L_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.slot[3]",
+      "measured": "Std_Cornea_L",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Eye.Std_Cornea_L.Image Texture",
+      "measured": "Std_Eye_L_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Teeth.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Teeth.tris",
+      "measured": 4842,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Teeth.slot[0]",
+      "measured": "Std_Upper_Teeth",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Teeth.Std_Upper_Teeth.Image Texture",
+      "measured": "Std_Upper_Teeth_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Teeth.slot[1]",
+      "measured": "Std_Lower_Teeth",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Teeth.Std_Lower_Teeth.Image Texture",
+      "measured": "Std_Lower_Teeth_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Tongue.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Tongue.tris",
+      "measured": 592,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Tongue.slot[0]",
+      "measured": "Std_Tongue",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "CC_Base_Tongue.Std_Tongue.Image Texture",
+      "measured": "Std_Tongue_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "hair.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "hair.tris",
+      "measured": 12995,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "hair.slot[0]",
+      "measured": "__Transparency",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "hair.__Transparency.Image Texture",
+      "measured": "mask__Transparency",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Short_cowboy_boots.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Short_cowboy_boots.tris",
+      "measured": 2140,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Short_cowboy_boots.slot[0]",
+      "measured": "Short_cowboy_boots",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Short_cowboy_boots.Short_cowboy_boots.Image Texture",
+      "measured": "maskShort_cowboy_boots",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_6_.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_6_.tris",
+      "measured": 3536,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_6_.slot[0]",
+      "measured": "Hair_Transparency",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_6_.Hair_Transparency.Image Texture",
+      "measured": "maskHair_Transparency",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_6_.slot[1]",
+      "measured": "BabyHair_Transparency",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_6_.BabyHair_Transparency.Image Texture",
+      "measured": "maskBabyHair_Transparency",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_7_.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_7_.tris",
+      "measured": 3536,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_7_.slot[0]",
+      "measured": "Hair_Transparency.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_7_.Hair_Transparency.001.Image Texture",
+      "measured": "maskHair_Transparency.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_7_.slot[1]",
+      "measured": "BabyHair_Transparency.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Side_bangs_7_.BabyHair_Transparency.001.Image Texture",
+      "measured": "maskBabyHair_Transparency.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "__001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "__001.tris",
+      "measured": 23962,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "__001.slot[0]",
+      "measured": "_.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "__001._.001.Image Texture",
+      "measured": "__Diffuse_0001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "beidaiku.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "beidaiku.tris",
+      "measured": 27206,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "beidaiku.slot[0]",
+      "measured": "_",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "beidaiku._.Image Texture",
+      "measured": "__Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.tris",
+      "measured": 28092,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.slot[0]",
+      "measured": "Std_Skin_Head",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.Std_Skin_Head.Image Texture",
+      "measured": "Std_Skin_Head_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.slot[1]",
+      "measured": "Std_Skin_Body",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.Std_Skin_Body.Image Texture",
+      "measured": "Std_Skin_Body_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.slot[2]",
+      "measured": "Std_Skin_Arm",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.Std_Skin_Arm.Image Texture",
+      "measured": "Std_Skin_Arm_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.slot[3]",
+      "measured": "Std_Skin_Leg",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.Std_Skin_Leg.Image Texture",
+      "measured": "Std_Skin_Leg_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.slot[4]",
+      "measured": "Std_Nails",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.Std_Nails.Image Texture",
+      "measured": "Std_Nails_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.slot[5]",
+      "measured": "Std_Eyelash",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Body.Std_Eyelash.Image Texture",
+      "measured": "maskStd_Eyelash",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.tris",
+      "measured": 1280,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.slot[0]",
+      "measured": "Std_Eye_R",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.Std_Eye_R.Image Texture",
+      "measured": "Std_Eye_R_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.slot[1]",
+      "measured": "Std_Cornea_R",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.Std_Cornea_R.Image Texture",
+      "measured": "Std_Eye_R_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.slot[2]",
+      "measured": "Std_Eye_L",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.Std_Eye_L.Image Texture",
+      "measured": "Std_Eye_L_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.slot[3]",
+      "measured": "Std_Cornea_L",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Eye.Std_Cornea_L.Image Texture",
+      "measured": "Std_Eye_L_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Teeth.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Teeth.tris",
+      "measured": 4842,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Teeth.slot[0]",
+      "measured": "Std_Upper_Teeth",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Teeth.Std_Upper_Teeth.Image Texture",
+      "measured": "Std_Upper_Teeth_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Teeth.slot[1]",
+      "measured": "Std_Lower_Teeth",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Teeth.Std_Lower_Teeth.Image Texture",
+      "measured": "Std_Lower_Teeth_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Tongue.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Tongue.tris",
+      "measured": 592,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Tongue.slot[0]",
+      "measured": "Std_Tongue",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "CC_Base_Tongue.Std_Tongue.Image Texture",
+      "measured": "Std_Tongue_Diffuse",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "hair.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "hair.tris",
+      "measured": 12995,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "hair.slot[0]",
+      "measured": "__Transparency",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "hair.__Transparency.Image Texture",
+      "measured": "mask__Transparency",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Short_cowboy_boots.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Short_cowboy_boots.tris",
+      "measured": 2140,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Short_cowboy_boots.slot[0]",
+      "measured": "Short_cowboy_boots",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Short_cowboy_boots.Short_cowboy_boots.Image Texture",
+      "measured": "maskShort_cowboy_boots",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_6_.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_6_.tris",
+      "measured": 3536,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_6_.slot[0]",
+      "measured": "Hair_Transparency",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_6_.Hair_Transparency.Image Texture",
+      "measured": "maskHair_Transparency",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_6_.slot[1]",
+      "measured": "BabyHair_Transparency",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_6_.BabyHair_Transparency.Image Texture",
+      "measured": "maskBabyHair_Transparency",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_7_.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_7_.tris",
+      "measured": 3536,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_7_.slot[0]",
+      "measured": "Hair_Transparency.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_7_.Hair_Transparency.001.Image Texture",
+      "measured": "maskHair_Transparency.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_7_.slot[1]",
+      "measured": "BabyHair_Transparency.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Side_bangs_7_.BabyHair_Transparency.001.Image Texture",
+      "measured": "maskBabyHair_Transparency.001",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/kun.glb",
+  "sha256": "e24879a3a304f8e4db048a10c0fa7941657cf0a8fb356b40bb1e7c91e77f3c45",
+  "plan_sha256": "0b7fa2ec70f7d86452f9733e75fa56fe92c4e27e480c092af8ab4e94a56fc9dd"
+}

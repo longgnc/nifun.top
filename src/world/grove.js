@@ -206,8 +206,11 @@ function crowns(pine, tips, cluster = false, sprays = 43) {
 export function wind(material, time, strength) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.windClock = time;
+    shader.uniforms.downwash = time.downwash ?? {
+      value: Array.from({ length: 4 }, () => new T.Vector4(0, 0, 1, 0)),
+    };
     shader.vertexShader =
-      "uniform float windClock;\n" +
+      "uniform vec4 downwash[4]; uniform float windClock;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
@@ -218,6 +221,19 @@ export function wind(material, time, strength) {
     float gust=sin(windP.z*1.7+windClock*1.9+windP.x)+.4*sin(windClock*3.4+windP.y*4.);
     transformed.x+=gust*${strength}*max(position.y,0.);
     transformed.y+=.009*gust;
+    #ifdef USE_INSTANCING
+      vec3 rootW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+      vec2 push=vec2(0.);
+      for(int k=0;k<4;k++){
+       if(downwash[k].w<=0.) continue;
+       vec2 D=rootW.xz-downwash[k].xy;
+       float w=downwash[k].w*max(0.,1.-dot(D,D)/downwash[k].z);
+       push+=D*w*.14;
+      }
+      float blade=max(0.,position.y);
+      vec3 localFlow=vec3(push.x,-.34*length(push),push.y)*mat3(instanceMatrix);
+      transformed+=normalize(localFlow+vec3(.0001))*min(1.,length(push))*blade*${strength > 0.1 ? ".89" : ".115"};
+    #endif
     `,
       );
   };

@@ -1,0 +1,435 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "坐骑苍狼高级": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "坐骑苍狼高级鞍子": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "坐骑苍狼高级": {
+        "triangles": 1256,
+        "vertices": 1013,
+        "spans_mm": [
+          26.30873782626777,
+          83.14284816925604,
+          46.716334987845386
+        ],
+        "min_mm": [
+          -15.477306976950564,
+          -48.9547754984281,
+          -2.0130194641440022
+        ],
+        "max_mm": [
+          10.831430849317206,
+          34.18807267082794,
+          44.703315523701384
+        ],
+        "authored_vertices": 1013,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.00015457055997103453
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019661420956254005
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼高级"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼高级",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "坐骑苍狼高级鞍子": {
+        "triangles": 1354,
+        "vertices": 1019,
+        "spans_mm": [
+          33.983095816494554,
+          56.00889699103473,
+          51.4440154933792
+        ],
+        "min_mm": [
+          -20.771876902805367,
+          -28.34889705471074,
+          8.985429274135
+        ],
+        "max_mm": [
+          13.211218913689184,
+          27.659999936323988,
+          60.4294447675142
+        ],
+        "authored_vertices": 1019,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.00015457055997103453
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019661420956254005
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼高级鞍子"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼高级鞍子",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "坐骑苍狼高级": {
+        "triangles": 1256,
+        "vertices": 1013,
+        "spans_mm": [
+          26.30873782626777,
+          83.14284816925604,
+          46.716334987845386
+        ],
+        "min_mm": [
+          -15.477306976950564,
+          -48.9547754984281,
+          -2.0130194641440022
+        ],
+        "max_mm": [
+          10.831430849317206,
+          34.18807267082794,
+          44.703315523701384
+        ],
+        "authored_vertices": 1013,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.00015457055997103453
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019661420956254005
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼高级"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼高级",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "坐骑苍狼高级鞍子": {
+        "triangles": 1354,
+        "vertices": 1019,
+        "spans_mm": [
+          33.983095816494554,
+          56.00889699103473,
+          51.4440154933792
+        ],
+        "min_mm": [
+          -20.771876902805367,
+          -28.34889705471074,
+          8.985429274135
+        ],
+        "max_mm": [
+          13.211218913689184,
+          27.659999936323988,
+          60.4294447675142
+        ],
+        "authored_vertices": 1019,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.00015457055997103453
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019661420956254005
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼高级鞍子"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼高级鞍子",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级.tris",
+      "measured": 1256,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级.slot[0]",
+      "measured": "坐骑苍狼高级",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级.坐骑苍狼高级.Image Texture",
+      "measured": "坐骑苍狼高级",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级鞍子.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级鞍子.tris",
+      "measured": 1354,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级鞍子.slot[0]",
+      "measured": "坐骑苍狼高级鞍子",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼高级鞍子.坐骑苍狼高级鞍子.Image Texture",
+      "measured": "坐骑苍狼高级鞍子",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级.tris",
+      "measured": 1256,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级.slot[0]",
+      "measured": "坐骑苍狼高级",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级.坐骑苍狼高级.Image Texture",
+      "measured": "坐骑苍狼高级",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级鞍子.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级鞍子.tris",
+      "measured": 1354,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级鞍子.slot[0]",
+      "measured": "坐骑苍狼高级鞍子",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼高级鞍子.坐骑苍狼高级鞍子.Image Texture",
+      "measured": "坐骑苍狼高级鞍子",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/frost.glb",
+  "sha256": "ae742fa74fd764b17b643a48e9bbdb154e382ab9bdcd0683eab129b300485a80",
+  "plan_sha256": "ef6ae78a748774746855cfe060155478863508454ebbac68ad659c6045da6c4b"
+}

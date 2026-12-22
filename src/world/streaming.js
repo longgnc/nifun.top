@@ -33,7 +33,13 @@ export function avatarCache(loader) {
     "/assets/avatars/" +
     (id === "keqing" ? "thunder" : id) +
     ".glb?v=" +
-    (id === "cord" ? "actions2" : id === "tang" ? "silk2" : "autumn1");
+    (id === "nimbus"
+      ? "cumulus3"
+      : id === "cord"
+        ? "actions2"
+        : id === "tang"
+          ? "silk2"
+          : "autumn1");
   async function read(id, job, priority) {
     const res = await fetch(url(id), { priority, signal: job.abort.signal });
     if (!res.ok) throw new Error("Model " + id + " unavailable");
@@ -110,7 +116,26 @@ export function avatarCache(loader) {
   }
   // Speculation only retains compressed GLBs. Skinning, image decoding and GPU
   // allocation stay out of the flight loop. Limit to one low priority request.
-  const queue = ["cord", "lance", "tang", "mystic", "yu", "keqing", "riko", "cloud"];
+  const queue = [
+    "cord",
+    "lance",
+    "tang",
+    "mystic",
+    "yu",
+    "keqing",
+    "riko",
+    "cloud",
+    "anna",
+    "lion",
+    "queen",
+    "frost",
+    "cart",
+    "wolf",
+    "kun",
+    "phoenix",
+    "wukong",
+    "nimbus",
+  ];
   function warm(elapsed, allowed) {
     if (!queue.length || closed || busy) return;
     if (

@@ -1,3 +1,4 @@
+import { additions } from "./roster.js";
 import { saddle } from "./saddle.js";
 import * as T from "three";
 export const names = {
@@ -6,6 +7,7 @@ export const names = {
   cord: "柯黛莉娅",
   tang: "沈绯衣",
   yu: "玉玲珑",
+  ...additions,
 };
 export const isRider = (id) => id === "yu" || id === "tang";
 export const dragons = { mystic: "魔龙", cloud: "白龙" };

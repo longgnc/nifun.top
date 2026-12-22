@@ -1,0 +1,260 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "Object20_0_mesh": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {}
+  },
+  "frames": {
+    "1": {
+      "Object20_0_mesh": {
+        "triangles": 1468,
+        "vertices": 1207,
+        "spans_mm": [
+          5152.745008468628,
+          8082.271393884871,
+          4267.252792597575
+        ],
+        "min_mm": [
+          -2589.670181274414,
+          -1776.191572095158,
+          1218.9743101153827
+        ],
+        "max_mm": [
+          2563.074827194214,
+          6306.079821789713,
+          5486.227102712957
+        ],
+        "authored_vertices": 1207,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.3435888490676007e-07,
+            1.0000003576278687,
+            -0.23579023778438568
+          ],
+          [
+            0.0,
+            -1.0000003576278687,
+            -1.3435888490676007e-07,
+            2.404677152633667
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [],
+        "materials": [
+          "Object20_0_mesh"
+        ],
+        "images": [
+          {
+            "name": "Image_1",
+            "size": [
+              512,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Image_0",
+            "size": [
+              512,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "Object20_0_mesh": {
+        "triangles": 1468,
+        "vertices": 1207,
+        "spans_mm": [
+          7635.846853256226,
+          7867.96655391972,
+          3947.8675213895717
+        ],
+        "min_mm": [
+          -3812.4783039093018,
+          -2777.3166214496723,
+          980.9394171514938
+        ],
+        "max_mm": [
+          3823.368549346924,
+          5090.649932470048,
+          4928.806938541065
+        ],
+        "authored_vertices": 1207,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.3435888490676007e-07,
+            1.0000003576278687,
+            -0.23579023778438568
+          ],
+          [
+            0.0,
+            -1.0000003576278687,
+            -1.3435888490676007e-07,
+            2.404677152633667
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [],
+        "materials": [
+          "Object20_0_mesh"
+        ],
+        "images": [
+          {
+            "name": "Image_1",
+            "size": [
+              512,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Image_0",
+            "size": [
+              512,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "Object20_0_mesh.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Object20_0_mesh.tris",
+      "measured": 1468,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Object20_0_mesh.slot[0]",
+      "measured": "Object20_0_mesh",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Object20_0_mesh.Object20_0_mesh.Image Texture",
+      "measured": "Image_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Object20_0_mesh.Object20_0_mesh.Image Texture.001",
+      "measured": "Image_0",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Object20_0_mesh.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Object20_0_mesh.tris",
+      "measured": 1468,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Object20_0_mesh.slot[0]",
+      "measured": "Object20_0_mesh",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Object20_0_mesh.Object20_0_mesh.Image Texture",
+      "measured": "Image_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Object20_0_mesh.Object20_0_mesh.Image Texture.001",
+      "measured": "Image_0",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/phoenix.glb",
+  "sha256": "10e0438ac289102f84053abbf392cea7d386e0d2b0bb178e710961bc719dd0a1",
+  "plan_sha256": "7b73a79ef135790cc9be09f1eb805f51d55feeaf9ede6164471de1f942724ea1"
+}

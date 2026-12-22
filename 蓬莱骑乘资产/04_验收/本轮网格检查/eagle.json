@@ -1,0 +1,235 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1
+    ],
+    "objects": {
+      "eagle": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 80000
+      }
+    }
+  },
+  "frames": {
+    "1": {
+      "eagle": {
+        "triangles": 46760,
+        "vertices": 49672,
+        "spans_mm": [
+          12827.36873626709,
+          14546.529769897461,
+          3369.626760482788
+        ],
+        "min_mm": [
+          -6412.428379058838,
+          -7270.907402038574,
+          -1796.7555522918701
+        ],
+        "max_mm": [
+          6414.940357208252,
+          7275.622367858887,
+          1572.871208190918
+        ],
+        "authored_vertices": 49672,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [],
+        "materials": [
+          "bluetrimlights",
+          "hull",
+          "lightMetallic",
+          "darkMetallic2",
+          "redthingy",
+          "whiteOntheRed",
+          "carbonfiber",
+          "blueExhaust",
+          "Material.001",
+          "hotExhaust",
+          "glass",
+          "black&yellowPanel",
+          "Material.004",
+          "mattemetallic",
+          "redmetallic",
+          "whiteLed",
+          "redthingFrame"
+        ],
+        "images": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "eagle.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "eagle.tris",
+      "measured": 46760,
+      "expected": [
+        0,
+        80000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[0]",
+      "measured": "bluetrimlights",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[1]",
+      "measured": "hull",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[2]",
+      "measured": "lightMetallic",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[3]",
+      "measured": "darkMetallic2",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[4]",
+      "measured": "redthingy",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[5]",
+      "measured": "whiteOntheRed",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[6]",
+      "measured": "carbonfiber",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[7]",
+      "measured": "blueExhaust",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[8]",
+      "measured": "Material.001",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[9]",
+      "measured": "hotExhaust",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[10]",
+      "measured": "glass",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[11]",
+      "measured": "black&yellowPanel",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[12]",
+      "measured": "Material.004",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[13]",
+      "measured": "mattemetallic",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[14]",
+      "measured": "redmetallic",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[15]",
+      "measured": "whiteLed",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "eagle.slot[16]",
+      "measured": "redthingFrame",
+      "expected": "assigned",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/eagle.glb",
+  "sha256": "4c9bbebc0ff6c0edaac9c1812405c7acfe84b958d6eb1c6177d8036da86124a6",
+  "plan_sha256": "da6e599c4aa5b7be4b88763f59553a1e08720af35802a301782d13b8a6585984"
+}

@@ -1,0 +1,982 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "Cartethyia": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "Cartethyia": {
+        "triangles": 93985,
+        "vertices": 73825,
+        "spans_mm": [
+          831.5102451464895,
+          638.1405422993093,
+          1755.8184467331878
+        ],
+        "min_mm": [
+          -389.63184685700725,
+          -116.45660410142789,
+          -1.8248382596517676
+        ],
+        "max_mm": [
+          441.8783982894823,
+          521.6839381978815,
+          1753.993608473536
+        ],
+        "authored_vertices": 73825,
+        "world_matrix": [
+          [
+            0.08299999684095383,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.08299999684095383,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.08299999684095383,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Face_D",
+          "face+",
+          "Eye_D",
+          "EyeHi",
+          "Up_D",
+          "Up_Metal",
+          "Up_skin",
+          "Down_D",
+          "Down_Metal",
+          "Bangs_D",
+          "Bangs_Hi",
+          "Hair_D",
+          "Hair_Hi",
+          "Alpha_D",
+          "bqb",
+          "6xing"
+        ],
+        "images": [
+          {
+            "name": "Face_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "face+",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Eye_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "EyeHi",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Up_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Up_Metal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Up_skin",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Down_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Down_Metal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Bangs_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Bangs_Hi",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Hair_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Hair_Hi",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Alpha_D",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "bqb",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "6xing",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "Cartethyia": {
+        "triangles": 93985,
+        "vertices": 73825,
+        "spans_mm": [
+          915.5174097652719,
+          613.5945875755891,
+          1755.5082548119283
+        ],
+        "min_mm": [
+          -457.25860381219263,
+          -116.16939031002183,
+          -2.6669843224874645
+        ],
+        "max_mm": [
+          458.2588059530792,
+          497.42519726556725,
+          1752.8412704894408
+        ],
+        "authored_vertices": 73825,
+        "world_matrix": [
+          [
+            0.08299999684095383,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.08299999684095383,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.08299999684095383,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Face_D",
+          "face+",
+          "Eye_D",
+          "EyeHi",
+          "Up_D",
+          "Up_Metal",
+          "Up_skin",
+          "Down_D",
+          "Down_Metal",
+          "Bangs_D",
+          "Bangs_Hi",
+          "Hair_D",
+          "Hair_Hi",
+          "Alpha_D",
+          "bqb",
+          "6xing"
+        ],
+        "images": [
+          {
+            "name": "Face_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "face+",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Eye_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "EyeHi",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Up_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Up_Metal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Up_skin",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Down_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Down_Metal",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Bangs_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Bangs_Hi",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Hair_D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Hair_Hi",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "Alpha_D",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "bqb",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "6xing",
+            "size": [
+              768,
+              768
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "Cartethyia.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.tris",
+      "measured": 93985,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[0]",
+      "measured": "Face_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Face_D.Image Texture",
+      "measured": "Face_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[1]",
+      "measured": "face+",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.face+.Image Texture",
+      "measured": "face+",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[2]",
+      "measured": "Eye_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Eye_D.Image Texture",
+      "measured": "Eye_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[3]",
+      "measured": "EyeHi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.EyeHi.Image Texture",
+      "measured": "EyeHi",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[4]",
+      "measured": "Up_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Up_D.Image Texture",
+      "measured": "Up_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[5]",
+      "measured": "Up_Metal",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Up_Metal.Image Texture",
+      "measured": "Up_Metal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[6]",
+      "measured": "Up_skin",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Up_skin.Image Texture",
+      "measured": "Up_skin",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[7]",
+      "measured": "Down_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Down_D.Image Texture",
+      "measured": "Down_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[8]",
+      "measured": "Down_Metal",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Down_Metal.Image Texture",
+      "measured": "Down_Metal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[9]",
+      "measured": "Bangs_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Bangs_D.Image Texture",
+      "measured": "Bangs_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[10]",
+      "measured": "Bangs_Hi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Bangs_Hi.Image Texture",
+      "measured": "Bangs_Hi",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[11]",
+      "measured": "Hair_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Hair_D.Image Texture",
+      "measured": "Hair_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[12]",
+      "measured": "Hair_Hi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Hair_Hi.Image Texture",
+      "measured": "Hair_Hi",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[13]",
+      "measured": "Alpha_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.Alpha_D.Image Texture",
+      "measured": "Alpha_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[14]",
+      "measured": "bqb",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.bqb.Image Texture",
+      "measured": "bqb",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.slot[15]",
+      "measured": "6xing",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cartethyia.6xing.Image Texture",
+      "measured": "6xing",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.tris",
+      "measured": 93985,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[0]",
+      "measured": "Face_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Face_D.Image Texture",
+      "measured": "Face_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[1]",
+      "measured": "face+",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.face+.Image Texture",
+      "measured": "face+",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[2]",
+      "measured": "Eye_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Eye_D.Image Texture",
+      "measured": "Eye_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[3]",
+      "measured": "EyeHi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.EyeHi.Image Texture",
+      "measured": "EyeHi",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[4]",
+      "measured": "Up_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Up_D.Image Texture",
+      "measured": "Up_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[5]",
+      "measured": "Up_Metal",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Up_Metal.Image Texture",
+      "measured": "Up_Metal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[6]",
+      "measured": "Up_skin",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Up_skin.Image Texture",
+      "measured": "Up_skin",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[7]",
+      "measured": "Down_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Down_D.Image Texture",
+      "measured": "Down_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[8]",
+      "measured": "Down_Metal",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Down_Metal.Image Texture",
+      "measured": "Down_Metal",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[9]",
+      "measured": "Bangs_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Bangs_D.Image Texture",
+      "measured": "Bangs_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[10]",
+      "measured": "Bangs_Hi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Bangs_Hi.Image Texture",
+      "measured": "Bangs_Hi",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[11]",
+      "measured": "Hair_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Hair_D.Image Texture",
+      "measured": "Hair_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[12]",
+      "measured": "Hair_Hi",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Hair_Hi.Image Texture",
+      "measured": "Hair_Hi",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[13]",
+      "measured": "Alpha_D",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.Alpha_D.Image Texture",
+      "measured": "Alpha_D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[14]",
+      "measured": "bqb",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.bqb.Image Texture",
+      "measured": "bqb",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.slot[15]",
+      "measured": "6xing",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cartethyia.6xing.Image Texture",
+      "measured": "6xing",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/cart.glb",
+  "sha256": "aaa466042cf690fdfc648b6b00d2fd49a8aa3eccc63148d05f881de542339f9d",
+  "plan_sha256": "bf295ebb08dca325d8bbe1db0f138cab5be3a0e932b789b514d244302f7ab13a"
+}

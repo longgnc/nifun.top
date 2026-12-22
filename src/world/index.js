@@ -1,5 +1,9 @@
+import { structures } from "./skyFlight.js";
+import { patrol } from "./patrol.js";
+import { fixedMount } from "./roster.js";
+import { carrier } from "./carriers.js";
 import { avatarCache, meter } from "./streaming.js";
-import { names, dragons, isRider, dragon } from "./companions.js";
+import { names, dragons, isRider } from "./companions.js";
 import { optics } from "./optics.js";
 import { gardenContext } from "./context";
 import branchUrl from "../assets/garden/branches.glb?url";
@@ -53,7 +57,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
   async function fetchDragon(k, progress) {
     if (!beasts.has(k)) {
       const data = await files.get(k, progress);
-      const b = dragon(data, k);
+      const b = carrier(data, k);
       beasts.set(k, b);
       b.root.visible = false;
       scene.add(b.root);
@@ -61,12 +65,13 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
     return beasts.get(k);
   }
   async function equipRig(id, task, share) {
-    const needsMount = isRider(id),
+    const mountKey = fixedMount[id] ?? (isRider(id) ? kind : null),
+      needsMount = !!mountKey,
       special = id === "cord";
     const [actor, weapon, beast] = await Promise.all([
       files.get(id, task.part(id, share * (needsMount ? 0.38 : special ? 0.9 : 1))),
       special ? files.get("lance", task.part("lance", share * 0.1)) : null,
-      needsMount ? fetchDragon(kind, task.part(kind, share * 0.62)) : null,
+      needsMount ? fetchDragon(mountKey, task.part(mountKey, share * 0.62)) : null,
     ]);
     if (signal?.aborted) throw new Error("World disposed");
     const a = traveller(actor, scene, id, weapon);
@@ -93,7 +98,10 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
   const camera = new T.PerspectiveCamera(27, 1, 0.055, 680);
   camera.layers.enable(1);
   scene.add(camera);
-  const time = { value: 0 };
+  const time = {
+    value: 0,
+    downwash: { value: Array.from({ length: 4 }, () => new T.Vector4(0, 0, 1, 0)) },
+  };
   renderer.shadowMap.enabled = !soft;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -117,10 +125,16 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
     }
   });
   scene.add(house.scene);
+  scene.userData.structures = structures();
+  house.scene.updateMatrixWorld(true);
+  house.scene.traverse((o) => {
+    if (o.isMesh) scene.userData.structures.add(o.geometry, o.matrixWorld.clone());
+  });
   const sky = atmosphere(scene, time, soft);
   await valley(scene, time, rock, trees.scene, relief, branches.scene, yieldUI, soft);
   const lens = soft ? null : optics(renderer);
   const select = visibility(scene, soft);
+  const flyby = patrol(scene, time.downwash, files);
   await yieldUI();
   const riders = new Map([[initial, equipped.a]]);
   const guests = visitors(scene, files, soft);
@@ -210,6 +224,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
     }) {
       scene.userData.stageCamera = stageCamera;
       if (day !== light) {
+        scene.userData.daylight = Number(light);
         sky.theme(light);
         day = light;
       }
@@ -264,6 +279,7 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
         dt,
         frame.acoustics ? crowd : [],
       );
+      frame.flight = flyby(expanded ? clock : null, camera);
       scene.userData.autumn(camera.position);
       scene.userData.festivalUpdate(camera.position, frame.music);
       sky.update(camera, frame.wake, amount > 0, renderer);

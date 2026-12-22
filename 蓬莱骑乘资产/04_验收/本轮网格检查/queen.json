@@ -1,0 +1,688 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "MB109_J01_01": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "MB109_J01_01_HM": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "MB109_J01_01_Shield": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "MB109_J01_01": {
+        "triangles": 12387,
+        "vertices": 9215,
+        "spans_mm": [
+          985.4307837797336,
+          566.1804945009626,
+          2448.4945762921197
+        ],
+        "min_mm": [
+          -391.12770204002345,
+          -171.75453808869923,
+          -822.6672174280623
+        ],
+        "max_mm": [
+          594.3030817397101,
+          394.4259564122633,
+          1625.8273588640577
+        ],
+        "authored_vertices": 9215,
+        "world_matrix": [
+          [
+            -5.5289103694804705e-19,
+            0.0,
+            -0.002489999867975712,
+            0.0
+          ],
+          [
+            -0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #560"
+        ],
+        "images": [
+          {
+            "name": "MB109_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "MB109_J01_01_HM": {
+        "triangles": 424,
+        "vertices": 398,
+        "spans_mm": [
+          133.9376223501372,
+          71.15596312896155,
+          186.48828478978885
+        ],
+        "min_mm": [
+          -59.84865672356677,
+          -87.59832909561317,
+          1545.8969041177397
+        ],
+        "max_mm": [
+          74.08896562657041,
+          -16.44236596665162,
+          1732.3851889075286
+        ],
+        "authored_vertices": 398,
+        "world_matrix": [
+          [
+            -5.5289103694804705e-19,
+            0.0,
+            -0.002489999867975712,
+            0.0
+          ],
+          [
+            -0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MB109_MI"
+        ],
+        "images": [
+          {
+            "name": "MB109_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "MB109_J01_01_Shield": {
+        "triangles": 3860,
+        "vertices": 3669,
+        "spans_mm": [
+          80.79533750342355,
+          760.7337899257516,
+          543.8459525333244
+        ],
+        "min_mm": [
+          -42.79430336069894,
+          -366.7926038430096,
+          -271.9229667680665
+        ],
+        "max_mm": [
+          38.00103414272462,
+          393.941186082742,
+          271.92298576525786
+        ],
+        "authored_vertices": 3669,
+        "world_matrix": [
+          [
+            -5.5289103694804705e-19,
+            0.0,
+            -0.002489999867975712,
+            0.0
+          ],
+          [
+            -0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MB109_Water_MI",
+          "Material #559"
+        ],
+        "images": [
+          {
+            "name": "MB109_Shield_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "MB109_Shield_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "MB109_J01_01": {
+        "triangles": 12387,
+        "vertices": 9215,
+        "spans_mm": [
+          1017.8967558742472,
+          604.851823169533,
+          2442.6417695956106
+        ],
+        "min_mm": [
+          -410.2774408623162,
+          -169.09170177358877,
+          -818.7838875558384
+        ],
+        "max_mm": [
+          607.619315011931,
+          435.7601213959442,
+          1623.857882039772
+        ],
+        "authored_vertices": 9215,
+        "world_matrix": [
+          [
+            -5.5289103694804705e-19,
+            0.0,
+            -0.002489999867975712,
+            0.0
+          ],
+          [
+            -0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #560"
+        ],
+        "images": [
+          {
+            "name": "MB109_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "MB109_J01_01_HM": {
+        "triangles": 424,
+        "vertices": 398,
+        "spans_mm": [
+          134.05983128225606,
+          70.16126543924005,
+          186.56533739800807
+        ],
+        "min_mm": [
+          -61.59180100980422,
+          -94.31266791959948,
+          1542.7980822605605
+        ],
+        "max_mm": [
+          72.46803027245184,
+          -24.151402480359422,
+          1729.3634196585685
+        ],
+        "authored_vertices": 398,
+        "world_matrix": [
+          [
+            -5.5289103694804705e-19,
+            0.0,
+            -0.002489999867975712,
+            0.0
+          ],
+          [
+            -0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MB109_MI"
+        ],
+        "images": [
+          {
+            "name": "MB109_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "MB109_J01_01_Shield": {
+        "triangles": 3860,
+        "vertices": 3669,
+        "spans_mm": [
+          80.79533750342355,
+          760.7337899257516,
+          543.8459525333244
+        ],
+        "min_mm": [
+          -42.79430336069894,
+          -366.7926038430096,
+          -271.9229667680665
+        ],
+        "max_mm": [
+          38.00103414272462,
+          393.941186082742,
+          271.92298576525786
+        ],
+        "authored_vertices": 3669,
+        "world_matrix": [
+          [
+            -5.5289103694804705e-19,
+            0.0,
+            -0.002489999867975712,
+            0.0
+          ],
+          [
+            -0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002489999867975712,
+            -5.5289103694804705e-19,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "MB109_Water_MI",
+          "Material #559"
+        ],
+        "images": [
+          {
+            "name": "MB109_Shield_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "MB109_Shield_B_1",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "MB109_J01_01.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01.tris",
+      "measured": 12387,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01.slot[0]",
+      "measured": "Material #560",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01.Material #560.Image Texture",
+      "measured": "MB109_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_HM.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_HM.tris",
+      "measured": 424,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_HM.slot[0]",
+      "measured": "MB109_MI",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_HM.MB109_MI.Image Texture",
+      "measured": "MB109_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_Shield.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_Shield.tris",
+      "measured": 3860,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_Shield.slot[0]",
+      "measured": "MB109_Water_MI",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_Shield.MB109_Water_MI.Image Texture",
+      "measured": "MB109_Shield_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_Shield.slot[1]",
+      "measured": "Material #559",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "MB109_J01_01_Shield.Material #559.Image Texture",
+      "measured": "MB109_Shield_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01.tris",
+      "measured": 12387,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01.slot[0]",
+      "measured": "Material #560",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01.Material #560.Image Texture",
+      "measured": "MB109_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_HM.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_HM.tris",
+      "measured": 424,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_HM.slot[0]",
+      "measured": "MB109_MI",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_HM.MB109_MI.Image Texture",
+      "measured": "MB109_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_Shield.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_Shield.tris",
+      "measured": 3860,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_Shield.slot[0]",
+      "measured": "MB109_Water_MI",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_Shield.MB109_Water_MI.Image Texture",
+      "measured": "MB109_Shield_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_Shield.slot[1]",
+      "measured": "Material #559",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "MB109_J01_01_Shield.Material #559.Image Texture",
+      "measured": "MB109_Shield_B_1",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/queen.glb",
+  "sha256": "60dcf1013946ada519a3a0aea6d39a4b4ac7d42003fb24c93703b87619445fe5",
+  "plan_sha256": "1a31c3a95a69268fa63f230d146b954d6288d73a05f6cac05986999bb029eea7"
+}

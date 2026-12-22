@@ -168,6 +168,7 @@ export function atmosphere(scene, time, soft = false) {
     varying vec4 vUv;
     uniform sampler2D tDiffuse;
     uniform float clock,daylight;
+    uniform vec4 downwash[4];
     float ring(vec2 p,float t){
      float r=length(p),phase=mod(t,3.6);
      return sin(36.*(r-phase)) * exp(-6.*abs(r-phase))*(1.-phase/3.6);
@@ -176,6 +177,16 @@ export function atmosphere(scene, time, soft = false) {
      vec2 p=surface;
      float ripple=ring(p-vec2(2.7,.85),clock)+ring(p+vec2(2.2,-1.),clock+1.3)+ring(p-vec2(.8,-1.4),clock+2.5);
      float wave=sin(p.y*46.+clock*2.2+sin(p.x*4.+clock))*sin(p.y*13.+p.x*3.-clock);
+     float spray=0.;
+     vec2 worldWater=vec2(surface.x+${x.toFixed(4)},${z.toFixed(4)}-surface.y);
+     for(int k=0;k<4;k++){
+       if(downwash[k].w<=0.)continue;
+       float d=length(worldWater-downwash[k].xy);
+       float decay=downwash[k].w*max(0.,1.-d*d/downwash[k].z);
+       float pulse=sin(3.3*d-clock*14.+wave*.78);
+       ripple+=pulse*decay;
+       spray+=smoothstep(.56,1.,pulse)*decay;
+     }
      float n=wave*.004+sin(p.x*7.+p.y*28.+clock)*.002+ripple*.024;
      vec3 c=texture2D(tDiffuse,clamp(vUv.xy/vUv.w+vec2(n*.41,n),.001,.999)).rgb;
      gl_FragColor=vec4(c*${y < -1 ? "vec3(.21,.46,.52)" : "vec3(.84,.85,.84)"}+vec3(.025,.056,.046)+.095*max(0.,ripple),1.);
@@ -200,6 +211,7 @@ export function atmosphere(scene, time, soft = false) {
      gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.103,.084,.153),vec3(.49,.685,.745),daylight),smoothstep(90.,485.,vUv.w)*.85);`
          : ""
      }
+     gl_FragColor.rgb+=vec3(.45,.72,.81)*spray;
      #include <colorspace_fragment>
     }`,
       },
@@ -212,6 +224,7 @@ export function atmosphere(scene, time, soft = false) {
     }
     water.material.uniforms.daylight = light;
     water.material.uniforms.clock = time;
+    water.material.uniforms.downwash = time.downwash;
     water.rotation.x = -Math.PI / 2;
     water.position.set(x, y, z);
     water.layers.set(1);

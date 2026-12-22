@@ -126,6 +126,7 @@ export function soundscape(ctx) {
     bird = ctx.currentTime + 1.2;
     chime = ctx.currentTime + 5 + random() * 4;
   }
+  const engines = [bed(310, 0.54), bed(670, 1.17)];
   const music = festivalMusic(ctx, master);
   function update(frame, day) {
     music(active ? frame.music : null);
@@ -134,7 +135,40 @@ export function soundscape(ctx) {
       a = frame.acoustics;
     const { stride, jumping, phase, mount, wing, bank, speed } = a;
     const dragon = mount === "mystic" || mount === "cloud";
+    const mix = frame.music?.volume > 0.25 ? 0.38 : 1;
+    for (const cue of frame.flight?.cues ?? []) {
+      const level = mix * cue.level;
+      if (level < 0.018) continue;
+      if (cue.kind === "beam" || cue.kind === "shot") {
+        const sustain = cue.kind === "beam";
+        pulse(
+          t,
+          sustain ? 1260 : 2230,
+          114,
+          level * 0.135,
+          sustain ? 0.47 : 0.18,
+          0.009,
+          cue.pan,
+          true,
+        );
+        pulse(t, 3000, 360, 0.68 * level, 0.19, 0.007, cue.pan);
+        pulse(t + 0.02, 830, 73, 0.095 * level, 0.33, 0.005, cue.pan, true);
+      } else {
+        pulse(t, 340, 54, level * 0.95, 0.45, 0.008, cue.pan);
+        pulse(t, 2600, 490, level * 0.52, 0.23, 0.003, cue.pan);
+        if (cue.kind === "building") bell(t, 550, level * 0.026, cue.pan);
+      }
+    }
     if (t >= next) {
+      engines.forEach((engine, i) => {
+        const jet = frame.flight?.jets[i];
+        engine(
+          t,
+          jet ? jet.level * mix * 0.46 : 0,
+          (i ? 710 : 315) * (jet?.pitch ?? 1),
+          jet?.pan ?? 0,
+        );
+      });
       next = t + 0.045;
       const { air, water, canopy, near, pan } = soundField(a);
       const breeze = 1 + 0.21 * sin(t * 0.71) + 0.12 * sin(t * 1.81 + 0.36 * sin(t));

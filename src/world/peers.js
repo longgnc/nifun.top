@@ -1,6 +1,8 @@
+import { fixedMount } from "./roster.js";
+import { carrier } from "./carriers.js";
 import { gravity, touchdown } from "./jump.js";
 import * as T from "three";
-import { dragon, isRider } from "./companions.js";
+import { isRider } from "./companions.js";
 import { traveller } from "./traveller.js";
 
 function ribbon() {
@@ -50,14 +52,15 @@ export function visitors(scene, files, soft) {
   let loading = false;
   async function load(id, entry, { rider, beast, npc, phase }) {
     try {
+      const mountKey = fixedMount[rider] ?? (isRider(rider) ? beast : null);
       const [rig, weapon, animal] = await Promise.all([
         files.get(rider),
         rider === "cord" ? files.get("lance") : null,
-        isRider(rider) && (!npc || phase) ? files.get(beast) : null,
+        mountKey && (!npc || phase) ? files.get(mountKey) : null,
       ]);
       if (visible.get(id) !== entry) return;
       const a = traveller(rig, entry.group, rider, weapon);
-      if (animal) a.summon(dragon(animal, beast));
+      if (animal) a.summon(carrier(animal, mountKey));
       entry.actor = a;
       scene.add(entry.group);
     } catch {

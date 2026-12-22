@@ -1,4 +1,14 @@
-import { contest, onDeck, obstacle, distance, airFloor, deckY } from "./festival.js";
+import shots from "./shots.js";
+import {
+  contest,
+  atDock,
+  walkway,
+  onDeck,
+  obstacle,
+  distance,
+  airFloor,
+  deckY,
+} from "./festival.js";
 import { jumpMotion, takeoff, touchdown } from "./jump.js";
 import { directorRoute, directorTime, previewTime, seam } from "./pass.js";
 import { extent, stops, crossings, river } from "./atlas.js";
@@ -12,7 +22,9 @@ export function pilot(camera, canvas, actor, scene) {
     festival = contest();
   const groundAt = (x, z, y) => (onDeck(x, y, z) ? deckY : floor(x, z));
   const blocked = (x, z) =>
-    onDeck(pos.x, pos.y, pos.z) ? distance(x, z) > 47.4 || !!obstacle(x, z) : solid(x, z);
+    onDeck(pos.x, pos.y, pos.z)
+      ? (distance(x, z) > 47.4 && !walkway(x, z)) || !!obstacle(x, z)
+      : solid(x, z);
   const keys = new Set(),
     velocity = new T.Vector3(),
     wish = new T.Vector3();
@@ -92,6 +104,12 @@ export function pilot(camera, canvas, actor, scene) {
     if (!started || state === "launch" || state === "land" || jump.active) return;
     festival.stop();
     const ground = groundAt(pos.x, pos.z, pos.y);
+    if (onDeck(pos.x, pos.y, pos.z) && !atDock(pos.x, pos.z)) {
+      note =
+        "请前往南门外的停云台起降 · " + Math.round(Math.hypot(pos.x - 235, pos.z - 30)) + " 米";
+      timeout = 3;
+      return;
+    }
     if (state === "sword") {
       const low = actor.riding ? 4.8 : 2.5;
       if (
@@ -112,7 +130,7 @@ export function pilot(camera, canvas, actor, scene) {
         return;
       }
       launchY = pos.y;
-      flightY = launchY + (actor.riding ? 3.7 : 1.18);
+      flightY = launchY + (actor.groundMount ? 0 : actor.riding ? 3.7 : 1.18);
       state = "launch";
     }
     note = "";
@@ -120,7 +138,8 @@ export function pilot(camera, canvas, actor, scene) {
   }
   function advance(t, dt) {
     const axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
-    const foot = state === "walk",
+    const mounted = actor.groundMount && state === "sword";
+    const foot = state === "walk" || mounted,
       shift = keys.has("ShiftLeft") || keys.has("ShiftRight");
     const forward = clamp(
       axis("KeyW", "KeyS") + stickY + (foot ? axis("ArrowUp", "ArrowDown") : 0),
@@ -133,7 +152,7 @@ export function pilot(camera, canvas, actor, scene) {
       1,
     );
     const sprint = keys.has("KeyE") || (foot && shift) || Math.hypot(stickX, stickY) > 0.87;
-    if (forward || right || !foot) festival.stop();
+    if (forward || right || state !== "walk") festival.stop();
     if (!foot) {
       yaw += axis("ArrowLeft", "ArrowRight") * dt * 1.8;
       pitch = clamp(pitch + axis("ArrowUp", "ArrowDown") * dt * 1.5, -1.22, 1.09);
@@ -165,8 +184,11 @@ export function pilot(camera, canvas, actor, scene) {
       if (phase === 1) state = "sword";
       if (phase === 0) state = "walk";
     } else {
-      const flying = state === "sword";
-      const speed = (flying ? (actor.riding ? 23 : 18) : 2.35) * (sprint ? 1.85 : 1);
+      const atGround =
+        mounted && !keys.has("Space") && pos.y <= groundAt(pos.x, pos.z, pos.y) + 0.12;
+      const flying = state === "sword" && !atGround;
+      const speed =
+        (flying ? (actor.riding ? 23 : 18) : mounted ? 4.2 : 2.35) * (sprint ? 1.85 : 1);
       const onDragon = flying && actor.riding;
       if (onDragon) {
         // Bank into a finite-radius arc. Camera and heading are independent
@@ -185,7 +207,9 @@ export function pilot(camera, canvas, actor, scene) {
         if (wish.x || wish.z) {
           const strafe = actor.id === "riko" && !forward;
           const heading =
-            !flying && (strafe || (!sprint && forward < 0)) ? yaw + PI : atan2(wish.x, wish.z);
+            !flying && !mounted && (strafe || (!sprint && forward < 0))
+              ? yaw + PI
+              : atan2(wish.x, wish.z);
           const delta = heading - angle;
           angle += atan2(sin(delta), cos(delta)) * (1 - Math.exp(-dt * 10));
         }
@@ -196,7 +220,13 @@ export function pilot(camera, canvas, actor, scene) {
       for (let n = 0; n < steps; n++) {
         point.copy(pos).addScaledVector(velocity, dt / steps);
         const underEave = jump.rise > 0.48 && Math.abs(point.x) < 5.35 && Math.abs(point.z) < 4.1;
-        if (flying || (!underEave && !blocked(point.x, point.z) && !occupied(point.x, point.z))) {
+        if (
+          flying ||
+          (!(mounted && onDeck(point.x, pos.y, point.z) && !atDock(point.x, point.z)) &&
+            !underEave &&
+            !blocked(point.x, point.z) &&
+            !occupied(point.x, point.z))
+        ) {
           pos.x = clamp(point.x, -extent, extent);
           pos.z = clamp(point.z, -seam - 684, extent);
         }
@@ -204,7 +234,11 @@ export function pilot(camera, canvas, actor, scene) {
         pos.y = flying
           ? clamp(
               point.y,
-              airFloor(pos.x, pos.z, clearance(pos.x, pos.z)) + (actor.riding ? 2.7 : 0),
+              mounted &&
+                !blocked(pos.x, pos.z) &&
+                (!onDeck(pos.x, pos.y, pos.z) || atDock(pos.x, pos.z))
+                ? h
+                : airFloor(pos.x, pos.z, clearance(pos.x, pos.z)) + (actor.riding ? 2.7 : 0),
               268,
             )
           : jump.active
@@ -259,8 +293,10 @@ export function pilot(camera, canvas, actor, scene) {
     };
     return { altitude: Math.max(0, pos.y - ground), wake: phase * Math.min(1, speed / 22) };
   }
-  let override = null;
+  let override = null,
+    freeShot = false;
   function takeCamera() {
+    if (festival.active) freeShot = true;
     const show = scene.userData.stageCamera !== false && festival.active && festival.track?.show;
     if (!show) return;
     override = show.hit;
@@ -276,7 +312,17 @@ export function pilot(camera, canvas, actor, scene) {
   }
   function chase() {
     const range =
-      (3.68 + phase * (actor.riding ? 7.65 : 1.38)) *
+      (3.68 +
+        phase *
+          (actor.riding
+            ? 7.65
+            : actor.id === "kun"
+              ? 5.67
+              : actor.id === "wukong"
+                ? 3.05
+                : actor.groundMount
+                  ? 2.9
+                  : 1.38)) *
       zoom *
       (1 + 0.14 * Math.min(1.4, jump.rise)) *
       (1 + phase * (actor.riding ? 0.66 : 0.15) * clamp(1.48 - camera.aspect, 0, 1));
@@ -290,7 +336,15 @@ export function pilot(camera, canvas, actor, scene) {
       0,
     );
     const aim =
-      (actor.riding ? 0.16 * phase : 0) +
+      (actor.id === "wukong"
+        ? -0.28 * phase
+        : actor.id === "kun"
+          ? 1.14 * phase
+          : actor.groundMount
+            ? 0.65 * phase
+            : actor.riding
+              ? 0.16 * phase
+              : 0) +
       1.06 +
       0.76 * rail * (1 - phase) -
       0.34 * phase +
@@ -339,6 +393,24 @@ export function pilot(camera, canvas, actor, scene) {
       camera.rotation.set(tilt, bearing, side * sin(k * PI * 2) * 0.024 * u, "YXZ");
       camera.fov = lerp(48, 40 + 8 * pull, u);
     }
+    if (
+      festival.active &&
+      festival.track?.song.id === "Kua" &&
+      !freeShot &&
+      scene.userData.stageCamera !== false &&
+      !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      const f = festival.track.time;
+      const [a, h, y] = shots.findLast((row) => row[0] <= f) ?? shots[0];
+      const framing = clamp(h, 1.16, 2.65) * clamp(1 / camera.aspect, 1, 1.48);
+      camera.fov = 39;
+      camera.position.set(
+        pos.x + 0.09 * sin((f - a) * 1.5),
+        pos.y + y,
+        pos.z + framing / (2 * Math.tan((39 * PI) / 360)) + 0.16,
+      );
+      camera.lookAt(pos.x, pos.y + y, pos.z);
+    }
     camera.clearViewOffset();
   }
   home();
@@ -346,13 +418,24 @@ export function pilot(camera, canvas, actor, scene) {
     position: pos,
     festival,
     prepare(clock, prefs, peers) {
-      return festival.prepare(pos, clock, prefs, peers, state === "walk" && !jump.active);
+      const before = festival.active;
+      const crowd = festival.prepare(pos, clock, prefs, peers, state === "walk" && !jump.active);
+      if ((festival.active?.lead || festival.active?.sync) && before !== festival.active) {
+        clear();
+        yaw = 0;
+        angle = 0;
+        pitch = -0.13;
+        zoom = 1.6;
+        freeShot = false;
+      }
+      return crowd;
     },
     join() {
       if (state !== "walk" || jump.active) return;
       const slot = festival.toggle();
       if (!slot) return;
       clear();
+      freeShot = false;
       pos.set(slot.x, deckY, slot.z);
       yaw = -0.245;
       angle = 0;
@@ -396,7 +479,7 @@ export function pilot(camera, canvas, actor, scene) {
       if (!spot || !started) return;
       home();
       const [label, x, z, heading, tilt, fly] = spot;
-      pos.set(x, label === "舞道大会" ? deckY : floor(x, z), z);
+      pos.set(x, ["舞道大会", "停云台"].includes(label) ? deckY : floor(x, z), z);
       if (fly) {
         state = "sword";
         phase = 1;
@@ -423,8 +506,21 @@ export function pilot(camera, canvas, actor, scene) {
       steering = turnSpeed = 0;
       actor.hide();
       actor = next;
+      if (state === "sword" && actor.riding)
+        pos.y = Math.max(pos.y, groundAt(pos.x, pos.z, pos.y) + 3.7);
     },
     perform(name) {
+      if (state === "walk" && !jump.active && name.startsWith("Fest")) {
+        clear();
+        freeShot = false;
+        override = null;
+        if (festival.challenge(name) && festival.active?.solo) {
+          angle = yaw;
+          pitch = -0.09;
+          zoom = 1.08;
+        }
+        return;
+      }
       festival.stop();
       if (state === "walk" && !jump.active) actor.perform(name);
     },

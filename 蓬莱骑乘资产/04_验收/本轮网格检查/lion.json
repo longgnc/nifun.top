@@ -1,0 +1,535 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "坐骑衡山金毛狮王": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "坐骑衡山金毛狮王鞍子": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "坐骑衡山金毛狮王": {
+        "triangles": 1299,
+        "vertices": 1077,
+        "spans_mm": [
+          32.494074263191024,
+          101.3040721523308,
+          49.95893237911521
+        ],
+        "min_mm": [
+          -16.674523789348395,
+          -60.641329067080534,
+          -0.2296840461581684
+        ],
+        "max_mm": [
+          15.81955047384263,
+          40.66274308525028,
+          49.72924833295704
+        ],
+        "authored_vertices": 1077,
+        "world_matrix": [
+          [
+            5.24845455984746e-09,
+            -0.02539999783039093,
+            7.694834103233461e-09,
+            -4.336229153523163e-09
+          ],
+          [
+            0.02539999783039093,
+            5.2484523394014104e-09,
+            -5.248455448025879e-09,
+            -0.017247894778847694
+          ],
+          [
+            5.24845322757983e-09,
+            9.433644088119308e-09,
+            0.02539999783039093,
+            0.026852231472730637
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑衡山金毛狮王身",
+          "坐骑衡山金毛狮王尾",
+          "坐骑衡山金毛狮王头"
+        ],
+        "images": [
+          {
+            "name": "坐骑衡山金毛狮王身",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "坐骑衡山金毛狮王尾",
+            "size": [
+              64,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "坐骑衡山金毛狮王头",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "坐骑衡山金毛狮王鞍子": {
+        "triangles": 1008,
+        "vertices": 710,
+        "spans_mm": [
+          35.13801391391153,
+          62.55110187194521,
+          48.88392518917237
+        ],
+        "min_mm": [
+          -17.996430495814188,
+          -21.933705266333853,
+          2.9936463604773382
+        ],
+        "max_mm": [
+          17.14158341809734,
+          40.617396605611354,
+          51.87757154964971
+        ],
+        "authored_vertices": 710,
+        "world_matrix": [
+          [
+            5.24845455984746e-09,
+            -0.02539999783039093,
+            7.694834103233461e-09,
+            -4.336229153523163e-09
+          ],
+          [
+            0.02539999783039093,
+            5.2484523394014104e-09,
+            -5.248455448025879e-09,
+            -0.017247894778847694
+          ],
+          [
+            5.24845322757983e-09,
+            9.433644088119308e-09,
+            0.02539999783039093,
+            0.026852231472730637
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑衡山金毛狮王鞍子"
+        ],
+        "images": [
+          {
+            "name": "坐骑衡山金毛狮王鞍子",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "坐骑衡山金毛狮王": {
+        "triangles": 1299,
+        "vertices": 1077,
+        "spans_mm": [
+          32.494074263191024,
+          101.3040721523308,
+          49.95893237911521
+        ],
+        "min_mm": [
+          -16.674523789348395,
+          -60.641329067080534,
+          -0.2296840461581684
+        ],
+        "max_mm": [
+          15.81955047384263,
+          40.66274308525028,
+          49.72924833295704
+        ],
+        "authored_vertices": 1077,
+        "world_matrix": [
+          [
+            5.24845455984746e-09,
+            -0.02539999783039093,
+            7.694834103233461e-09,
+            -4.336229153523163e-09
+          ],
+          [
+            0.02539999783039093,
+            5.2484523394014104e-09,
+            -5.248455448025879e-09,
+            -0.017247894778847694
+          ],
+          [
+            5.24845322757983e-09,
+            9.433644088119308e-09,
+            0.02539999783039093,
+            0.026852231472730637
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑衡山金毛狮王身",
+          "坐骑衡山金毛狮王尾",
+          "坐骑衡山金毛狮王头"
+        ],
+        "images": [
+          {
+            "name": "坐骑衡山金毛狮王身",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "坐骑衡山金毛狮王尾",
+            "size": [
+              64,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          },
+          {
+            "name": "坐骑衡山金毛狮王头",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "坐骑衡山金毛狮王鞍子": {
+        "triangles": 1008,
+        "vertices": 710,
+        "spans_mm": [
+          35.13801391391153,
+          62.55110187194521,
+          48.88392518917237
+        ],
+        "min_mm": [
+          -17.996430495814188,
+          -21.933705266333853,
+          2.9936463604773382
+        ],
+        "max_mm": [
+          17.14158341809734,
+          40.617396605611354,
+          51.87757154964971
+        ],
+        "authored_vertices": 710,
+        "world_matrix": [
+          [
+            5.24845455984746e-09,
+            -0.02539999783039093,
+            7.694834103233461e-09,
+            -4.336229153523163e-09
+          ],
+          [
+            0.02539999783039093,
+            5.2484523394014104e-09,
+            -5.248455448025879e-09,
+            -0.017247894778847694
+          ],
+          [
+            5.24845322757983e-09,
+            9.433644088119308e-09,
+            0.02539999783039093,
+            0.026852231472730637
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑衡山金毛狮王鞍子"
+        ],
+        "images": [
+          {
+            "name": "坐骑衡山金毛狮王鞍子",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.tris",
+      "measured": 1299,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.slot[0]",
+      "measured": "坐骑衡山金毛狮王身",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.坐骑衡山金毛狮王身.Image Texture",
+      "measured": "坐骑衡山金毛狮王身",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.slot[1]",
+      "measured": "坐骑衡山金毛狮王尾",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.坐骑衡山金毛狮王尾.Image Texture",
+      "measured": "坐骑衡山金毛狮王尾",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.slot[2]",
+      "measured": "坐骑衡山金毛狮王头",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王.坐骑衡山金毛狮王头.Image Texture",
+      "measured": "坐骑衡山金毛狮王头",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王鞍子.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王鞍子.tris",
+      "measured": 1008,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王鞍子.slot[0]",
+      "measured": "坐骑衡山金毛狮王鞍子",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑衡山金毛狮王鞍子.坐骑衡山金毛狮王鞍子.Image Texture",
+      "measured": "坐骑衡山金毛狮王鞍子",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.tris",
+      "measured": 1299,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.slot[0]",
+      "measured": "坐骑衡山金毛狮王身",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.坐骑衡山金毛狮王身.Image Texture",
+      "measured": "坐骑衡山金毛狮王身",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.slot[1]",
+      "measured": "坐骑衡山金毛狮王尾",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.坐骑衡山金毛狮王尾.Image Texture",
+      "measured": "坐骑衡山金毛狮王尾",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.slot[2]",
+      "measured": "坐骑衡山金毛狮王头",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王.坐骑衡山金毛狮王头.Image Texture",
+      "measured": "坐骑衡山金毛狮王头",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王鞍子.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王鞍子.tris",
+      "measured": 1008,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王鞍子.slot[0]",
+      "measured": "坐骑衡山金毛狮王鞍子",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑衡山金毛狮王鞍子.坐骑衡山金毛狮王鞍子.Image Texture",
+      "measured": "坐骑衡山金毛狮王鞍子",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/lion.glb",
+  "sha256": "846d9960c0bdd8922c7979529680418e184ae7b13a4bd9cfebb0d0ada2e96b02",
+  "plan_sha256": "ba97f4fb6d4a2e01a0738294ba3fbb302940bbdf191686b9088aa6bbde297474"
+}

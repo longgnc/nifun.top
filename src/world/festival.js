@@ -6,7 +6,11 @@ export const cx = 235,
   deckY = 100,
   radius = 49;
 export const distance = (x, z) => Math.hypot(x - cx, z - cz);
-export const onDeck = (x, y, z) => y >= deckY - 1 && distance(x, z) <= radius;
+export const dockZ = cz + 60;
+export const atDock = (x, z) => Math.hypot(x - cx, z - dockZ) <= 7.5;
+export const walkway = (x, z) =>
+  Math.hypot(x - cx, z - dockZ) <= 8.5 || (Math.abs(x - cx) < 3.1 && z >= cz + 46 && z <= dockZ);
+export const onDeck = (x, y, z) => y >= deckY - 1 && (distance(x, z) <= radius || walkway(x, z));
 export const towers = Array.from({ length: 11 }, (_, i) => {
   const a = ((i + 1) * Math.PI) / 6;
   return {
@@ -47,6 +51,7 @@ export function obstacle(x, z) {
 }
 export function airFloor(x, z, h) {
   const r = distance(x, z);
+  if (atDock(x, z)) return deckY + 0.9;
   if (r > 110) return h;
   const u = Math.min(1, (110 - r) / 40);
   let top = deckY + 1.16;
@@ -77,12 +82,36 @@ export function airFloor(x, z, h) {
   }
   return Math.max(h, h + (top - h) * u * u * (3 - 2 * u));
 }
-export const program = list.map((d, i) => ({
+export const intermission = 20;
+const live = [
+  {
+    id: "Hoops",
+    title: "鸡你太美 · 篮球舞",
+    duration: 31,
+    start: 0,
+    length: 31,
+    licensed: true,
+    accents: [5.8, 10.6, 15.8, 20.6, 25.8],
+  },
+  {
+    id: "Kua",
+    title: "朝你大胯捏一把",
+    duration: 165.96,
+    start: 0,
+    length: 165.96,
+    licensed: true,
+    accents: [
+      9.6, 16.4, 24.6, 33, 41, 47.9, 52.2, 58, 65.3, 70.5, 75.4, 82.8, 89.5, 95.1, 103.6, 110.3,
+      117.8, 126, 132.7, 140.4, 144.6, 150, 155.7, 160.3,
+    ],
+  },
+];
+export const program = [...list, ...live].map((d, i) => ({
   ...d,
   ...cues[d.id],
   clip: "Fest" + String(i + 1).padStart(2, "0"),
 }));
-export const period = program.reduce((a, b) => a + b.length, 0);
+export const period = program.reduce((a, b) => a + b.length + intermission, 0);
 export function highlight(song, time) {
   const hit = song.accents.find((t) => time >= t - 1.65 && time < t + 2.35);
   if (hit === undefined) return null;
@@ -94,13 +123,21 @@ export function highlight(song, time) {
     burst: Math.max(0, time - hit),
   };
 }
-export function score(clock) {
-  let time = ((clock % period) + period) % period;
-  for (const [index, song] of program.entries()) {
-    if (time < song.length) return { song, time, next: program[(index + 1) % program.length] };
+export function score(clock, duel) {
+  let start = duel ? program.findIndex((s) => s.clip === duel.clip) : 0;
+  if (start < 0) start = 0;
+  let time = duel ? Math.max(0, clock - duel.start) : clock;
+  time = ((time % period) + period) % period;
+  for (let n = 0; n < program.length; n++) {
+    const i = (start + n) % program.length,
+      song = program[i],
+      next = program[(i + 1) % program.length];
+    if (time < song.length) return { song, next, time };
     time -= song.length;
+    if (time < intermission) return { song, next, time, rest: Math.ceil(intermission - time) };
+    time -= intermission;
   }
-  return { song: program[0], time: 0, next: program[1] };
+  return { song: program[start], next: program[(start + 1) % program.length], time: 0 };
 }
 export const teams = ["云鹤", "流霞", "青霄"],
   forms = ["雁行", "扇面", "双列"];
@@ -125,7 +162,13 @@ export function contest() {
     key,
     current,
     near = false;
+  let solo,
+    localDuel,
+    seen,
+    now = 0,
+    profile;
   const stop = () => {
+    solo = null;
     joined = null;
   };
   function prepare(pos, clock, residents, peers, walking) {
@@ -139,15 +182,55 @@ export function contest() {
         form = 0;
       }
     }
+    now = clock;
+    profile = residents;
     const d = distance(pos.x, pos.z);
+    near = walking && onDeck(pos.x, pos.y, pos.z) && d < 22;
+    if (solo && (!walking || clock - solo.start >= solo.song.length)) stop();
+    if (solo) {
+      const { song, start } = solo,
+        time = clock - start;
+      current = {
+        song,
+        time,
+        next: song,
+        show: highlight(song, time),
+        volume: 1,
+        team: 1,
+        occupied: new Set(),
+      };
+      return null;
+    }
     if (d > 85 || Math.abs(pos.y - deckY) > 34) {
       stop();
       current = null;
       near = false;
       return null;
     }
-    const { song, time, next } = score(clock);
-    near = walking && onDeck(pos.x, pos.y, pos.z) && d < 22;
+    const duel = residents?.duel ?? localDuel;
+    const { song, time, next, rest } = score(clock, duel);
+    if (rest) stop();
+    const lead = duel && clock - duel.start < song.length && !rest && duel.clip === song.clip;
+    if (duel && seen !== duel.start) {
+      seen = duel.start;
+      const me = residents?.id ?? "local",
+        slot = duel.dancers?.indexOf(me) ?? -1;
+      if (lead && near && (duel.leader === me || slot >= 0)) {
+        const row = Math.floor(slot / 12),
+          col = slot % 12;
+        joined =
+          duel.leader === me
+            ? { team: 1, x: cx, z: cz + 6.1, lead: true }
+            : {
+                team: 1,
+                x: cx + (col % 2 ? 1 : -1) * (1 + Math.floor(col / 2)) * 2.38,
+                z: cz + 6 + row * 2.6,
+                sync: true,
+              };
+        pos.x = joined.x;
+        pos.z = joined.z;
+      }
+    }
     if (!near) stop();
     const team = joined?.team ?? Math.max(0, Math.min(2, Math.round((pos.x - cx) / 12) + 1));
     const crowd = [];
@@ -169,15 +252,28 @@ export function contest() {
       time,
       next,
       team,
-      show: highlight(song, time),
+      rest,
+      show: rest ? null : highlight(song, time),
       occupied,
-      volume:
-        Math.max(0, Math.min(1, (56 - d) / 28)) * Math.max(0, 1 - Math.abs(pos.y - deckY) / 23),
+      volume: rest
+        ? 0
+        : Math.max(0, Math.min(1, (56 - d) / 28)) * Math.max(0, 1 - Math.abs(pos.y - deckY) / 23),
     };
     for (let i = 0; i < count; i++) {
       const lane = [1, 0, 2][i % 3],
         seat = Math.floor(i / 3);
       const slot = place(lane, seat, lane === joined?.team ? form : lane);
+      const idle = rest ? { angle: 0, time: time % 5 } : null;
+      if (idle) {
+        if (seat === 0) {
+          idle.angle = 0;
+          idle.clip = lane === 2 ? "DanceB" : "DanceA";
+        } else {
+          const other = place(lane, seat % 2 ? seat + 1 : seat - 1, lane);
+          idle.angle = Math.atan2(other.x - slot.x, other.z - slot.z);
+          idle.clip = ["Idle_A", "Bye", "IdleC", "Cutepose", "IdleB"][Math.floor(time / 5 + i) % 5];
+        }
+      }
       crowd.push({
         id: "dance-" + i,
         npc: true,
@@ -201,6 +297,7 @@ export function contest() {
           climb: 0,
           run: false,
           angle: 0,
+          ...idle,
         },
       });
     }
@@ -208,6 +305,20 @@ export function contest() {
   }
   return {
     prepare,
+    challenge(clip) {
+      const song = program.find((s) => s.clip === clip);
+      if (!song) return false;
+      stop();
+      if (near) {
+        if (!profile?.challenge?.(clip))
+          localDuel = { clip, start: now, leader: profile?.id ?? "local" };
+      } else {
+        solo = { song, start: now };
+        joined = { team: 1, solo: true };
+        current = { song, time: 0, next: song, team: 1, occupied: new Set(), volume: 1 };
+      }
+      return true;
+    },
     stop,
     get active() {
       return joined;
@@ -216,9 +327,11 @@ export function contest() {
       return current;
     },
     get prompt() {
-      return near && current
+      return (near || solo) && current
         ? {
-            title: current.song.title,
+            title: current.rest ? "下一场 · " + current.next.title : current.song.title,
+            solo: !!solo,
+            rest: current.rest,
             team: teams[current.team],
             form: forms[form],
             joined: !!joined,
@@ -233,7 +346,7 @@ export function contest() {
         stop();
         return null;
       }
-      if (!near || !current) return null;
+      if (!near || !current || current.rest) return null;
       const seat = [-1, -2, -3, -4, -5].find((s) => !current.occupied.has(s));
       if (!seat) return null;
       joined = { team: current.team, ...place(current.team, seat, form) };

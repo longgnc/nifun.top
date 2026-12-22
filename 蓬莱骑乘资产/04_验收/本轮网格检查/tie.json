@@ -1,0 +1,171 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1
+    ],
+    "objects": {
+      "tie": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 80000
+      }
+    }
+  },
+  "frames": {
+    "1": {
+      "tie": {
+        "triangles": 17210,
+        "vertices": 43139,
+        "spans_mm": [
+          6834.223985671997,
+          7171.085357666016,
+          8791.222095489502
+        ],
+        "min_mm": [
+          -3415.5611991882324,
+          -3585.542678833008,
+          -4395.605087280273
+        ],
+        "max_mm": [
+          3418.6627864837646,
+          3585.542678833008,
+          4395.6170082092285
+        ],
+        "authored_vertices": 43139,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [],
+        "materials": [
+          "hullblue",
+          "gray",
+          "drk_gray",
+          "rib_gray",
+          "panl_blk",
+          "blackred",
+          "englored",
+          "mid_gray",
+          "lasered"
+        ],
+        "images": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "tie.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "tie.tris",
+      "measured": 17210,
+      "expected": [
+        0,
+        80000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[0]",
+      "measured": "hullblue",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[1]",
+      "measured": "gray",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[2]",
+      "measured": "drk_gray",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[3]",
+      "measured": "rib_gray",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[4]",
+      "measured": "panl_blk",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[5]",
+      "measured": "blackred",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[6]",
+      "measured": "englored",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[7]",
+      "measured": "mid_gray",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "tie.slot[8]",
+      "measured": "lasered",
+      "expected": "assigned",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/tie.glb",
+  "sha256": "efc00c52c5e94a94a9eea3a78f3b52389f38d69862b73d64f86710327dd462e2",
+  "plan_sha256": "d2282eef54aafa63549f1c8d911cb4f58432c1619f902e654a42816767a7e550"
+}

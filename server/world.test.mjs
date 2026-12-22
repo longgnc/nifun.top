@@ -301,3 +301,43 @@ test("同 IP 的会话独立，搜索、分页及乱序补报保留每一步", (
     db.close();
   }
 });
+
+test("对决仅从广场发起，三端共享同一轨道、发起人和开场时间", async (t) => {
+  const { join } = await room(t),
+    a = await join(),
+    b = await join();
+  a.send({ op: "duel", clip: "Fest23" });
+  assert.match((await a.next("notice")).text, /广场/);
+  const pose = {
+    op: "pose",
+    x: 235,
+    z: -16,
+    y: 100,
+    ground: 100,
+    bank: 0,
+    state: "walk",
+    rider: "kun",
+    beast: "cloud",
+    angle: 0,
+    phase: 0,
+    forward: 0,
+    right: 0,
+    speed: 0,
+    climb: 0,
+    time: 0,
+    clip: "IdleC",
+  };
+  b.send({ ...pose, rider: "queen" });
+  await a.next("frames");
+  a.send(pose);
+  a.send({ op: "duel", clip: "Fest23" });
+  const { duel } = await a.next("duel");
+  assert.deepEqual(duel.dancers, [b.id]);
+  assert.equal(duel.leader, a.id);
+  assert.equal(duel.clip, "Fest23");
+  assert.deepEqual((await b.next("duel")).duel, duel);
+  assert.deepEqual((await join()).duel, duel);
+  b.send({ ...pose, rider: "wukong" });
+  b.send({ op: "duel", clip: "Fest24" });
+  assert.equal((await a.next("duel")).duel.clip, "Fest24");
+});

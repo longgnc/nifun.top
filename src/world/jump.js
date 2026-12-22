@@ -95,7 +95,7 @@ export function jumpPose(rig, body, id) {
     tang: ["Bip001LThigh", "Bip001LCalf", "Bip001LFoot", "Bip001Spine1", "Bip001LUpperArm"],
     yu: ["gMan_L_Thigh", "gMan_L_Calf", "gMan_L_Foot", "gMan_Spine1", "gMan_L_UpperArm"],
     cord: ["Bip01_L_Thigh", "Bip01_L_Calf", "Bip01_L_Foot", "Bip01_Spine1", "Bip01_L_UpperArm"],
-  }[id];
+  }[id] ?? ["Bip01_L_Thigh", "Bip01_L_Calf", "Bip01_L_Foot", "Bip01_Spine1", "Bip01_L_UpperArm"];
   const chain = names.slice(0, 3);
   const mirror = (n) => n.replace("Left", "Right").replace("L", "R");
   const joints = [...chain, ...chain.map(mirror), names[3], names[4], mirror(names[4])].map((n) =>
@@ -135,6 +135,8 @@ export function jumpPose(rig, body, id) {
     const tuck =
       smoothstep(time, takeoff + 0.01, apex - 0.055) *
       (1 - smoothstep(time, apex + 0.08, touchdown - 0.025));
+    // Wukong extends from a deep crouch. Keep his crown on the same arc as the pelvis.
+    if (id === "wukong") body.position.y -= 0.175 * tuck;
     if (flex < 0.001 && tuck < 0.001) return;
     body.updateWorldMatrix(true, true);
     body.getWorldQuaternion(base);

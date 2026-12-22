@@ -69,7 +69,7 @@ export default {
   },
   B08: {
     accents: [15.3, 25.067],
-    licensed: false,
+    licensed: true,
   },
   B09: {
     accents: [13.7],

@@ -1,0 +1,172 @@
+{
+  "云阙浮岛": {
+    "file": "06_舞道大会/云阙浮岛.blend",
+    "objects": 33,
+    "actions": 0,
+    "frames": 3307,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "9c7dce76acd70960d3ea9175432516f691e73ab6e1355ce1cc2978b376f3ea48"
+  },
+  "朝你大胯捏一把": {
+    "file": "06_舞道大会/朝你大胯捏一把.blend",
+    "objects": 14,
+    "actions": 2,
+    "frames": 4978,
+    "cameraMarkers": 81,
+    "sounds": 1,
+    "missing": [],
+    "sha256": "781da89d4143ce6e8041377fb2f8643fe412cb3c33235f45d184dfd0f7361b07"
+  },
+  "鸡你太美·篮球舞": {
+    "file": "06_舞道大会/鸡你太美·篮球舞.blend",
+    "objects": 15,
+    "actions": 2,
+    "frames": 929,
+    "cameraMarkers": 0,
+    "sounds": 1,
+    "missing": [],
+    "sha256": "b4f1c51148d2d597f916d202dfb060d2972df1d6ef6f747cebcdb313203b06a9"
+  },
+  "TIE战斗机": {
+    "file": "04_空战/TIE战斗机/TIE战斗机.blend",
+    "objects": 4,
+    "actions": 0,
+    "frames": 250,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "a7fc427f0da6570387be5b29aa184359942e1372377e6cf142ba98822ad68717"
+  },
+  "帝国鹰式飞船": {
+    "file": "04_空战/帝国鹰式飞船/帝国鹰式飞船.blend",
+    "objects": 3,
+    "actions": 0,
+    "frames": 250,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "3a5dceb6b804c6a4b5f37a6919788496dd4e2a4d4e1c6959fc8d632e493babe3"
+  },
+  "凤凰": {
+    "file": "02_坐骑与武器/凤凰/凤凰.blend",
+    "objects": 8,
+    "actions": 1,
+    "frames": 35,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "3dd630c9714cc4665054be310bc776207dbe565aaa959e96dcc5a10ac739dd2b"
+  },
+  "如意金箍棒": {
+    "file": "02_坐骑与武器/如意金箍棒/如意金箍棒.blend",
+    "objects": 13,
+    "actions": 0,
+    "frames": 250,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "af0d934c9f7126f5b8f83ef5b2dbc6decdba8740bd8e108970b2b8f1e4876d6b"
+  },
+  "收棒入耳与取棒": {
+    "file": "02_坐骑与武器/如意金箍棒/收棒入耳与取棒.blend",
+    "objects": 20,
+    "actions": 35,
+    "frames": 90,
+    "cameraMarkers": 4,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "1bd9a6b74c842d69beea4c7db7aff60026bfbce1b5a97f00d1c83b596bc13ab7"
+  },
+  "筋斗云": {
+    "file": "02_坐骑与武器/筋斗云/筋斗云.blend",
+    "objects": 2,
+    "actions": 0,
+    "frames": 250,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "594d76f8eda44fc2bc22aa83a1d8d27579d363cf5cbf7874bf4b69c4a5493e36"
+  },
+  "苍狼": {
+    "file": "02_坐骑与武器/苍狼/苍狼.blend",
+    "objects": 5,
+    "actions": 11,
+    "frames": 85,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "93d4564f9019256494ecfeadbf5e7b3758c7b6ce40aaa364561da00ad9d61712"
+  },
+  "金毛狮王": {
+    "file": "02_坐骑与武器/金毛狮王/金毛狮王.blend",
+    "objects": 5,
+    "actions": 11,
+    "frames": 80,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "5123f0493536c664ef4a6788ae7d23a506c11a028ae48d901b8df32e220131f6"
+  },
+  "霜牙苍狼": {
+    "file": "02_坐骑与武器/霜牙苍狼/霜牙苍狼.blend",
+    "objects": 5,
+    "actions": 11,
+    "frames": 159,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "e4ef71b81e2f818439d6a39b804cbb75471b91ecb39ec3bafd5623e7f3d59190"
+  },
+  "冰雪女王": {
+    "file": "01_角色/冰雪女王/冰雪女王.blend",
+    "objects": 4,
+    "actions": 32,
+    "frames": 463,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "f875d5c633cb7b7f2c502cade8bd03dd5d14063815cbae724fddc72265b69ebf"
+  },
+  "卡提希娅": {
+    "file": "01_角色/卡提希娅/卡提希娅.blend",
+    "objects": 2,
+    "actions": 27,
+    "frames": 463,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "e9f0b26270b9c98c438fc2f8c3c44528ac594422ca8a133a41b3143f5affbb3d"
+  },
+  "坤哥": {
+    "file": "01_角色/坤哥/坤哥.blend",
+    "objects": 11,
+    "actions": 27,
+    "frames": 486,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "5d67f8b499e74b40afb08ffcb1f097d99de58d7bed36ffa8eab7684a4e4f5043"
+  },
+  "孙悟空": {
+    "file": "01_角色/孙悟空/孙悟空.blend",
+    "objects": 6,
+    "actions": 34,
+    "frames": 464,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "ed04ab72a0010e15690f01eb3ede9edca3761335891bc91b634979e9d917562a"
+  },
+  "安娜": {
+    "file": "01_角色/安娜/安娜.blend",
+    "objects": 11,
+    "actions": 57,
+    "frames": 463,
+    "cameraMarkers": 0,
+    "sounds": 0,
+    "missing": [],
+    "sha256": "ce43f784eaa7cebfd4662ae404c3dff075dd1b7dee9cdba0e3acfdd6cd157415"
+  }
+}

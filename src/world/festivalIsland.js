@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { surfaceShader } from "./surfaces.js";
 import * as T from "three";
-import { cx, cz, deckY as y, towers } from "./festival.js";
+import { cx, cz, dockZ, deckY as y, towers } from "./festival.js";
 import { random } from "./grove.js";
 import { tiles, eaveCaps } from "./towns.js";
 const { sin, cos, PI } = Math,
@@ -327,6 +327,62 @@ export function festivalIsland(scene, time, put, box, round, soft) {
     ivory = 0xffefce;
   const ring = new T.TorusGeometry(1, 0.022, 7, 100);
   const rim = new T.CylinderGeometry(1, 1, 1, 128);
+  // South approach. Leave the original procession gate open to pedestrians.
+  for (const [r, h, c] of [
+    [9, -0.8, ink],
+    [8.85, -0.36, gold],
+    [8.72, -0.21, 0x436765],
+  ])
+    put(rim, "stone", c, cx, y + h, dockZ, r, 0.41, r);
+  for (const r of [2.1, 6.9, 7.5, 8.45]) {
+    const line = add(
+      new T.TorusGeometry(r, 0.046, 6, 96),
+      new T.MeshBasicMaterial({ color: 0xffde8b }),
+      cx,
+      y + 0.04,
+      dockZ,
+    );
+    line.rotation.x = PI / 2;
+  }
+  for (let i = 0; i < 40; i++) {
+    const a = (i * tau) / 40;
+    put(box, "metal", gold, cx + sin(a) * 7.2, y + 0.04, dockZ + cos(a) * 7.2, 0.09, 0.05, 0.53, a);
+    if (i % 5 === 0 && i !== 20) {
+      const x = cx + sin(a) * 8.57,
+        z = dockZ + cos(a) * 8.57;
+      put(round, "stone", ivory, x, y + 0.55, z, 0.21, 1.1, 0.21);
+      put(lantern, "glow", 0xffcf73, x, y + 1.22, z, 0.28, 0.38, 0.28);
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    put(
+      box,
+      "stone",
+      i % 2 ? 0x76918a : 0x849d94,
+      cx,
+      y - 0.25,
+      cz + 48 + i * 0.5,
+      6.6,
+      0.49,
+      0.493,
+    );
+    for (const s of [-1, 1])
+      put(box, "metal", gold, cx + 3.18 * s, y + 0.08, cz + 48 + i * 0.5, 0.13, 0.18, 0.5);
+  }
+  const sign = document.createElement("canvas");
+  sign.width = 512;
+  sign.height = 128;
+  const brush = sign.getContext("2d");
+  brush.textAlign = "center";
+  brush.fillStyle = "#fff0bf";
+  brush.font = "bold 72px serif";
+  brush.fillText("停 云 台", 256, 88);
+  const marker = new T.Sprite(
+    new T.SpriteMaterial({ map: new T.CanvasTexture(sign), depthWrite: false }),
+  );
+  marker.position.set(cx, y + 4.3, dockZ);
+  marker.scale.set(8, 2, 1);
+  stage.add(marker);
   for (const [h, r, s, c] of [
     [-0.63, 49, 1.17, 0x556569],
     [-1.32, 49.36, 0.3, gold],
@@ -335,6 +391,7 @@ export function festivalIsland(scene, time, put, box, round, soft) {
   ])
     put(rim, "plain", c, cx, y + h, cz, r, s, r);
   for (let i = 0; i < 128; i++) {
+    if (i < 2 || i >= 126) continue;
     const a = (i * tau) / 128,
       x = cx + 48 * sin(a),
       z = cz + 48 * cos(a);
@@ -614,6 +671,7 @@ export function festivalIsland(scene, time, put, box, round, soft) {
   scene.userData.festivalUpdate = (eye, track) => {
     stage.visible = Math.hypot(eye.x - cx, eye.z - cz) < (soft ? 175 : 218);
     if (!stage.visible) return;
+    marker.visible = eye.distanceTo(marker.position) > 12;
     crags();
     spark(track?.show);
     orbit.rotation.y = time.value * 0.057;

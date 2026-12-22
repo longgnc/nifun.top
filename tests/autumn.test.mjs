@@ -16,7 +16,7 @@ test("北境接缝与参考片的飞行段", () => {
     assert.ok(Math.hypot(prev.x - p.x, prev.z - p.z, prev.y - p.y) < 1.2);
     prev = p;
   }
-  assert.equal(Object.keys(names).length, 5);
+  assert.equal(Object.keys(names).length, 10);
   assert.deepEqual(Object.keys(names).filter(isRider), ["tang", "yu"]);
 });
 test("摇杆接管巡游，松手制动，乘龙起降", () => {

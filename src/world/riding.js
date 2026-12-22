@@ -8,7 +8,11 @@ const V = T.Vector3,
 // bone axes and different root scales, so do not set local Euler angles.
 export function ridingPose(body, rig, id) {
   const bone = (suffix) =>
-    rig.getObjectByName(id === "tang" ? "Bip001" + suffix.replace("_", "") : "gMan_" + suffix);
+    rig.getObjectByName(
+      id === "tang"
+        ? "Bip001" + suffix.replace("_", "")
+        : (id === "yu" ? "gMan_" : "Bip01_") + suffix,
+    );
   const pelvis = bone("Pelvis"),
     spine = bone("Spine1"),
     neck = bone("Neck");
@@ -17,6 +21,7 @@ export function ridingPose(body, rig, id) {
     const limbs = ["Thigh", "Calf", "Foot", "Toe0", "UpperArm", "Forearm", "Hand", "Finger2"].map(
       (name) => bone((side > 0 ? "L_" : "R_") + name),
     );
+    limbs[7] ??= bone((side > 0 ? "L_" : "R_") + "Finger1");
     chains.push({ side, limbs, wrist: limbs[6].quaternion.clone() });
   }
   const inverse = new T.Matrix4(),
@@ -91,10 +96,20 @@ export function ridingPose(body, rig, id) {
       limbs: [thigh, calf, foot, toe, arm, elbow, hand, finger],
     } of chains) {
       const at = (x, y, z) => hip.clone().add(new V(x * s, y - 0.098, z));
-      solve(thigh, calf, foot, at(0.327, -0.435, 0.118), new V(0.32 * s, 0, 1));
+      solve(
+        thigh,
+        calf,
+        foot,
+        beast.groundMount
+          ? at(beast.kind === "lion" ? 0.398 : 0.45, beast.kind === "lion" ? -0.485 : -0.5, 0.195)
+          : at(beast.kind === "phoenix" ? 0.41 : 0.327, -0.435, 0.118),
+        beast.groundMount
+          ? new V((beast.kind === "lion" ? 0.78 : 1.32) * s, 0.08, 1)
+          : new V(0.32 * s, 0, 1),
+      );
       aim(foot, toe, new V(0.06 * s, -0.29, 1));
       solve(arm, elbow, hand, at(0.148, 0.209, 0.403), new V(0.82 * s, -0.78, -0.4));
-      aim(hand, finger, new V(-0.19 * s, -0.21, 1));
+      if (finger) aim(hand, finger, new V(-0.19 * s, -0.21, 1));
     }
     const { seat, root } = beast;
     seatRot.copy(root.quaternion).multiply(seat.quaternion);

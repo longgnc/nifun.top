@@ -1,3 +1,4 @@
+import { fixedMount, mountTitle } from "./roster.js";
 import { defaultCrowd, lifetime, validCrowd } from "./population.js";
 import { journeyId } from "../metrics.js";
 import { movesFor } from "./moves.js";
@@ -12,6 +13,7 @@ export function activity(p) {
   if (p.touring) return "巡游";
   if (p.state === "launch") return "起飞";
   if (p.state === "land") return "降落";
+  if (p.phase && fixedMount[p.rider]) return "乘" + mountTitle[fixedMount[p.rider]];
   if (p.phase)
     return ["yu", "tang"].includes(p.rider) ? (p.beast === "cloud" ? "乘白龙" : "乘魔龙") : "御剑";
   if (/^Fest/.test(p.clip)) return "比舞";
@@ -105,6 +107,7 @@ export function joinWorld(report, spawn, message) {
     seed: 0,
     offset: Date.now() - performance.now(),
     ready: false,
+    challenge: (clip) => !!me && send({ op: "duel", clip }),
   };
   function touch() {
     lastSeen = Date.now();
@@ -128,6 +131,7 @@ export function joinWorld(report, spawn, message) {
   function receive({ data }) {
     const m = JSON.parse(data);
     if (m.op === "welcome") {
+      residents.duel = m.duel;
       slot = m.slot;
       residents.prefs = m.prefs ?? defaultCrowd;
       residents.shared = m.shared ?? 0;
@@ -145,7 +149,8 @@ export function joinWorld(report, spawn, message) {
         first = false;
       }
       lastSent = -Infinity;
-    } else if (m.op === "settings") residents.prefs = m.prefs;
+    } else if (m.op === "duel") residents.duel = m.duel;
+    else if (m.op === "settings") residents.prefs = m.prefs;
     else if (m.op === "population") residents.shared = m.shared;
     else if (m.op === "chat" || m.op === "notice") {
       message(m);

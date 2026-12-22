@@ -1,0 +1,123 @@
+"""Retarget world-space action samples onto individual avatar bind axes."""
+from pathlib import Path
+import sys
+folder=Path('../tmp/courtyard')
+import math,struct,json
+from mathutils import Quaternion,Matrix,Vector
+web=Path('public/assets/avatars')
+common=json.loads(Path('蓬莱骑乘资产/03_原动作参考/动作库/Cordelia-motion.json').read_text())
+def unpack(path):
+    data=path.read_bytes()
+    n,=struct.unpack_from('<I',data,12)
+    return json.loads(data[20:20+n]),bytearray(data[28+n:])
+def pack(path,g,b):
+    g['buffers'][0]['byteLength']=len(b)
+    data=json.dumps(g,ensure_ascii=False,separators=(',',':')).encode()
+    data+=b' '*(-len(data)%4)
+    path.write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(data)+len(b),len(data),b'JSON')+data+struct.pack('<I4s',len(b),b'BIN\x00')+b)
+
+def animations(k,path):
+    doc,blob=unpack(path)
+    nodes=doc['nodes']
+    names={n.get('name'):i for i,n in enumerate(nodes)}
+    parent={c:i for i,n in enumerate(nodes) for c in n.get('children',[])}
+    def rotation(i):
+        if i is None:return Quaternion()
+        x,y,z,w=nodes[i].get('rotation',[0,0,0,1])
+        return rotation(parent.get(i))@Quaternion((w,x,y,z))
+    def append(values,kind):
+        blob.extend(bytes(-len(blob)%4))
+        offset=len(blob)
+        floats=[x for row in values for x in row]
+        blob.extend(struct.pack('<%df'%len(floats),*floats))
+        doc['bufferViews'].append(dict(buffer=0,byteOffset=offset,byteLength=len(blob)-offset))
+        a=dict(bufferView=len(doc['bufferViews'])-1,componentType=5126,type=kind,count=len(values))
+        if kind=='SCALAR':a.update(min=[min(floats)],max=[max(floats)])
+        doc['accessors'].append(a)
+        return len(doc['accessors'])-1
+
+    world={None:Matrix.Identity(4)}
+    def mat(i):
+        if i in world:return world[i]
+        n=nodes[i];x,y,z,w=n.get('rotation',[0,0,0,1])
+        world[i]=mat(parent.get(i))@Matrix.LocRotScale(Vector(n.get('translation',[0]*3)),Quaternion((w,x,y,z)),Vector(n.get('scale',[1]*3)))
+        return world[i]
+    def dest(n):
+        return 'Bip01 '+n
+    links={'Spine':'Spine1','Spine1':'Neck','Neck':'Head'}
+    for side in ('L ','R '):
+        for chain in [['Thigh','Calf','Foot','Toe0'],['Clavicle','UpperArm','Forearm','Hand']]:
+            for u,v in zip(chain,chain[1:]):links[side+u]=side+v
+    order=['Pelvis',*links,'Head']
+    index={b:names[dest(b)] for b in {*order,*links.values()} if dest(b) in names}
+    pos={b:mat(i).translation for b,i in index.items()}
+    print('CHECK',k, list(set(order)-set(pos)),pos['Pelvis'],pos['Head'],pos['L Foot'],flush=True)
+    doc['animations']=[]
+    doc['asset']['generator']='Nifun Garden / Blender'
+    required='Stand Walk Run IdleA BattleStand Backward Greet Happy Angry Sad DamageA Dead Stun JumpA DanceA DanceB Pray Laugh Shy Talk Yawn SitA AttackA SkillA SkillG Cast'.split()
+    motion={n:common[n] for n in required}
+    own=json.loads((folder/(k+'9.json')).read_text()) if k!='cart' else {}
+    motion.update({n:v for n,v in own.items() if k!='queen' or n not in required})
+
+    aliases={'Stand':'IdleC','IdleA':'Idle_A','BattleStand':'IdleB','Backward':'Walk_back','Greet':'Bye','Happy':'Cutepose','Angry':'Angpose','Sad':'Cry','DamageA':'Damage','Dead':'DieA','Stun':'DieB','JumpA':'Jump'}
+    basis=Quaternion((1,0,0),-math.pi/2)
+    up=Vector((0,1,0));X=Vector((1,0,0))
+    h=pos['Pelvis'].y
+    for tag in [*motion,'Ride']:
+        fps,frames=motion[tag if tag!='Ride' else 'Stand']
+        if tag=='Ride':frames=frames[:61]
+        clip=dict(name=aliases.get(tag,tag),samplers=[],channels=[])
+        doc['animations'].append(clip)
+        times=append([(i/fps,) for i in range(len(frames))],'SCALAR')
+        def channel(i,values,typ):
+            out=append(values,'VEC3' if typ=='translation' else 'VEC4')
+            clip['channels'].append(dict(sampler=len(clip['samplers']),target=dict(node=i,path=typ)))
+            clip['samplers'].append(dict(input=times,output=out,interpolation='LINEAR'))
+        tracks={n:[]for n in order if n in index}
+        translations=[]
+        for t,f in enumerate(frames):
+            delta={None:Quaternion()}
+            def loc(n):return basis@Vector(f[n][0])
+            side=loc('L Thigh')-loc('R Thigh')
+            pelvis=Quaternion(up,-math.atan2(side.z,side.x))
+            pulse=math.sin(t*math.pi/30)
+            riding=tag=='Ride'
+            for n in tracks:
+                i=index[n];p=parent.get(i)
+                anc=p
+                while anc not in delta:anc=parent.get(anc)
+                if n=='Pelvis':q=Quaternion() if riding else pelvis
+                elif n=='Head':q=Quaternion(X,-.14) if riding else delta[anc].slerp(Quaternion(),.54)
+                elif links[n] in pos:
+                    src=pos[links[n]]-pos[n]
+                    target=loc(links[n])-loc(n)
+                    if riding:
+                        sign=1 if n.startswith('L') else -1
+                        target=Vector({'Thigh':(sign*.76,-.32,.64),'Calf':(sign*.22,-1,-.35),'Foot':(0,-.26,1),'UpperArm':(sign*.31,-.7,.61),'Forearm':(-sign*.27,-.08+.03*pulse,1),'Clavicle':(sign,0,.14),'Spine':(0,1,.27+.05*pulse),'Spine1':(0,1,.36+.04*pulse),'Neck':(0,1,.09)}[n.split()[-1]])
+                    q=(delta[anc]@src).rotation_difference(target)@delta[anc]
+                else:q=delta[anc]
+                delta[i]=q
+                value=(delta[anc]@rotation(p)).inverted()@q@rotation(i)
+                value.normalize()
+                if tracks[n] and value.dot(Quaternion(tracks[n][-1]))<0:value.negate()
+                tracks[n].append(list(value))
+            i=index['Pelvis'];p=parent.get(i)
+            offset=loc('Pelvis')
+            dy=(offset.y-.948)*h/.962 if not riding else .012*pulse
+            if tag not in ('Dead','Stun','SitA','SitB','SitC','JumpA','JumpB','JumpC','Ride'):
+                # Keep the planted ankle above the walking surface after retargeting.
+                def planted(side):
+                    tip=pos['Pelvis']
+                    for start,end in [('Pelvis',side+'Thigh'),(side+'Thigh',side+'Calf'),(side+'Calf',side+'Foot')]:
+                        tip=tip+delta[index[start]]@(pos[end]-pos[start])
+                    return tip.y-pos[side+'Foot'].y
+                dy=-min(planted('L '),planted('R '))+max(0,min(.13,offset.y-1.0))
+            elif tag=='JumpA':dy=max(-.08,min(.04,dy))
+
+            move=Vector((max(-.09,min(.09,offset.x)) if not riding else 0,dy,0))
+            translations.append(Vector(nodes[i].get('translation',[0]*3))+mat(p).to_3x3().inverted()@move)
+        for n,track in tracks.items():channel(index[n],[(x,y,z,w)for w,x,y,z in track],'rotation')
+        channel(index['Pelvis'],translations,'translation')
+    pack(folder/(k+'-full.glb'),doc,blob)
+for k in sys.argv[sys.argv.index('--')+1:]:
+ animations(k,folder/(k+'-bind.glb'))

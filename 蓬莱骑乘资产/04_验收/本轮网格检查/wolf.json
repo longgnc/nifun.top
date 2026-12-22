@@ -1,0 +1,435 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "坐骑苍狼初级": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "坐骑苍狼初级鞍": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "坐骑苍狼初级": {
+        "triangles": 1256,
+        "vertices": 1014,
+        "spans_mm": [
+          26.308746138057273,
+          83.1428576604763,
+          46.71635168332815
+        ],
+        "min_mm": [
+          -15.454160128770518,
+          -50.920446561736064,
+          -2.2535796731160405
+        ],
+        "max_mm": [
+          10.854586009286757,
+          32.222411098740224,
+          44.462772010212106
+        ],
+        "authored_vertices": 1014,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.0007628048770129681
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019720906391739845
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼初级"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼初级",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "坐骑苍狼初级鞍": {
+        "triangles": 790,
+        "vertices": 535,
+        "spans_mm": [
+          25.96340543502792,
+          51.34196711299305,
+          38.18866061503013
+        ],
+        "min_mm": [
+          -15.248129438792246,
+          -35.022293176584995,
+          5.22613827237615
+        ],
+        "max_mm": [
+          10.715275996235674,
+          16.31967393640806,
+          43.41479888740628
+        ],
+        "authored_vertices": 535,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.0007628048770129681
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019720906391739845
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼初级鞍"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼初级鞍",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "坐骑苍狼初级": {
+        "triangles": 1256,
+        "vertices": 1014,
+        "spans_mm": [
+          26.308746138057273,
+          83.1428576604763,
+          46.71635168332815
+        ],
+        "min_mm": [
+          -15.454160128770518,
+          -50.920446561736064,
+          -2.2535796731160405
+        ],
+        "max_mm": [
+          10.854586009286757,
+          32.222411098740224,
+          44.462772010212106
+        ],
+        "authored_vertices": 1014,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.0007628048770129681
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019720906391739845
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼初级"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼初级",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "坐骑苍狼初级鞍": {
+        "triangles": 790,
+        "vertices": 535,
+        "spans_mm": [
+          25.96340543502792,
+          51.34196711299305,
+          38.18866061503013
+        ],
+        "min_mm": [
+          -15.248129438792246,
+          -35.022293176584995,
+          5.22613827237615
+        ],
+        "max_mm": [
+          10.715275996235674,
+          16.31967393640806,
+          43.41479888740628
+        ],
+        "authored_vertices": 535,
+        "world_matrix": [
+          [
+            -8.006615814792895e-09,
+            -0.025308776646852493,
+            -0.0021508007775992155,
+            -0.0007628048770129681
+          ],
+          [
+            -8.151479414664209e-05,
+            -0.0021507926285266876,
+            0.025308646261692047,
+            -0.008561844937503338
+          ],
+          [
+            -0.02539987303316593,
+            6.907541319378652e-06,
+            -8.122448343783617e-05,
+            0.019720906391739845
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "坐骑苍狼初级鞍"
+        ],
+        "images": [
+          {
+            "name": "坐骑苍狼初级鞍",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级.tris",
+      "measured": 1256,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级.slot[0]",
+      "measured": "坐骑苍狼初级",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级.坐骑苍狼初级.Image Texture",
+      "measured": "坐骑苍狼初级",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级鞍.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级鞍.tris",
+      "measured": 790,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级鞍.slot[0]",
+      "measured": "坐骑苍狼初级鞍",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "坐骑苍狼初级鞍.坐骑苍狼初级鞍.Image Texture",
+      "measured": "坐骑苍狼初级鞍",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级.tris",
+      "measured": 1256,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级.slot[0]",
+      "measured": "坐骑苍狼初级",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级.坐骑苍狼初级.Image Texture",
+      "measured": "坐骑苍狼初级",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级鞍.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级鞍.tris",
+      "measured": 790,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级鞍.slot[0]",
+      "measured": "坐骑苍狼初级鞍",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "坐骑苍狼初级鞍.坐骑苍狼初级鞍.Image Texture",
+      "measured": "坐骑苍狼初级鞍",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/wolf.glb",
+  "sha256": "5ad561f6a53d57f59c0cb54e3466441f8d1d2eb5baebbfc3684c62160ee7157b",
+  "plan_sha256": "82a54baec43203f7861b6f47ce71f484280906a8ce069ad6be567079e93517f2"
+}

@@ -7,13 +7,13 @@ import numpy as np
 
 out=Path("public/assets/festival")
 music=Path(sys.argv[1])
-tracks={"B02":("*Zero2*Phut Hon*",21.88,128),"B09":("INTERNET YAMERO*",23.4,185),"B11":("Fly Project*Toca Toca*",118.04,126)}
+tracks={"B02":("*Zero2*Phut Hon*",21.88,128),"B08":("偶像YOASOBI*",49.02,166),"B09":("INTERNET YAMERO*",23.4,185),"B11":("Fly Project*Toca Toca*",118.04,126)}
 cues={}
 for path in sorted(out.glob("[AB][0-9][0-9].bin")):
     key=path.stem
     destination=path.with_suffix(".mp3")
     pose=np.fromfile(path,"<i2").reshape(-1,80)
-    if key in tracks:
+    if key in tracks and (len(sys.argv)==2 or key in sys.argv[2:]):
         pattern,at,bpm=tracks[key]
         original=next(music.glob(pattern+"aigei_com.mp3"))
         duration=len(pose)/30

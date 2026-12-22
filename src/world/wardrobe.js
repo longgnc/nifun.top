@@ -35,9 +35,13 @@ export function wardrobe(model, id) {
             : id === "yu"
               ? { body02: 0.055, cloth03: 0.07, hair: 0.18 }[m.name]
               : undefined;
-        m.alphaTest = cutoff ?? (m.name === "Cheek" ? 0.12 : 0.38);
+        m.alphaTest =
+          id === "cart" && m.name === "Alpha_D"
+            ? 0.035
+            : (cutoff ?? (m.name === "Cheek" ? 0.12 : 0.38));
         m.depthWrite = true;
       }
+      if (id === "kun" && m.name === "Short_cowboy_boots") m.alphaTest = 0;
       m.roughness = 0.86;
       if (m.map) {
         m.emissiveMap = m.map;
@@ -79,8 +83,11 @@ export function wardrobe(model, id) {
     const sleeve = /^Sleeve_(\d+)_1_([LR])/.exec(o.name);
     const skirt = /^裙_(\d+)_(\d+)/.exec(o.name);
     const lock =
-      /^(joint\d+$|CloudLock|Bone_Hair|Bone00[1-8])/.test(o.name) && !o.name.endsWith("_end");
-    const hem = /^(Skirt|[A-Z]+_skirt_|Bone_Skirt)/.test(o.name);
+      /^(joint\d+$|Bone_(?:[LRFB]_)?Hair|CloudLock|Bone_Hair|Bone00[1-8])/.test(o.name) &&
+      !o.name.endsWith("_end");
+    const hem =
+      (id === "anna" && /^Bone01[0-3]/.test(o.name)) ||
+      /^(Skirt|[A-Z]+_skirt_|Bone_(?:[LRFB]_)?Skirt)/.test(o.name);
     if (!braid && !sleeve && !skirt && !lock && !hem) return;
     const kind = sleeve ? "sleeve" : braid || lock ? "hair" : "hem";
     const parent = strands.find((x) => x.b === o.parent);
@@ -105,7 +112,14 @@ export function wardrobe(model, id) {
       twist: channel(),
       lift: channel(),
       band,
-      back: skirt ? Math.max(0, -cos((band * Math.PI) / 8)) : o.name.endsWith("c") ? 1 : 0.15,
+      back:
+        /^Bone_B_/.test(o.name) || id === "anna"
+          ? 1
+          : skirt
+            ? Math.max(0, -cos((band * Math.PI) / 8))
+            : o.name.endsWith("c")
+              ? 1
+              : 0.15,
     });
   });
   const arms = [
@@ -186,7 +200,7 @@ export function wardrobe(model, id) {
       const wave = t * 2.7 + flow * 0.45 - i * 0.38 + offset;
       const gust =
         sin(wave) * 0.62 + sin(t * 3.77 - i * 0.22 + offset) * 0.28 + sin(t * 1.1) * 0.35;
-      const flex = (0.045 + 0.112 * flow) * gust;
+      const flex = (0.045 + 0.112 * flow) * gust * (id === "queen" || id === "cart" ? 1.43 : 1);
       const kick = stride[side === 1 ? 0 : 1] || 0;
       let pitch, roll;
       if (sleeve) {
@@ -199,7 +213,11 @@ export function wardrobe(model, id) {
           Math.max(0, kick) * (1 - back) * 0.68;
         roll = side * (0.02 + flow * 0.07) + steer * 0.27 + flex * 0.6;
       } else {
-        pitch = flow * (id === "riko" ? 0.51 : 0.68) + flex + rise * 0.39;
+        pitch =
+          (id === "queen" || id === "cart" ? phase * 0.21 : 0) +
+          flow * (id === "riko" ? 0.51 : 0.68) +
+          flex +
+          rise * 0.39;
         roll = side * (0.04 + flow * 0.24) + steer * 0.72 + flex;
       }
       const k = (hem ? 125 : sleeve ? 78 : 94) / (1 + i * 0.06);

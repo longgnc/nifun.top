@@ -1,0 +1,189 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "Nimbus.001": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    }
+  },
+  "frames": {
+    "1": {
+      "Nimbus.001": {
+        "triangles": 2632,
+        "vertices": 1318,
+        "spans_mm": [
+          1997.5467324256897,
+          3016.5841579437256,
+          1084.3843668699265
+        ],
+        "min_mm": [
+          -1005.5153369903564,
+          -1245.6806898117065,
+          -862.24365234375
+        ],
+        "max_mm": [
+          992.0313954353333,
+          1770.903468132019,
+          222.14071452617645
+        ],
+        "authored_vertices": 1318,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [],
+        "materials": [
+          "Cloud proxy"
+        ],
+        "images": []
+      }
+    },
+    "9": {
+      "Nimbus.001": {
+        "triangles": 2632,
+        "vertices": 1318,
+        "spans_mm": [
+          1997.5467324256897,
+          3016.5841579437256,
+          1084.3843668699265
+        ],
+        "min_mm": [
+          -1005.5153369903564,
+          -1245.6806898117065,
+          -862.24365234375
+        ],
+        "max_mm": [
+          992.0313954353333,
+          1770.903468132019,
+          222.14071452617645
+        ],
+        "authored_vertices": 1318,
+        "world_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [],
+        "materials": [
+          "Cloud proxy"
+        ],
+        "images": []
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "Nimbus.001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Nimbus.001.tris",
+      "measured": 2632,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Nimbus.001.slot[0]",
+      "measured": "Cloud proxy",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Nimbus.001.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Nimbus.001.tris",
+      "measured": 2632,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Nimbus.001.slot[0]",
+      "measured": "Cloud proxy",
+      "expected": "assigned",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "D:\\xunjie\\shiji\\nifun.top\\public\\assets\\avatars\\nimbus.glb",
+  "sha256": "7460ddb012d8ae481041a2af1fb073691313d69c7de2e3c813373e810093d0cd",
+  "plan_sha256": "b98deb0a70a90e65de954a16239ef6de0ce5d6b239784684cad5ed868f55f22e"
+}

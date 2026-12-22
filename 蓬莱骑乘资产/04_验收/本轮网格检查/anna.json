@@ -1,0 +1,2059 @@
+{
+  "blender": "5.3.1",
+  "plan": {
+    "frames": [
+      1,
+      9
+    ],
+    "objects": {
+      "BowHandle": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Cape": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Clothing": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "EyeWhites": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Face": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "FaceDetails": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Hair": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "HeadAcc": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Mouth": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      },
+      "Skin": {
+        "materials": true,
+        "topology": "soup",
+        "max_triangles": 250000
+      }
+    },
+    "exclude": {
+      "Icosphere": "Blender importer bone drawing helper, not part of web mesh"
+    }
+  },
+  "frames": {
+    "1": {
+      "BowHandle": {
+        "triangles": 1268,
+        "vertices": 859,
+        "spans_mm": [
+          338.4934123186989,
+          1740.9473041311649,
+          615.1203011150346
+        ],
+        "min_mm": [
+          636.3043243918166,
+          -756.047928603405,
+          432.7943748151845
+        ],
+        "max_mm": [
+          974.7977367105156,
+          984.89937552776,
+          1047.9146759302191
+        ],
+        "authored_vertices": 859,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #60"
+        ],
+        "images": [
+          {
+            "name": "Bow",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Cape": {
+        "triangles": 2477,
+        "vertices": 1661,
+        "spans_mm": [
+          869.3630391693214,
+          309.32021294753076,
+          1078.6624927332482
+        ],
+        "min_mm": [
+          -370.81057670096317,
+          -78.99241089679029,
+          506.4678616296223
+        ],
+        "max_mm": [
+          498.5524624683582,
+          230.32780205074044,
+          1585.1303543628705
+        ],
+        "authored_vertices": 1661,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #54"
+        ],
+        "images": [
+          {
+            "name": "Cape-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Clothing": {
+        "triangles": 16440,
+        "vertices": 10752,
+        "spans_mm": [
+          629.7553162298054,
+          383.64273391567247,
+          1848.4371126506885
+        ],
+        "min_mm": [
+          -304.7355419067186,
+          -207.09270705668027,
+          -4.64855042275758
+        ],
+        "max_mm": [
+          325.0197743230869,
+          176.5500268589922,
+          1843.788562227931
+        ],
+        "authored_vertices": 10752,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #56"
+        ],
+        "images": [
+          {
+            "name": "Outfit-D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "EyeWhites": {
+        "triangles": 160,
+        "vertices": 110,
+        "spans_mm": [
+          127.5849361338091,
+          23.5140835853251,
+          34.35791106048987
+        ],
+        "min_mm": [
+          -69.63190722660848,
+          -33.273072785802604,
+          1628.4523369992748
+        ],
+        "max_mm": [
+          57.95302890720061,
+          -9.758989200477505,
+          1662.8102480597647
+        ],
+        "authored_vertices": 110,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #57"
+        ],
+        "images": [
+          {
+            "name": "Eye-D",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Face": {
+        "triangles": 2392,
+        "vertices": 1477,
+        "spans_mm": [
+          192.40885787127095,
+          208.24046472619884,
+          239.6221701748225
+        ],
+        "min_mm": [
+          -97.78001984955078,
+          -63.68634603479284,
+          1537.3871542373556
+        ],
+        "max_mm": [
+          94.62883802172017,
+          144.554118691406,
+          1777.009324412178
+        ],
+        "authored_vertices": 1477,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #58"
+        ],
+        "images": [
+          {
+            "name": "Face-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "FaceDetails": {
+        "triangles": 802,
+        "vertices": 725,
+        "spans_mm": [
+          188.55700995890908,
+          125.45319404542785,
+          108.90022114211251
+        ],
+        "min_mm": [
+          -96.02623984598603,
+          -49.45636701046055,
+          1574.009349363067
+        ],
+        "max_mm": [
+          92.53077011292304,
+          75.9968270349673,
+          1682.9095705051795
+        ],
+        "authored_vertices": 725,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #58"
+        ],
+        "images": [
+          {
+            "name": "Face-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Hair": {
+        "triangles": 6373,
+        "vertices": 4908,
+        "spans_mm": [
+          313.084967899257,
+          478.9540742579575,
+          387.74950340984174
+        ],
+        "min_mm": [
+          -154.41728082042783,
+          -82.71341349492688,
+          1477.9561348204804
+        ],
+        "max_mm": [
+          158.66768707882915,
+          396.2406607630306,
+          1865.7056382303222
+        ],
+        "authored_vertices": 4908,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #59"
+        ],
+        "images": [
+          {
+            "name": "Hair-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "HeadAcc": {
+        "triangles": 408,
+        "vertices": 229,
+        "spans_mm": [
+          156.67908141040738,
+          140.6077836267148,
+          188.34961975180408
+        ],
+        "min_mm": [
+          -82.24692836067791,
+          39.87792100051532,
+          1599.67895784479
+        ],
+        "max_mm": [
+          74.43215304972946,
+          180.48570462723012,
+          1788.028577596594
+        ],
+        "authored_vertices": 229,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #56"
+        ],
+        "images": [
+          {
+            "name": "Outfit-D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mouth": {
+        "triangles": 396,
+        "vertices": 311,
+        "spans_mm": [
+          71.08839242255074,
+          56.47016619257544,
+          35.28076297423581
+        ],
+        "min_mm": [
+          -41.53203055882882,
+          -36.03088396046638,
+          1562.096005282679
+        ],
+        "max_mm": [
+          29.556361863721918,
+          20.439282232109058,
+          1597.3767682569148
+        ],
+        "authored_vertices": 311,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #58"
+        ],
+        "images": [
+          {
+            "name": "Face-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Skin": {
+        "triangles": 2855,
+        "vertices": 1933,
+        "spans_mm": [
+          690.3322428685588,
+          247.0726466227854,
+          888.666534084249
+        ],
+        "min_mm": [
+          -331.2684174447351,
+          -107.09886376168728,
+          760.3904774424545
+        ],
+        "max_mm": [
+          359.0638254238237,
+          139.97378286109813,
+          1649.0570115267035
+        ],
+        "authored_vertices": 1933,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #56"
+        ],
+        "images": [
+          {
+            "name": "Outfit-D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    },
+    "9": {
+      "BowHandle": {
+        "triangles": 1268,
+        "vertices": 859,
+        "spans_mm": [
+          380.59639709255225,
+          1720.1867809193068,
+          649.1936921940244
+        ],
+        "min_mm": [
+          625.8645589405195,
+          -726.4154548745322,
+          447.2514951091138
+        ],
+        "max_mm": [
+          1006.4609560330717,
+          993.7713260447747,
+          1096.4451873031383
+        ],
+        "authored_vertices": 859,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #60"
+        ],
+        "images": [
+          {
+            "name": "Bow",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Cape": {
+        "triangles": 2477,
+        "vertices": 1661,
+        "spans_mm": [
+          872.7522985445562,
+          319.1414011860936,
+          1084.3606104811113
+        ],
+        "min_mm": [
+          -363.93432926113616,
+          -79.93226098336865,
+          504.0831579335008
+        ],
+        "max_mm": [
+          508.81796928342004,
+          239.20914020272494,
+          1588.4437684146121
+        ],
+        "authored_vertices": 1661,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #54"
+        ],
+        "images": [
+          {
+            "name": "Cape-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Clothing": {
+        "triangles": 16440,
+        "vertices": 10752,
+        "spans_mm": [
+          662.8971356595134,
+          399.11945672984484,
+          1847.4746446828312
+        ],
+        "min_mm": [
+          -326.5068333141997,
+          -208.3098817195597,
+          -4.17462682947134
+        ],
+        "max_mm": [
+          336.3903023453137,
+          190.8095750102851,
+          1843.3000178533598
+        ],
+        "authored_vertices": 10752,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #56"
+        ],
+        "images": [
+          {
+            "name": "Outfit-D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "EyeWhites": {
+        "triangles": 160,
+        "vertices": 110,
+        "spans_mm": [
+          127.5148564087201,
+          21.790015410934565,
+          33.54097417052685
+        ],
+        "min_mm": [
+          -72.6397663828632,
+          -40.84222062853149,
+          1627.3179352042284
+        ],
+        "max_mm": [
+          54.87509002585691,
+          -19.052205217596928,
+          1660.8589093747553
+        ],
+        "authored_vertices": 110,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #57"
+        ],
+        "images": [
+          {
+            "name": "Eye-D",
+            "size": [
+              256,
+              256
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Face": {
+        "triangles": 2392,
+        "vertices": 1477,
+        "spans_mm": [
+          192.5678899809488,
+          207.24903464645269,
+          241.05337384461086
+        ],
+        "min_mm": [
+          -102.65809909017699,
+          -71.36880234693969,
+          1536.0081685997332
+        ],
+        "max_mm": [
+          89.9097908907718,
+          135.880232299513,
+          1777.061542444344
+        ],
+        "authored_vertices": 1477,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #58"
+        ],
+        "images": [
+          {
+            "name": "Face-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "FaceDetails": {
+        "triangles": 802,
+        "vertices": 725,
+        "spans_mm": [
+          188.75618786041724,
+          123.66240194881013,
+          108.38335492230817
+        ],
+        "min_mm": [
+          -100.86673082523916,
+          -57.501243986570636,
+          1572.3873649909633
+        ],
+        "max_mm": [
+          87.88945703517807,
+          66.16115796223949,
+          1680.7707199132715
+        ],
+        "authored_vertices": 725,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #58"
+        ],
+        "images": [
+          {
+            "name": "Face-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Hair": {
+        "triangles": 6373,
+        "vertices": 4908,
+        "spans_mm": [
+          313.4325142824546,
+          479.34606384060965,
+          388.14196085848243
+        ],
+        "min_mm": [
+          -159.10172001520334,
+          -91.68791142979767,
+          1479.2551207560077
+        ],
+        "max_mm": [
+          154.33079426725126,
+          387.65815241081197,
+          1867.3970816144902
+        ],
+        "authored_vertices": 4908,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #59"
+        ],
+        "images": [
+          {
+            "name": "Hair-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "HeadAcc": {
+        "triangles": 408,
+        "vertices": 229,
+        "spans_mm": [
+          156.84513929858167,
+          137.30305223745478,
+          189.16866375333848
+        ],
+        "min_mm": [
+          -86.26146234085105,
+          33.88768004797652,
+          1599.8775859418786
+        ],
+        "max_mm": [
+          70.58367695773062,
+          171.1907322854313,
+          1789.046249695217
+        ],
+        "authored_vertices": 229,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #56"
+        ],
+        "images": [
+          {
+            "name": "Outfit-D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Mouth": {
+        "triangles": 396,
+        "vertices": 311,
+        "spans_mm": [
+          70.8728013627583,
+          56.31249705561559,
+          35.41916601704315
+        ],
+        "min_mm": [
+          -44.41835426110334,
+          -43.48619124831707,
+          1560.60466549972
+        ],
+        "max_mm": [
+          26.45444710165496,
+          12.826305807298516,
+          1596.0238315167633
+        ],
+        "authored_vertices": 311,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #58"
+        ],
+        "images": [
+          {
+            "name": "Face-D",
+            "size": [
+              512,
+              512
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      },
+      "Skin": {
+        "triangles": 2855,
+        "vertices": 1933,
+        "spans_mm": [
+          728.4277196491782,
+          240.91652998295848,
+          881.0395548866431
+        ],
+        "min_mm": [
+          -356.2394032611242,
+          -109.01789339750043,
+          768.5119585521193
+        ],
+        "max_mm": [
+          372.188316388054,
+          131.89863658545804,
+          1649.5515134387624
+        ],
+        "authored_vertices": 1933,
+        "world_matrix": [
+          [
+            1.5517553464405864e-08,
+            0.009999997913837433,
+            3.7756925364007543e-10,
+            0.0
+          ],
+          [
+            -0.009848108515143394,
+            1.535227056592703e-08,
+            -0.0017363033257424831,
+            0.0
+          ],
+          [
+            -0.0017363033257424831,
+            2.266961507402243e-09,
+            0.009848108515143394,
+            0.9448629021644592
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          "ARMATURE"
+        ],
+        "materials": [
+          "Material #56"
+        ],
+        "images": [
+          {
+            "name": "Outfit-D",
+            "size": [
+              1024,
+              1024
+            ],
+            "space": "sRGB",
+            "kind": "FILE",
+            "packed": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "check": "BowHandle.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "BowHandle.tris",
+      "measured": 1268,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "BowHandle.slot[0]",
+      "measured": "Material #60",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "BowHandle.Material #60.Image Texture",
+      "measured": "Bow",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cape.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Cape.tris",
+      "measured": 2477,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cape.slot[0]",
+      "measured": "Material #54",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Cape.Material #54.Image Texture",
+      "measured": "Cape-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Clothing.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Clothing.tris",
+      "measured": 16440,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Clothing.slot[0]",
+      "measured": "Material #56",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Clothing.Material #56.Image Texture",
+      "measured": "Outfit-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "EyeWhites.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "EyeWhites.tris",
+      "measured": 160,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "EyeWhites.slot[0]",
+      "measured": "Material #57",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "EyeWhites.Material #57.Image Texture",
+      "measured": "Eye-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Face.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Face.tris",
+      "measured": 2392,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Face.slot[0]",
+      "measured": "Material #58",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Face.Material #58.Image Texture",
+      "measured": "Face-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "FaceDetails.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "FaceDetails.tris",
+      "measured": 802,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "FaceDetails.slot[0]",
+      "measured": "Material #58",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "FaceDetails.Material #58.Image Texture",
+      "measured": "Face-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Hair.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Hair.tris",
+      "measured": 6373,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Hair.slot[0]",
+      "measured": "Material #59",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Hair.Material #59.Image Texture",
+      "measured": "Hair-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "HeadAcc.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "HeadAcc.tris",
+      "measured": 408,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "HeadAcc.slot[0]",
+      "measured": "Material #56",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "HeadAcc.Material #56.Image Texture",
+      "measured": "Outfit-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mouth.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Mouth.tris",
+      "measured": 396,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mouth.slot[0]",
+      "measured": "Material #58",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Mouth.Material #58.Image Texture",
+      "measured": "Face-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Skin.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 1,
+      "check": "Skin.tris",
+      "measured": 2855,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Skin.slot[0]",
+      "measured": "Material #56",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 1,
+      "check": "Skin.Material #56.Image Texture",
+      "measured": "Outfit-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "BowHandle.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "BowHandle.tris",
+      "measured": 1268,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "BowHandle.slot[0]",
+      "measured": "Material #60",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "BowHandle.Material #60.Image Texture",
+      "measured": "Bow",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cape.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Cape.tris",
+      "measured": 2477,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cape.slot[0]",
+      "measured": "Material #54",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Cape.Material #54.Image Texture",
+      "measured": "Cape-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Clothing.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Clothing.tris",
+      "measured": 16440,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Clothing.slot[0]",
+      "measured": "Material #56",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Clothing.Material #56.Image Texture",
+      "measured": "Outfit-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "EyeWhites.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "EyeWhites.tris",
+      "measured": 160,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "EyeWhites.slot[0]",
+      "measured": "Material #57",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "EyeWhites.Material #57.Image Texture",
+      "measured": "Eye-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Face.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Face.tris",
+      "measured": 2392,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Face.slot[0]",
+      "measured": "Material #58",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Face.Material #58.Image Texture",
+      "measured": "Face-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "FaceDetails.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "FaceDetails.tris",
+      "measured": 802,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "FaceDetails.slot[0]",
+      "measured": "Material #58",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "FaceDetails.Material #58.Image Texture",
+      "measured": "Face-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Hair.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Hair.tris",
+      "measured": 6373,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Hair.slot[0]",
+      "measured": "Material #59",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Hair.Material #59.Image Texture",
+      "measured": "Hair-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "HeadAcc.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "HeadAcc.tris",
+      "measured": 408,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "HeadAcc.slot[0]",
+      "measured": "Material #56",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "HeadAcc.Material #56.Image Texture",
+      "measured": "Outfit-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Mouth.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Mouth.tris",
+      "measured": 396,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Mouth.slot[0]",
+      "measured": "Material #58",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Mouth.Material #58.Image Texture",
+      "measured": "Face-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Skin.zero_area",
+      "measured": 0,
+      "expected": [
+        0,
+        0
+      ],
+      "status": "pass",
+      "sample_triangles": []
+    },
+    {
+      "frame": 9,
+      "check": "Skin.tris",
+      "measured": 2855,
+      "expected": [
+        0,
+        250000
+      ],
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Skin.slot[0]",
+      "measured": "Material #56",
+      "expected": "assigned",
+      "status": "pass"
+    },
+    {
+      "frame": 9,
+      "check": "Skin.Material #56.Image Texture",
+      "measured": "Outfit-D",
+      "expected": "packed or file exists",
+      "status": "pass"
+    }
+  ],
+  "scope": "Only the declared checks and frames. Inspect images and unsampled regions separately.",
+  "mm_per_unit": 1000.0,
+  "unit_system": "METRIC",
+  "status": "checks_passed",
+  "source": "public/assets/avatars/anna.glb",
+  "sha256": "cb5e07ddae68e86c1011faa4c816a8a0f400ea4d53b7857b0897c6bfc4c477d4",
+  "plan_sha256": "93dbfd2d18a139d4d724f6f10c28dd1bb59d0278219db03c6a7699a69dd0088c"
+}

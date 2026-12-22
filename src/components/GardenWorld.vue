@@ -3,9 +3,11 @@ import { track as metric } from "../metrics.js";
 import { game, gameReady } from "../library.js";
 import { daylightAt } from "../gameSettings.js";
 import GardenLobby from "./GardenLobby.vue";
+import { program } from "../world/festival.js";
 import { movesFor, boundAction } from "../world/moves.js";
 import { computed } from "vue";
 import { soundscape } from "../world/soundscape.js";
+import { fixedMount, mountTitle } from "../world/roster.js";
 import { names, dragons, isRider } from "../world/companions.js";
 import { qualityModes } from "../world/resolution.js";
 import { stops } from "../world/stops.js";
@@ -165,6 +167,16 @@ function act(e) {
   panel.value.focus({ preventScroll: true });
 }
 const dragonModes = { walk: "乘龙", launch: "跃上龙背", sword: "降落", land: "落地中" };
+const mountLabel = computed(() => {
+  const kind = fixedMount[rider.value];
+  if (!kind) return (isRider(rider.value) ? dragonModes : modes)[mode.value];
+  return {
+    walk: "乘" + mountTitle[kind],
+    launch: "召唤中",
+    sword: kind === "nimbus" ? "落地收云" : "下坐骑",
+    land: "落地中",
+  }[mode.value];
+});
 const modes = { walk: "御剑", launch: "踏剑中", sword: "落地收剑", land: "收剑中" };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = [
@@ -674,7 +686,7 @@ onBeforeUnmount(() => {
           <div class="valley-bar">
             <nav aria-label="漫游模式">
               <button :disabled="mode === 'launch' || mode === 'land'" @click="switchRide">
-                F · {{ (isRider(rider) ? dragonModes : modes)[mode] }}
+                F · {{ mountLabel }}
               </button>
               <select
                 class="change-rider"
@@ -697,6 +709,15 @@ onBeforeUnmount(() => {
               </select>
               <select v-if="mode === 'walk'" aria-label="角色动作" @change="act">
                 <option value="" disabled selected>动作</option>
+                <optgroup label="舞蹈">
+                  <option
+                    v-for="song in program.slice().reverse()"
+                    :key="song.id"
+                    :value="song.clip"
+                  >
+                    {{ song.title }}
+                  </option>
+                </optgroup>
                 <optgroup v-for="(rows, label) in gestures" :key="label" :label="label">
                   <option v-for="[code, name, key] in rows" :key="code" :value="code">
                     {{ name }}{{ key ? " · " + key : "" }}
@@ -779,13 +800,33 @@ onBeforeUnmount(() => {
           <div v-if="dance?.show" class="dance-show">✦ SHOWTIME ✦</div>
           <div class="dance-hud" v-if="dance">
             <div>
-              <strong>舞道大会 · {{ dance.team }}队</strong
+              <strong>{{
+                dance.solo
+                  ? "独舞"
+                  : dance.rest
+                    ? "休息 · " + dance.rest + " 秒"
+                    : "舞道大会 · " + dance.team + "队"
+              }}</strong
               ><span>{{ dance.title }}{{ dance.custom ? " · 编配伴奏" : "" }}</span>
             </div>
-            <button @click="festivalAction()" :disabled="dance.full && !dance.joined">
+            <select v-if="!dance.solo" aria-label="发起对决" @change="act">
+              <option disabled selected value="">发起对决</option>
+              <option v-for="song in program.slice().reverse()" :key="song.id" :value="song.clip">
+                {{ song.title }}
+              </option>
+            </select>
+            <button
+              v-if="!dance.rest"
+              @click="festivalAction()"
+              :disabled="dance.full && !dance.joined"
+            >
               <kbd v-if="desktop">H</kbd>{{ dance.joined ? "退阵" : dance.full ? "已满" : "跟跳" }}
             </button>
-            <button v-if="dance.joined" @click="festivalAction(true)" title="切换队形并自动保存">
+            <button
+              v-if="dance.joined && !dance.solo"
+              @click="festivalAction(true)"
+              title="切换队形并自动保存"
+            >
               <kbd v-if="desktop">B</kbd>{{ dance.form }}
             </button>
           </div>
@@ -821,13 +862,15 @@ onBeforeUnmount(() => {
             </div>
             <button class="mount-toggle" @click="switchRide">
               {{
-                mode === "sword"
-                  ? "降落"
-                  : mode === "walk"
-                    ? isRider(rider)
-                      ? "乘龙"
-                      : "御剑"
-                    : "起降"
+                fixedMount[rider]
+                  ? mountLabel
+                  : mode === "sword"
+                    ? "降落"
+                    : mode === "walk"
+                      ? isRider(rider)
+                        ? "乘龙"
+                        : "御剑"
+                      : "起降"
               }}
             </button>
             <button
@@ -894,6 +937,29 @@ onBeforeUnmount(() => {
     text-overflow: ellipsis;
     font-size: 12px;
     opacity: 0.88;
+  }
+  select {
+    cursor: pointer;
+    background: #effbff12;
+    color: #ffeac5;
+    max-width: 6.5em;
+    font: inherit;
+    border: 1px solid #efca8a66;
+    border-radius: 6px;
+    padding: 8px 3px;
+    option {
+      background: #162e31;
+    }
+  }
+  @media (max-width: 640px) {
+    gap: 5px;
+    padding: 7px;
+    span {
+      max-width: 21vw;
+    }
+    strong {
+      font-size: 11px;
+    }
   }
   button {
     color: #382712;
