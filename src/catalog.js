@@ -25,7 +25,7 @@ export function published(all) {
       s.visible !== false &&
       (!s.parent || all.services.some((a) => a.id === s.parent && a.visible !== false)),
   );
-  const data = { services, version: all.version };
+  const data = { services, game: all.game, version: all.version };
   for (const k in categoryTitles)
     data[k] = all[k].filter((row) => row[2] !== false).map((row) => row.slice(0, 2));
   return data;

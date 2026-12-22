@@ -12,6 +12,7 @@ import { pathToFileURL } from "node:url";
 import defaults from "../src/assets/publicCollections.js";
 
 import { seeds, validateServices, address } from "./services.mjs";
+import { gameDefaults, gameSettings } from "../src/gameSettings.js";
 import { published } from "../src/catalog.js";
 const categories = ["books", "movies", "web"];
 const derive = promisify(scrypt);
@@ -92,7 +93,7 @@ export function gardenServer({ file, account, origin }) {
   );
   function contents() {
     const row = read.get();
-    return { services: seeds, ...JSON.parse(row.data), version: row.version };
+    return { game: gameDefaults, services: seeds, ...JSON.parse(row.data), version: row.version };
   }
   const stats = analytics(db, () => published(contents()));
   const sessions = new Map();
@@ -184,6 +185,8 @@ export function gardenServer({ file, account, origin }) {
       if (route === "PUT " + prefix + "library") {
         const input = await body(req);
         const data = validate(input);
+        data.game = input.game === undefined ? contents().game : gameSettings(input.game);
+        if (!data.game) fail(400, "请检查游戏参数、轮转周期和白天占比");
         if (!sessions.has(sid) || sessions.get(sid) <= Date.now()) fail(401, "请重新登录");
         if (
           !Number.isSafeInteger(input.version) ||

@@ -665,14 +665,15 @@ function lanternLight(scene, items, height) {
   const passes = [];
   for (const ground of [false, true]) {
     const m = new T.ShaderMaterial({
+      uniforms: { daylight: scene.userData.daylight },
       depthWrite: false,
       transparent: true,
       blending: T.AdditiveBlending,
-      vertexShader: `varying vec2 p;varying float opacity;
+      vertexShader: `varying vec2 p;varying float opacity;uniform float daylight;
   void main(){
    p=uv-.5;
    vec4 mv=modelViewMatrix*instanceMatrix[3];
-   opacity=(1.-smoothstep(22., 70.,-mv.z));
+   opacity=(1.-smoothstep(.15,.68,daylight))*(1.-smoothstep(22., 70.,-mv.z));
    ${ground ? "mv+=modelViewMatrix*vec4(position.x*7.,0.,-position.y*7.,0.);" : "mv.xy+=position.xy*2.96; mv.z+=.46;"}
    gl_Position=projectionMatrix*mv;
   }`,

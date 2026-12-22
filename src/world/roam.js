@@ -261,7 +261,7 @@ export function pilot(camera, canvas, actor, scene) {
   }
   let override = null;
   function takeCamera() {
-    const show = festival.active && festival.track?.show;
+    const show = scene.userData.stageCamera !== false && festival.active && festival.track?.show;
     if (!show) return;
     override = show.hit;
     // Start manual orbit at the exact interpolated shot, including its elevation.
@@ -316,7 +316,7 @@ export function pilot(camera, canvas, actor, scene) {
     camera.rotation.set(pitch, yaw, bank * 0.33, "YXZ");
     camera.fov =
       48 + phase * (actor.riding ? 2 : 5) + phase * Math.min(10, velocity.length() * 0.33);
-    const show = festival.active && festival.track?.show;
+    const show = scene.userData.stageCamera !== false && festival.active && festival.track?.show;
     if (!show) override = null;
     if (
       show &&

@@ -97,6 +97,10 @@ test("广场进入跟跳，镜头接管、手动退出、重新起飞降落", ()
   assert.equal(start.acoustics.clip, "Fest01");
   const rest = camera.position.clone();
   const peak = program[0].accents[0];
+  scene.userData.stageCamera = false;
+  assert.ok(update(peak).dance.show);
+  assert.ok(rest.distanceTo(camera.position) < 0.001);
+  scene.userData.stageCamera = true;
   assert.ok(update(peak).dance.show);
   assert.ok(rest.distanceTo(camera.position) > 1);
   controls.look(18, 9);

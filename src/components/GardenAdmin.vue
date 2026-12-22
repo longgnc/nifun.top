@@ -1,6 +1,8 @@
 <script setup>
 import { computed, nextTick, ref, onMounted, onBeforeUnmount } from "vue";
 import { applyLibrary } from "@/library";
+import GameParameters from "./GameParameters.vue";
+import { gameDefaults } from "../gameSettings.js";
 import Icon from "./GardenIcon.vue";
 
 import Glyph from "./Glyph.vue";
@@ -64,6 +66,7 @@ async function login(initial = false) {
     if (authenticated.value && !dirty.value) draft.value = await request("manage");
   });
 }
+const isGame = computed(() => category.value === "game");
 const isService = computed(() => category.value === "services");
 const rows = computed(() => draft.value?.[category.value] || []);
 const groups = computed(() => [
@@ -136,7 +139,9 @@ function save() {
     applyLibrary(data);
     draft.value = structuredClone(data);
     dirty.value = false;
-    notice.value = "已保存，首页、搜索和目录已同步更新。";
+    notice.value = isGame.value
+      ? "游戏参数已保存，刷新首页后进入游戏生效。"
+      : "已保存，首页、搜索和目录已同步更新。";
   });
 }
 function discard(next) {
@@ -181,7 +186,7 @@ defineExpose({ dirty });
     <form v-if="!authenticated" class="sign-in" @submit.prevent="login()">
       <Icon name="Leaf" :size="32" />
       <h2>青柠平台</h2>
-      <p>管理青柠服务和收藏，查看漫游玩家与平台访问统计。</p>
+      <p>管理服务、收藏和游戏参数，查看玩家与访问统计。</p>
       <label
         >账号<input
           type="text"
@@ -222,9 +227,16 @@ defineExpose({ dirty });
         <button
           class="report-link"
           :disabled="busy"
-          :aria-pressed="category === 'stats'"
-          @click="showStats()"
+          :aria-pressed="isGame"
+          @click="
+            category = 'game';
+            notice = '';
+            error = '';
+          "
         >
+          游戏参数
+        </button>
+        <button :disabled="busy" :aria-pressed="category === 'stats'" @click="showStats()">
           访问统计
         </button>
       </nav>
@@ -236,7 +248,8 @@ defineExpose({ dirty });
         @refresh="showStats"
       />
       <template v-else>
-        <p>
+        <p v-if="isGame">对所有玩家生效。保存后，玩家刷新首页再进入游戏即可应用。</p>
+        <p v-else>
           {{
             isService
               ? "展示的服务会出现在目录和搜索中。勾选「首页」可加入快捷入口。"
@@ -245,7 +258,13 @@ defineExpose({ dirty });
           更改后点击「保存更改」发布。
         </p>
         <form @submit.prevent="save">
-          <fieldset :disabled="busy">
+          <GameParameters
+            v-if="isGame"
+            v-model="draft.game"
+            :disabled="busy"
+            @update:model-value="changed"
+          />
+          <fieldset v-else :disabled="busy">
             <datalist id="sections"><option v-for="g in groups" :value="g" :key="g" /></datalist>
             <div
               v-for="(item, i) in rows"
@@ -392,6 +411,18 @@ defineExpose({ dirty });
           </fieldset>
           <footer>
             <button
+              v-if="isGame"
+              type="button"
+              :disabled="busy"
+              @click="
+                draft.game = { ...gameDefaults };
+                changed();
+              "
+            >
+              恢复默认
+            </button>
+            <button
+              v-else
               type="button"
               :disabled="busy || draft[category].length >= 200"
               @click="edit(0, 0)"
@@ -633,6 +664,18 @@ defineExpose({ dirty });
   }
   footer button:first-child {
     margin-right: auto;
+  }
+  @media (max-width: 680px) {
+    nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      button {
+        padding: 10px 4px;
+      }
+      .report-link {
+        margin-left: 0;
+      }
+    }
   }
   @media (max-width: 850px) {
     footer {

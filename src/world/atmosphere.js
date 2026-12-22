@@ -3,7 +3,8 @@ import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { random, leafMap } from "./grove";
 export function atmosphere(scene, time, soft = false) {
-  const targetColor = new T.Color();
+  const targetColor = new T.Color(),
+    duskFog = new T.Color();
   const light = { value: 1 };
   scene.userData.daylight = light;
   const sky = new T.Mesh(
@@ -42,6 +43,8 @@ export function atmosphere(scene, time, soft = false) {
     day+=vec3(.08,.062,.043)*exp(-abs(h-.19)*7.);
     vec3 night=mix(vec3(.126,.095,.16),vec3(.004,.012,.053),smoothstep(.01,.51,h));
     vec3 col=mix(night,day,light);
+    float twilight=4.*light*(1.-light);
+    col=mix(col,vec3(1.,.38,.16),twilight*.59*exp(-5.*h));
     float alpine=smoothstep(141.,202.,cameraPosition.y)*smoothstep(714.,852.,-cameraPosition.z);
     if(alpine<1.){
     vec2 p=d.xz/(h+.13);
@@ -58,6 +61,7 @@ export function atmosphere(scene, time, soft = false) {
     vec3 sun=normalize(mix(vec3(-.76,.246,-.57),vec3(mix(.38,-.28,smoothstep(93.,199.,cameraPosition.y)),.205,-1.),autumn));
     col=mix(col,col*vec3(1.19,.94,.71),autumn*light);
     sun=normalize(mix(sun,normalize(vec3(.026,.119,-1.)),alpine));
+    sun=normalize(vec3(sun.x,sun.y*(1.-.78*twilight*(1.-alpine)),sun.z));
     float s=distance(d,sun);
     if(alpine>0.){
       float y=d.y;
@@ -257,21 +261,18 @@ export function atmosphere(scene, time, soft = false) {
     water,
     channel,
     theme(day) {
-      revision++;
+      // Keep reflection caching active through continuous transitions.
+      if (Math.abs(day - light.value) > 0.08) revision++;
       const lanterns = scene.userData.lanterns;
       if (lanterns) {
-        lanterns.body.emissive.set(day ? 0x60240b : 0xff7f22);
-        for (const material of lanterns.passes) material.visible = !day;
+        lanterns.body.emissive.set(0xff7f22).lerp(targetColor.set(0x60240b), day);
+        for (const material of lanterns.passes) material.visible = day < 0.68;
       }
-      scene.userData.spray.color.set(day ? 0xd7f8ff : 0x6280a5);
-      light.value = Number(day);
-      sun.color.set(day ? 0xffe4bc : 0xa8bcff);
-      sun.intensity = day ? 2.82 : 0.47;
-      ambient.intensity = day ? 1.27 : 0.66;
-      ambient.color.set(day ? 0xd5edff : 0x7186cb);
-      ambient.groundColor.set(day ? 0xb0b4c2 : 0x755556);
-      scene.fog.color.set(day ? 0x9ecbdb : 0x494463);
-      lamps.forEach((l, i) => (l.intensity = (i < 2 ? 7 : 2) * (day ? 1 : 2)));
+      scene.userData.spray.color.set(0x6280a5).lerp(targetColor.set(0xd7f8ff), day);
+      light.value = day;
+      ambient.intensity = 0.66 + 0.61 * day;
+      ambient.groundColor.set(0x755556).lerp(targetColor.set(0xb0b4c2), day);
+      lamps.forEach((l, i) => (l.intensity = (i < 2 ? 7 : 2) * (2 - day)));
     },
     update(camera, speed, full, renderer) {
       const eye = camera.position,
@@ -290,20 +291,25 @@ export function atmosphere(scene, time, soft = false) {
         region,
       );
       const dawn = s(eye.y, 141, 202) * s(d, 346, 484);
-      if (light.value)
-        scene.fog.color
-          .set(0x9ecbdb)
-          .lerp(targetColor.set(0xd6c6ae), region)
-          .lerp(targetColor.set(0x497f91), blue)
-          .lerp(targetColor.set(0xffeadc), through * region)
-          .lerp(targetColor.set(0xedd0cc), dawn);
-      else scene.fog.color.set(0x494463).lerp(targetColor.set(0xa77c98), dawn);
+      const day = light.value;
+      const twilight = 4 * day * (1 - day);
+      scene.fog.color
+        .set(0x9ecbdb)
+        .lerp(targetColor.set(0xd6c6ae), region)
+        .lerp(targetColor.set(0x497f91), blue)
+        .lerp(targetColor.set(0xffeadc), through * region)
+        .lerp(targetColor.set(0xedd0cc), dawn);
+      duskFog.set(0x494463).lerp(targetColor.set(0xa77c98), dawn);
+      scene.fog.color.lerp(duskFog, 1 - day).lerp(targetColor.set(0xeba088), 0.26 * twilight);
       ambient.color
-        .set(light.value ? 0xd5edff : 0x7186cb)
+        .set(0x7186cb)
+        .lerp(targetColor.set(0xd5edff), day)
         .lerp(targetColor.set(0xe3d3fa), dawn * 0.65);
-      sun.intensity = lerp(light.value ? 2.82 : 0.47, light.value ? 3.12 : 1.74, dawn);
+      sun.intensity = lerp(lerp(0.47, 2.82, day), lerp(1.74, 3.12, day), dawn);
       sun.color
-        .set(light.value ? 0xffe4bc : 0xa8bcff)
+        .set(0xa8bcff)
+        .lerp(targetColor.set(0xffe4bc), day)
+        .lerp(targetColor.set(0xff9e55), twilight * 0.68)
         .lerp(targetColor.set(0xffce85), region * light.value)
         .lerp(targetColor.set(0x8bd9ff), blue)
         .lerp(targetColor.set(0xffad64), dawn);
@@ -332,7 +338,8 @@ export function atmosphere(scene, time, soft = false) {
       expanded = full;
       serial++;
       channel.visible = full || camera.position.x < -10;
-      if (scene.userData.mist) scene.userData.mist.color.set(light.value ? 0xfff7e8 : 0x858abb);
+      if (scene.userData.mist)
+        scene.userData.mist.color.set(0x858abb).lerp(targetColor.set(0xfff7e8), day);
       const t = time.value;
       fly(t);
       seeds.forEach(([x, z, h, a], i) => {

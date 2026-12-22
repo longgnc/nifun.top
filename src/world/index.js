@@ -201,12 +201,14 @@ export async function createWorld(canvas, { gl, soft } = gardenContext(canvas), 
       motion,
       expanded,
       light,
+      stageCamera = true,
       quality,
       switching,
       peers,
       residents,
       mapOpen,
     }) {
+      scene.userData.stageCamera = stageCamera;
       if (day !== light) {
         sky.theme(light);
         day = light;

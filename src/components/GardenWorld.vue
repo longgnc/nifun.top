@@ -1,5 +1,7 @@
 <script setup>
 import { track as metric } from "../metrics.js";
+import { game, gameReady } from "../library.js";
+import { daylightAt } from "../gameSettings.js";
 import GardenLobby from "./GardenLobby.vue";
 import { movesFor, boundAction } from "../world/moves.js";
 import { computed } from "vue";
@@ -297,14 +299,21 @@ function enter() {
   nextTick(() => {
     position(0);
     focusPanel();
-    document.documentElement
-      .requestFullscreen?.()
-      .then(() => {
-        owned = true;
-        if (!expanded.value) leaveFullscreen();
-      })
-      .catch(() => {});
   });
+}
+let settings = game.value;
+let entering = false;
+async function requestDisplay() {
+  const root = document.documentElement;
+  if (settings.fullscreen !== "screen" || document.fullscreenElement || !root.requestFullscreen)
+    return;
+  try {
+    await root.requestFullscreen();
+    owned = document.fullscreenElement === root;
+    if (disposed || (!entering && !expanded.value)) leaveFullscreen();
+  } catch {
+    // The same panel fills the viewport when native fullscreen is unavailable.
+  }
 }
 function leaveFullscreen() {
   if (owned && document.fullscreenElement === document.documentElement)
@@ -353,21 +362,28 @@ function tick(now) {
   }
   if (preview.value && !lifted.value) return;
   const amount = progress * progress * (3 - 2 * progress);
+  const residents = lobby.value?.residents();
+  const seconds = (residents ? now + residents.offset : Date.now()) / 1000;
+  const theme = Number(props.light);
+  const light = amount
+    ? theme + (daylightAt(settings, seconds, props.light) - theme) * amount
+    : theme;
   const status = world.draw({
     dt,
     elapsed,
     amount,
     motion,
     expanded: expanded.value,
-    light: props.light,
+    light,
+    stageCamera: settings.stageCamera,
     quality: quality.value,
     switching: switching.value,
     mapOpen: lobby.value?.mapOpen(),
     peers: lobby.value?.peers(),
-    residents: lobby.value?.residents(),
+    residents,
   });
   if (expanded.value) lobby.value?.tick(status, rider.value, beast.value, now);
-  if (expanded.value) sound?.update(status, props.light);
+  if (expanded.value) sound?.update(status, light >= 0.5);
   dance.value = status.dance;
   pixels.value = status.resolution;
   mode.value = status.state;
@@ -493,7 +509,11 @@ onMounted(async () => {
   listen(area, "pointermove", card);
   listen(area, "pointerleave", () => world?.target.set(0, 0));
   listen(document, "fullscreenchange", () => {
-    if (!document.fullscreenElement && owned) exit();
+    if (!document.fullscreenElement && owned) {
+      owned = false;
+      entering = false;
+      exit();
+    }
   });
   listen(window, "keydown", key);
   listen(window, "keyup", (e) => {
@@ -545,11 +565,19 @@ async function prepare() {
   }
 }
 async function openGarden() {
-  if (loading.value) return;
+  if (loading.value || lifted.value || entering) return;
+  entering = true;
+  settings = game.value;
+  // The user gesture expires during the first WebGL load on slower devices.
+  requestDisplay();
   enableAudio();
   if (!world) await prepare();
-  if (!disposed && world && !failed.value) enter();
-  else if (!disposed) syncAudio();
+  if (entering && !disposed && world && !failed.value) enter();
+  else {
+    leaveFullscreen();
+    if (!disposed) syncAudio();
+  }
+  entering = false;
 }
 watch(
   () => [props.light, props.motion],
@@ -559,7 +587,9 @@ watch(
 );
 onBeforeUnmount(() => {
   disposed = true;
+  entering = false;
   exit();
+  leaveFullscreen();
   signalController.abort();
   observer?.disconnect();
   cancelAnimationFrame(frame);
@@ -615,7 +645,7 @@ onBeforeUnmount(() => {
           v-if="!lifted && !failed"
           type="button"
           class="into-valley"
-          :disabled="!ready || loading"
+          :disabled="!ready || loading || !gameReady"
           aria-label="进入庭院漫游"
           title="进入庭院漫游"
           @click="openGarden"

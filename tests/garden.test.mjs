@@ -54,6 +54,28 @@ test("收藏管理的权限、排序、并发保护和重启持久化", async (t
     400,
   );
   assert.equal((await request("library", "PUT", { ...old, books: [["", ""]] })).status, 400);
+  assert.equal(old.game.fullscreen, "page");
+  assert.equal(old.game.lighting, "theme");
+  for (const invalid of [
+    { fullscreen: "invalid" },
+    { lighting: false },
+    { stageCamera: 1 },
+    { dayPercent: 19 },
+    { dayPercent: 81 },
+    { cycleMinutes: 1 },
+    { cycleMinutes: 5.2 },
+    { cycleMinutes: 1441 },
+  ]) {
+    const bad = { ...old, game: { ...old.game, ...invalid } };
+    assert.equal((await request("library", "PUT", bad)).status, 400);
+  }
+  old.game = {
+    fullscreen: "screen",
+    lighting: "cycle",
+    stageCamera: false,
+    dayPercent: 70,
+    cycleMinutes: 15,
+  };
   old.books.unshift(["新书", "作者"]);
   old.movies.pop();
   old.web.reverse();
@@ -65,6 +87,7 @@ test("收藏管理的权限、排序、并发保护和重启持久化", async (t
   await stop();
   await start();
   const current = await (await request("library")).json();
+  assert.deepEqual(current.game, old.game);
   assert.deepEqual(current.books, old.books);
   assert.deepEqual(current.movies, old.movies);
   assert.equal(current.web[0][0], old.web[0][0]);
